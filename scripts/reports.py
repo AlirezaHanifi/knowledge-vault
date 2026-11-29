@@ -884,7 +884,7 @@ class Company(Renderer):
             stat_html = "".join(f'<span class="book-stat"><b>{num(n, "fa")}</b> {label}</span>' for n, label in stats if n)
             cover = p.meta.get("cover")
             cards.append(f'<li><a class="card book-card" href="{p.slug}/index.html">'
-                         + (f'<img class="cover" src="{p.slug}/{esc(cover)}" alt="" width="120">' if cover else "")
+                         + (f'<span class="cover-frame"><img class="cover" src="{p.slug}/{esc(cover)}" alt="" width="120" loading="lazy"></span>' if cover else "")
                          + f'<span class="book-info"><span class="card-ch" lang="en">{esc(self.name)}</span>'
                          f'<span class="card-title" lang="en">{esc(p.label)}</span>'
                          f'<span class="book-facts">{esc(p.meta.get("lede_short", ""))}</span></span>'
@@ -1006,7 +1006,7 @@ def company_card(c: Company, prefix: str) -> str:
     stat_html = "".join(f'<span class="book-stat"><b>{num(n, "fa")}</b> {label}</span>' for n, label in stats if n)
     cover = p.meta.get("cover") if p else None
     return (f'<li><a class="card book-card" href="{prefix}{c.slug}/index.html">'
-            + (f'<img class="cover" src="{prefix}{c.slug}/{p.slug}/{esc(cover)}" alt="" width="120">' if cover else "")
+            + (f'<span class="cover-frame"><img class="cover" src="{prefix}{c.slug}/{p.slug}/{esc(cover)}" alt="" width="120" loading="lazy"></span>' if cover else "")
             + f'<span class="book-info"><span class="card-ch" lang="en">{esc(m.get("company", ""))}</span>'
             f'<span class="card-title" lang="en">{esc(c.name)}</span>'
             f'<span class="book-facts">دوره‌ها: <span lang="en" dir="ltr">{esc(periods)}</span></span></span>'
@@ -1028,16 +1028,16 @@ def outputs() -> dict[Path, str]:
     return out
 
 
-def library_html() -> str:
-    """The library page's group for the reports: one card per sector's companies, and the hub."""
-    html = ""
+def library_groups() -> list[dict]:
+    """The library page's groups for the reports: one per sector, a card per company, and the hub link."""
+    groups = []
     for s in sectors():
-        cards = "".join(company_card(c, f"{s.folder.relative_to(ROOT).as_posix()}/") for c in s.companies)
-        html += (f'\n  <h2 id="{slugify(s.title)}">{esc(s.title)}</h2>'
-                 f'\n  <p class="section-note">{inline(s.meta.get("library_note", ""), link_for("fa"))} '
-                 f'<a href="{s.folder.relative_to(ROOT).as_posix()}/index.html">صفحه‌ی {esc(s.title)} ←</a></p>'
-                 f'\n  <ul class="cards library">{cards}</ul>')
-    return html
+        rel = s.folder.relative_to(ROOT).as_posix()
+        groups.append({"title": s.title, "count": len(s.companies),
+                       "note": f'{inline(s.meta.get("library_note", ""), link_for("fa"))} '
+                               f'<a href="{rel}/index.html">صفحه‌ی {esc(s.title)} ←</a>',
+                       "cards": "".join(company_card(c, f"{rel}/") for c in s.companies)})
+    return groups
 
 
 # ---------------------------------------------------------------- checks
