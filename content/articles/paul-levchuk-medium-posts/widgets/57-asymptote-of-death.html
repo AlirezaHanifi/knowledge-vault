@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asymptote of Death</title>
+<meta name="description" content="CAC و قیمت و churn را عوض کنید و ببینید درآمد تجمعی هر کاربر زیر CAC صاف می‌شود یا نه. برای نوشته‌ی ۵۷ از مجموعه‌ی Levchuk.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .c57 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  svg.plot { width: 100%; height: auto; max-height: 340px; display: block; direction: ltr; }
+  svg.plot text { font-family: var(--mono); font-size: 12px; fill: var(--ink-3); }
+  svg.plot .grid { stroke: var(--line); }
+  svg.plot .lab { font-size: 13px; font-weight: 700; }
+  table.mo { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  table.mo th, table.mo td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: right; }
+  table.mo td.n { font-family: var(--mono); direction: ltr; text-align: left; }
+  table.mo tr.more td { color: var(--ink-3); }
+  .key { font-size: .8rem; color: var(--ink-3); margin: 4px 0 0; line-height: 1.8; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">Levchuk</a><span aria-hidden="true">/</span>
+      <a href="../chapters/57-when-ltv-can-lie-to-you-asymptote-of-death.html">نوشته‌ی 57</a><span aria-hidden="true">/</span>
+      <span aria-current="page">Asymptote of Death</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>Asymptote of Death</h1>
+      <p class="lede">درآمد تجمعی هر کاربر را با churn ماهانه ببینید: اگر سقف <strong>قیمت ÷ churn</strong> زیر CAC بماند، payback هرگز رخ نمی‌دهد.</p>
+      <p class="source-note">این شبیه‌سازی نوشته‌ی «When LTV Can Lie to You» را نشان می‌دهد (بخش‌های «Fantasy vs Reality» و «Asymptote of Death»). سناریوی پایه، یعنی CAC برابر ۵۰ دلار، قیمت ۱۰ دلار و churn ماهانه‌ی ۲۰٪، از نوشته است؛ بقیه‌ی ترکیب‌ها و پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="c57">
+          <div><p class="panel-title">درآمد تجمعی هر کاربر (دلار) در برابر CAC</p><div id="chart"></div>
+            <p class="key">خط‌چین خاکستری: مدل ساده، کاربر برای همیشه می‌ماند · منحنی آبی: با churn · خط‌چین قرمز: CAC · نقطه‌چین: سقف = قیمت ÷ churn</p></div>
+          <div><p class="panel-title">ماه به ماه، با churn</p><table class="mo mono" id="mo"></table></div>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group" id="ctl"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>سقف</strong> فقط به قیمت و churn بستگی دارد، نه به CAC.</li>
+    <li><strong>payback ساده</strong> همیشه یک عدد می‌دهد، حتی وقتی واقعی هرگز نمی‌رسد.</li>
+    <li>با churn ۲۰٪ و قیمت ۱۰ دلار، CAC بالای ۵۰ دلار یعنی هیچ‌وقت سود.</li>
+    </ul>
+
+    <h2>فهمتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/57-when-ltv-can-lie-to-you-asymptote-of-death.html"><small>درس</small>نوشته‌ی 57: Asymptote of Death</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var FA = function (s) { return Kit.digits(String(s)); };
+  var DEF = { cac: 50, price: 10, churn: 20, upto: 36, real: true }, view = Object.assign({}, DEF), tour, ctl = {}, msg, kind;
+  function money(x) { return "$" + x.toFixed(2); }
+  function render() {
+    var c = view.churn / 100, N = 36, cum = [0], real = 0, pbR = null, pbN = null, i;
+    for (i = 1; i <= N; i++) { real += view.price * Math.pow(1 - c, i - 1); cum.push(real); if (pbR === null && real >= view.cac - 1e-9) pbR = i; if (pbN === null && view.price * i >= view.cac) pbN = i; }
+    var ceil = view.price / c, W = 600, H = 340, L = 48, R = 14, T = 14, B = 36, mx = Math.max(view.cac * 1.5, ceil * 1.15);
+    function X(m) { return L + (W - L - R) * m / N; } function Y(v) { return T + (H - T - B) * (1 - Math.min(v, mx) / mx); }
+    var s = Kit.svg("svg", { viewBox: "0 0 " + W + " " + H, class: "plot mono", role: "img", "aria-label": "درآمد تجمعی ساده و واقعی در برابر CAC" });
+    var step = mx > 150 ? 50 : mx > 60 ? 20 : 10;
+    for (var g = 0; g <= mx; g += step) { s.appendChild(Kit.svg("line", { class: "grid", x1: L, x2: W - R, y1: Y(g), y2: Y(g) })); s.appendChild(Kit.svg("text", { x: L - 6, y: Y(g) + 4, "text-anchor": "end" }, "$" + g)); }
+    [0, 6, 12, 18, 24, 30, 36].forEach(function (m) { s.appendChild(Kit.svg("text", { x: X(m), y: H - B + 16, "text-anchor": "middle" }, String(m))); });
+    s.appendChild(Kit.svg("text", { x: (W + L) / 2, y: H - 4, "text-anchor": "middle" }, "month →"));
+    function line(pts, col, w, dash) { s.appendChild(Kit.svg("polyline", { points: pts.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" "), fill: "none", stroke: col, "stroke-width": w, "stroke-dasharray": dash || "" })); }
+    line([[0, view.cac], [N, view.cac]], "var(--bad)", 1.8, "7 5");
+    s.appendChild(Kit.svg("text", { class: "lab", x: W - R, y: Y(view.cac) - 6, "text-anchor": "end", fill: "var(--bad)", style: "fill:var(--bad)" }, "CAC $" + view.cac));
+    var nv = []; for (i = 0; i <= N; i++) nv.push([i, view.price * i]); line(nv, "var(--ink-3)", 2, "3 4");
+    var naiveLab = null;
+    if (pbN !== null) { s.appendChild(Kit.svg("circle", { cx: X(pbN), cy: Y(view.price * pbN), r: 5, fill: "var(--ink-3)" })); var nt = "naive: " + pbN + " mo", room = X(pbN) - 8 - nt.length * 7.8 > L + 4;
+      naiveLab = Kit.svg("text", { class: "lab", x: X(pbN) + (room ? -8 : 8), y: Y(view.price * pbN) - (room ? 8 : 14), "text-anchor": room ? "end" : "start", style: "paint-order:stroke;stroke:var(--surface);stroke-width:4px" }, nt); }
+    if (view.real) {
+      line([[0, ceil], [N, ceil]], "var(--s1)", 1.4, "1 4");
+      s.appendChild(Kit.svg("text", { x: W - R, y: Y(ceil) + 16, "text-anchor": "end", style: "fill:var(--s1)" }, "ceiling $" + ceil.toFixed(2)));
+      var rl = []; for (i = 0; i <= Math.min(view.upto, N); i++) rl.push([i, cum[i]]); line(rl, "var(--s1)", 3);
+      if (pbR !== null && pbR <= view.upto) { s.appendChild(Kit.svg("circle", { cx: X(pbR), cy: Y(cum[pbR]), r: 6, fill: "var(--ok)" })); s.appendChild(Kit.svg("text", { class: "lab", x: X(pbR) + 8, y: Y(cum[pbR]) + 18, style: "fill:var(--ok)" }, "real: " + pbR + " mo")); }
+    }
+    if (naiveLab) s.appendChild(naiveLab); // drawn last, with a halo, so the curves pass under it
+    Kit.clear(document.getElementById("chart")).appendChild(s);
+    var t = Kit.clear(document.getElementById("mo"));
+    t.appendChild(Kit.el("tr", null, Kit.el("th", null, "ماه"), Kit.el("th", null, "درآمد هر کاربر"), Kit.el("th", null, "تجمعی")));
+    [1, 2, 3, 6, 12, 24].forEach(function (m) { var show = view.real && m <= view.upto;
+      t.appendChild(Kit.el("tr", { class: m > 3 ? "more" : "" }, Kit.el("td", { class: "n" }, String(m)), Kit.el("td", { class: "n" }, show ? money(view.price * Math.pow(1 - c, m - 1)) : "…"), Kit.el("td", { class: "n" }, show ? money(cum[m]) : "…"))); });
+    msg = "CAC " + FA(view.cac) + " دلار، قیمت " + FA(view.price) + " دلار، churn " + FA(view.churn) + "٪: سقف " + FA(ceil.toFixed(2)) + " دلار؛ payback واقعی " + (pbR === null ? "هرگز" : FA(pbR) + " ماه") + "."; kind = pbR === null ? "warn" : "ok";
+    var St = Kit.clear(document.getElementById("stats"));
+    [["payback ساده", pbN === null ? "never" : pbN + " mo"], ["payback واقعی", !view.real ? "?" : pbR === null ? "never" : pbR + " mo", pbR === null ? "bad" : "ok"], ["سقف درآمد هر کاربر", money(ceil)], ["سود یا زیان هر مشتری در سقف", (ceil - view.cac >= 0 ? "+" : "−") + money(Math.abs(ceil - view.cac)), ceil >= view.cac ? "ok" : "bad"]].forEach(function (x) {
+      St.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + (x[2] || "") }, x[1]))); });
+    ctl.cac.set(view.cac); ctl.price.set(view.price); ctl.churn.set(view.churn);
+  }
+  function tw(f) { return function (v) { f(v); view.upto = 36; view.real = true; render(); tour.free(msg, kind); }; }
+  ctl.cac = Kit.slider({ label: "CAC", min: 10, max: 120, step: 5, unit: " دلار", value: view.cac, onInput: tw(function (v) { view.cac = v; }) });
+  ctl.price = Kit.slider({ label: "قیمت ماهانه", min: 4, max: 30, step: 1, unit: " دلار", value: view.price, onInput: tw(function (v) { view.price = v; }) });
+  ctl.churn = Kit.slider({ label: "churn ماهانه", min: 5, max: 40, step: 1, unit: "٪", value: view.churn, hint: "سقف ریاضی برابر قیمت تقسیم بر churn است", onInput: tw(function (v) { view.churn = v; }) });
+  [ctl.cac, ctl.price, ctl.churn].forEach(function (x) { document.getElementById("ctl").appendChild(x.element); });
+
+  function at(o) { return function () { view = Object.assign({}, DEF, o); }; }
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at({ real: false }), render: render, interval: 8000,
+    intro: "سناریوی نوشته: CAC برابر ۵۰ دلار، اشتراک ۱۰ دلار در ماه. payback چند ماه طول می‌کشد؟",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و ببینید کدام ترکیب CAC، قیمت و churn سقف را از CAC بالاتر می‌برد.",
+    steps: [
+      { kind: "", run: at({ real: false }), say: "حساب ساده: ۵۰ تقسیم بر ۱۰ می‌شود ۵ ماه. این حساب فرض می‌کند کاربر برای همیشه می‌ماند؛ خط‌چین خاکستری همین است." },
+      { kind: "", run: at({ upto: 3 }), say: "با churn ماهانه‌ی ۲۰٪: ماه اول ۱۰ دلار، ماه دوم به‌طور میانگین ۸ دلار و ماه سوم ۶٫۴۰ دلار. درآمد تجمعی پس از سه ماه ۲۴٫۴۰ دلار است (بخش «Fantasy vs Reality»)." },
+      { kind: "warn", run: at({ upto: 12 }), say: "پس از یک سال مدل ساده ۱۲۰ دلار می‌گوید، ولی منحنی واقعی هنوز به ۵۰ دلار CAC نرسیده است." },
+      { kind: "warn", run: at({}), say: "منحنی صاف می‌شود: پس از ۲۴ ماه ۴۹٫۷۶ دلار و سقفش دقیقاً ۵۰ دلار، یعنی ۱۰ تقسیم بر ۰٫۲. هرگز از CAC نمی‌گذرد؛ روی هر مشتری ۰٫۲۴ دلار ضرر (بخش «Asymptote of Death»)." },
+      { kind: "ok", run: at({ churn: 15 }), say: "فرض vault: اگر churn به ۱۵٪ برسد، سقف ۶۶٫۶۷ دلار می‌شود و payback واقعی در ماه ۹ رخ می‌دهد، نه ماه ۵." },
+      { kind: "ok", run: at({ price: 12 }), say: "یا قیمت را ۱۲ دلار کنید: سقف ۶۰ دلار و payback باز در ماه ۹. سقف فقط به قیمت و churn بستگی دارد، نه به CAC." },
+      { kind: "warn", run: at({ churn: 25 }), say: "با churn ۲۵٪ سقف به ۴۰ دلار می‌افتد. هیچ مقیاسی این را درست نمی‌کند؛ نوشته می‌گوید اگر منحنی پیش از رسیدن به CAC صاف شد، تبلیغ را متوقف کنید." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+  {
+    "q": "churn را روی ۲۰٪ و قیمت را روی ۱۰ دلار نگه دارید و CAC را ۵۰ کنید. چه می‌شود؟",
+    "options": [
+      "payback واقعی در ماه ۵ می‌رسد",
+      "منحنی درست زیر CAC صاف می‌شود و payback هرگز نمی‌رسد",
+      "درآمد خطی رشد می‌کند"
+    ],
+    "answer": 1,
+    "explain": "سقف ۱۰ ÷ ۰٫۲ = ۵۰ دلار در حد است و در عمل کمی زیر ۵۰ می‌ماند (بخش «Asymptote of Death»)."
+  },
+  {
+    "q": "چه چیزی سقف درآمد هر کاربر را بالا می‌برد؟",
+    "options": [
+      "فقط کاهش CAC",
+      "کاهش churn یا افزایش قیمت",
+      "افزایش بودجه‌ی تبلیغات"
+    ],
+    "answer": 1,
+    "explain": "سقف برابر قیمت تقسیم بر churn است؛ CAC سقف را عوض نمی‌کند، فقط خط مقایسه را (بخش «The quality check»)."
+  }
+]);
+})();
+</script>
+</body>
+</html>

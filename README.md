@@ -8,33 +8,34 @@ Technical books turned into interactive lessons, and companies' financial report
 
 | Book | Authors |
 |---|---|
-| [Designing Data-Intensive Applications, 2nd Edition](books/designing-data-intensive-applications/README.md) | Martin Kleppmann, Chris Riccomini |
-| [Data Engineering Design Patterns](books/data-engineering-design-patterns/README.md) | Bartosz Konieczny |
-| [Data-Oriented Programming](books/data-oriented-programming/README.md) | Yehonathan Sharvit |
-| [Database Internals](books/database-internals/README.md) | Alex Petrov |
-| [Think Distributed Systems](books/think-distributed-systems/README.md) | Dominik Tornow |
-| [The Pragmatic Programmer](books/the-pragmatic-programmer/README.md) | David Thomas, Andrew Hunt |
-| [The Manager's Path](books/the-managers-path/README.md) | Camille Fournier |
-| [Engineering Leadership: The Hard Parts](books/engineering-leadership-the-hard-parts/README.md) | Juan Pablo Buriticá, James Turnbull |
-| [Machine Learning Platform Engineering](books/machine-learning-platform-engineering/README.md) | Benjamin Tan Wei Hao, Shanoop Padmanabhan, Varun Mallya |
+| [Designing Data-Intensive Applications, 2nd Edition](content/books/designing-data-intensive-applications/README.md) | Martin Kleppmann, Chris Riccomini |
+| [Data Engineering Design Patterns](content/books/data-engineering-design-patterns/README.md) | Bartosz Konieczny |
+| [Data-Oriented Programming](content/books/data-oriented-programming/README.md) | Yehonathan Sharvit |
+| [Database Internals](content/books/database-internals/README.md) | Alex Petrov |
+| [Think Distributed Systems](content/books/think-distributed-systems/README.md) | Dominik Tornow |
+| [The Pragmatic Programmer](content/books/the-pragmatic-programmer/README.md) | David Thomas, Andrew Hunt |
+| [The Manager's Path](content/books/the-managers-path/README.md) | Camille Fournier |
+| [Engineering Leadership: The Hard Parts](content/books/engineering-leadership-the-hard-parts/README.md) | Juan Pablo Buriticá, James Turnbull |
+| [Machine Learning Platform Engineering](content/books/machine-learning-platform-engineering/README.md) | Benjamin Tan Wei Hao, Shanoop Padmanabhan, Varun Mallya |
 
 ## Articles
 
-Post series rather than books (`kind: articles` in the front matter); the library page lists them in their own group.
+Post series rather than books, in `content/articles/` (`kind: articles` in the front matter); the library page lists them in their own group.
 
 | Series | Author |
 |---|---|
-| [Paul Levchuk on Medium](books/paul-levchuk-medium-posts/README.md) | Paul Levchuk |
+| [Paul Levchuk on Medium](content/articles/paul-levchuk-medium-posts/README.md) | Paul Levchuk |
 
 ## Reports
 
-Annual reports and results decks, one Persian page per company with its metric tree, every figure with its page, charts and definition traps, and a sector page that sets the companies' definitions side by side: [neobanks](reports/neobanks/README.md) (Chime, Monzo, Nubank, Revolut, Starling, Wise).
+Annual reports and results decks, one Persian page per company with its metric tree, every figure with its page, charts and definition traps, and a sector page that sets the companies' definitions side by side: [neobanks](content/reports/neobanks/README.md) (Chime, Monzo, Nubank, Revolut, Starling, Wise).
 
 ## Layout
 
 ```text
 index.html                    library page (generated)
-books/<book>/
+content/                      everything the vault teaches, one folder per kind
+content/books/<book>/
   README.md                   metadata, chapter list and map, key concepts
   index.html                  book hub (generated)
   cover.jpg                   cover, rendered from the PDF
@@ -44,7 +45,8 @@ books/<book>/
   figures/NN-MM.png           the book's own figures, cropped from the PDF (figures.tsv records each crop)
   widgets/NN-*.html           simulations, embedded in the lessons
   lab/NN-*/                   runnable experiments with expected output
-reports/<sector>/
+content/articles/<series>/    a web post series, laid out like a book (posts in chapters/)
+content/reports/<sector>/
   README.md                   sector hub: shared metric tree, definitions and comparisons side by side
   <company>/README.md         company page (Persian): metric tree, definitions, traps
   <company>/<period>/         one report: its page, metrics.tsv and series.tsv, figures, sources (PDFs gitignored)

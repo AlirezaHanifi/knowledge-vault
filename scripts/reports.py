@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Company and period pages for the financial reports in `reports/<sector>/<company>/`.
+"""Company and period pages for the financial reports in `content/reports/<sector>/<company>/`.
 
 A book is read chapter by chapter; a company's reports are not. Each company has two layers:
 the company page says what every metric means, how the metrics fit together (the metric tree)
 and where the definitions trap you; each period page (one per report) gives that report's
 figures, charts, the report's own figures and what moved them, whole to parts.
 
-    reports/<sector>/README.md                     the sector hub: shared tree, definitions side by side
-    reports/<sector>/series.tsv                    cross-company series; a cell `@company:metric` is that
+    content/reports/<sector>/README.md                     the sector hub: shared tree, definitions side by side
+    content/reports/<sector>/series.tsv                    cross-company series; a cell `@company:metric` is that
                                                    company's figure in its latest period
-    reports/<sector>/<company>/README.md           the company layer (Persian): tree, definitions, traps
-    reports/<sector>/<company>/<period>/README.md  one report (Persian): kpis, cards, charts, figures
-    reports/<sector>/<company>/<period>/metrics.tsv  point figures, with page and an optional formula
-    reports/<sector>/<company>/<period>/series.tsv   series for the charts, with per-period formula checks
-    reports/<sector>/<company>/<period>/figures/     the report's own figures, cropped with scripts/pdf.py
-    reports/<sector>/<company>/<period>/sources/     the report PDFs (gitignored)
+    content/reports/<sector>/<company>/README.md           the company layer (Persian): tree, definitions, traps
+    content/reports/<sector>/<company>/<period>/README.md  one report (Persian): kpis, cards, charts, figures
+    content/reports/<sector>/<company>/<period>/metrics.tsv  point figures, with page and an optional formula
+    content/reports/<sector>/<company>/<period>/series.tsv   series for the charts, with per-period formula checks
+    content/reports/<sector>/<company>/<period>/figures/     the report's own figures, cropped with scripts/pdf.py
+    content/reports/<sector>/<company>/<period>/sources/     the report PDFs (gitignored)
 
 Blocks a period README may use besides the vault's Markdown:
 
@@ -35,7 +35,7 @@ earlier period's copy, `revenue_q1_25` beside `revenue`, is shown as the change 
 Paragraphs that open with a field label («**تعریف:**», «**سلامت:**» …) are laid out as fields;
 «سلامت» and «دام» are the vault's reading and are labelled so.
 
-    python3 scripts/reports.py reports/neobanks/chime     # check the latest period's figures
+    python3 scripts/reports.py content/reports/neobanks/chime     # check the latest period's figures
 """
 from __future__ import annotations
 
@@ -51,7 +51,12 @@ import build  # noqa: E402
 from build import esc, inline, md, num, page, sections, slugify, split_front_matter  # noqa: E402
 
 ROOT = build.ROOT
-REPORTS = ROOT / "reports"
+REPORTS = ROOT / "content" / "reports"
+
+
+def up(folder: Path) -> str:
+    """The relative path from a page's folder back to the vault root."""
+    return "../" * len(folder.relative_to(ROOT).parts)
 
 # ---------------------------------------------------------------- numbers
 
@@ -777,7 +782,7 @@ class Renderer:
 
 
 class Period(Renderer):
-    """One report: `reports/<sector>/<company>/<period>/` with its README, figures and data."""
+    """One report: `content/reports/<sector>/<company>/<period>/` with its README, figures and data."""
 
     def __init__(self, folder: Path, company: "Company"):
         self.folder, self.company, self.slug = folder, company, folder.name
@@ -827,10 +832,10 @@ class Period(Renderer):
   <p class="footer">هر عدد با ارجاع به صفحه‌ی گزارش {esc(self.label)} آمده و فرمول‌های <code>metrics.tsv</code> و <code>series.tsv</code> هنگام ساخت دوباره حساب می‌شوند. تعریف هر متریک در <a href="../index.html">صفحه‌ی {esc(c.name)}</a> است. بخش‌های «سلامت» و «دام» و یادداشت‌های vault برداشت خود vault است، نه متن گزارش. منبع: <a href="README.md">README.md</a>.</p>
 </main>"""
         return page(title=f"{c.name} {self.label} · {c.sector.title}", description=m.get("description", c.name),
-                    root="../../../../",
-                    crumbs=[("کتابخانه", "../../../../index.html"), (c.sector.title, "../../index.html"),
+                    root=up(self.folder),
+                    crumbs=[("کتابخانه", up(self.folder) + "index.html"), (c.sector.title, "../../index.html"),
                             (c.name, "../index.html"), (self.label, None)],
-                    body=main, src=f"reports/{c.sector.slug}/{c.slug}/{self.slug}/README.md",
+                    body=main, src=f"{self.folder.relative_to(ROOT).as_posix()}/README.md",
                     body_class="report-page", mermaid="```mermaid" in self.body, lang="fa")
 
 
@@ -913,9 +918,9 @@ class Company(Renderer):
   {grid(nav, parts)}
   <p class="footer">این صفحه لایه‌ی ثابت {esc(self.name)} است: تعریف هر متریک، رابطه‌ی متریک‌ها با هم و دام‌های تعریف. عددهای هر دوره در صفحه‌ی همان دوره‌اند. {src_note} «دام» برداشت خود vault است. منبع: <a href="README.md">README.md</a>.</p>
 </main>"""
-        return page(title=f"{self.name} · {self.sector.title}", description=m.get("description", self.name), root="../../../",
-                    crumbs=[("کتابخانه", "../../../index.html"), (self.sector.title, "../index.html"), (self.name, None)],
-                    body=main, src=f"reports/{self.sector.slug}/{self.slug}/README.md", body_class="report-page",
+        return page(title=f"{self.name} · {self.sector.title}", description=m.get("description", self.name), root=up(self.folder),
+                    crumbs=[("کتابخانه", up(self.folder) + "index.html"), (self.sector.title, "../index.html"), (self.name, None)],
+                    body=main, src=f"{self.folder.relative_to(ROOT).as_posix()}/README.md", body_class="report-page",
                     mermaid="```mermaid" in self.body, lang="fa")
 
     def period_of_pages(self):
@@ -988,9 +993,9 @@ class Sector(Renderer):
   </section>
   {grid("".join(nav), "".join(parts))}
 </main>"""
-        return page(title=self.title, description=self.meta.get("description", self.title), root="../../",
-                    crumbs=[("کتابخانه", "../../index.html"), (self.title, None)], body=body,
-                    src=f"reports/{self.slug}/README.md", body_class="report-page", mermaid="```mermaid" in self.body, lang="fa")
+        return page(title=self.title, description=self.meta.get("description", self.title), root=up(self.folder),
+                    crumbs=[("کتابخانه", up(self.folder) + "index.html"), (self.title, None)], body=body,
+                    src=f"{self.folder.relative_to(ROOT).as_posix()}/README.md", body_class="report-page", mermaid="```mermaid" in self.body, lang="fa")
 
 
 def company_card(c: Company, prefix: str) -> str:
@@ -1027,10 +1032,10 @@ def library_html() -> str:
     """The library page's group for the reports: one card per sector's companies, and the hub."""
     html = ""
     for s in sectors():
-        cards = "".join(company_card(c, f"reports/{s.slug}/") for c in s.companies)
+        cards = "".join(company_card(c, f"{s.folder.relative_to(ROOT).as_posix()}/") for c in s.companies)
         html += (f'\n  <h2 id="{slugify(s.title)}">{esc(s.title)}</h2>'
                  f'\n  <p class="section-note">{inline(s.meta.get("library_note", ""), link_for("fa"))} '
-                 f'<a href="reports/{s.slug}/index.html">صفحه‌ی {esc(s.title)} ←</a></p>'
+                 f'<a href="{s.folder.relative_to(ROOT).as_posix()}/index.html">صفحه‌ی {esc(s.title)} ←</a></p>'
                  f'\n  <ul class="cards library">{cards}</ul>')
     return html
 

@@ -1,28 +1,29 @@
 # AGENTS.md — how this vault works
 
-A knowledge vault turns technical books into interactive lessons, and companies' financial reports into metric pages. Everything about one book lives in `books/<slug>/`, everything about one company in `reports/<sector>/<company>/`; shared code lives in `assets/` and `scripts/`. This file is the single set of rules; the skills in `.claude/skills/` are the step-by-step workflows.
+A knowledge vault turns technical books and article series into interactive lessons, and companies' financial reports into metric pages. All content lives under `content/`, one folder per kind: a book in `content/books/<slug>/`, an article series in `content/articles/<slug>/` (the same format as a book, with `kind: articles`), a company in `content/reports/<sector>/<company>/`; shared code lives in `assets/` and `scripts/`. This file is the single set of rules; the skills in `.claude/skills/` are the step-by-step workflows.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `books/<slug>/README.md` | Front matter (metadata), *About*, chapter map, *Chapters* table, *Key concepts* glossary, optional *Companion resources* (outside talks, readings, courses), *Source* |
-| `books/<slug>/book.pdf`, `cover.jpg` | Source PDF (gitignored, local only) and its cover image (committed) |
-| `books/<slug>/chapters/NN-*.md` | Chapter notes — **the source of truth** |
-| `books/<slug>/chapters/NN-*.html` | Lessons, generated from the notes |
-| `books/<slug>/figures/NN-MM.png`, `figures.tsv` | The book's own figures, cropped from the PDF (Figure N-M → `NN-MM.png`); the TSV records each crop's PDF page and box so it can be re-rendered |
-| `books/<slug>/widgets/NN-*.html` | Hand-built simulations (NN = chapter illustrated), embedded in lessons |
-| `books/<slug>/lab/NN-*/` | Experiments: one script + README with expected output |
-| `books/<slug>/framework.md` | Cross-chapter synthesis, one per book once its chapters are written: the vault's own whole-to-part framework (map → principles → decision guide → stack → chapter map, see [`add-book/framework.md`](.claude/skills/add-book/framework.md)), rendered to `framework.html` as a slide deck and linked from the hub and from each lesson's last slide |
-| `books/<slug>/index.html`, `index.html` | Book hub and library page, generated |
-| `reports/<sector>/README.md`, `series.tsv` | Sector hub (Persian): the shared metric tree, each company's definitions side by side (active, revenue, gross profit, adjusted figures, efficiency, cost to serve, rate dependence) and the vault's comparison charts, whose `@company:metric` cells read each company's latest period |
-| `reports/<sector>/<company>/README.md` | Company layer (Persian, `lang: fa`): a ```` ```tree ```` of every metric from profit down, the company's definition of each node, definition traps |
-| `reports/<sector>/<company>/<period>/README.md` | Period layer, one folder per report (`fy2025`, `2026-q1`): KPI cards, six health questions, one card per metric with charts (bar, stack, line, waterfall) and the report's own figures, product decisions, open questions, sources |
-| `reports/<sector>/<company>/<period>/metrics.tsv`, `series.tsv` | Every figure with its printed page and an optional formula the build recomputes; `tol` `-` marks a vault estimate |
-| `reports/<sector>/<company>/<period>/sources/*.pdf`, `cover.jpg`, `figures/` | Report PDFs (gitignored), first-page cover, the report's own charts cropped with `pdf.py figure --pdf` (`figures.tsv` records each crop) |
+| `content/books/<slug>/`, `content/articles/<slug>/` | One source each; an article series has every file a book has, and `kind: articles` (the validator checks the folder matches) |
+| `content/books/<slug>/README.md` | Front matter (metadata), *About*, chapter map, *Chapters* table, *Key concepts* glossary, optional *Companion resources* (outside talks, readings, courses), *Source* |
+| `content/books/<slug>/book.pdf`, `cover.jpg` | Source PDF (gitignored, local only) and its cover image (committed) |
+| `content/books/<slug>/chapters/NN-*.md` | Chapter notes — **the source of truth** |
+| `content/books/<slug>/chapters/NN-*.html` | Lessons, generated from the notes |
+| `content/books/<slug>/figures/NN-MM.png`, `figures.tsv` | The book's own figures, cropped from the PDF (Figure N-M → `NN-MM.png`); the TSV records each crop's PDF page and box so it can be re-rendered |
+| `content/books/<slug>/widgets/NN-*.html` | Hand-built simulations (NN = chapter illustrated), embedded in lessons |
+| `content/books/<slug>/lab/NN-*/` | Experiments: one script + README with expected output |
+| `content/books/<slug>/framework.md` | Cross-chapter synthesis, one per book once its chapters are written: the vault's own whole-to-part framework (map → principles → decision guide → stack → chapter map, see [`add-book/framework.md`](.claude/skills/add-book/framework.md)), rendered to `framework.html` as a slide deck and linked from the hub and from each lesson's last slide |
+| `content/books/<slug>/index.html`, `index.html` | Book hub and library page, generated |
+| `content/reports/<sector>/README.md`, `series.tsv` | Sector hub (Persian): the shared metric tree, each company's definitions side by side (active, revenue, gross profit, adjusted figures, efficiency, cost to serve, rate dependence) and the vault's comparison charts, whose `@company:metric` cells read each company's latest period |
+| `content/reports/<sector>/<company>/README.md` | Company layer (Persian, `lang: fa`): a ```` ```tree ```` of every metric from profit down, the company's definition of each node, definition traps |
+| `content/reports/<sector>/<company>/<period>/README.md` | Period layer, one folder per report (`fy2025`, `2026-q1`): KPI cards, six health questions, one card per metric with charts (bar, stack, line, waterfall) and the report's own figures, product decisions, open questions, sources |
+| `content/reports/<sector>/<company>/<period>/metrics.tsv`, `series.tsv` | Every figure with its printed page and an optional formula the build recomputes; `tol` `-` marks a vault estimate |
+| `content/reports/<sector>/<company>/<period>/sources/*.pdf`, `cover.jpg`, `figures/` | Report PDFs (gitignored), first-page cover, the report's own charts cropped with `pdf.py figure --pdf` (`figures.tsv` records each crop) |
 | `practice/reference-stack.md` | The reference stack: a generic data-team platform that *In practice* callouts are written against |
 | `assets/` | `kit.css`/`kit.js` (design tokens, controls, simulation helpers), `site.css`/`site.js` (lessons and hubs), `vendor/mermaid.min.js` |
-| `scripts/` | `build.py` (Markdown → HTML), `reports.py` (report pages and their formula checks; `python3 scripts/reports.py reports/<sector>/<company>` prints them), `validate.py` (the gatekeeper; CI runs it), `pdf.py` (outline, text and page search in a source PDF), `fa_terms.py` + `fa_terms.tsv` (Persian checks: banned coined terms, Latin-first lines; `--fix` rewrites terms), `check_widgets.py` (drives every widget's tour and drawer in a headless browser at 1280×800 and fails on errors, overlapping labels or a scrolling picture; needs Playwright, so CI runs it) |
+| `scripts/` | `build.py` (Markdown → HTML), `reports.py` (report pages and their formula checks; `python3 scripts/reports.py content/reports/<sector>/<company>` prints them), `validate.py` (the gatekeeper; CI runs it), `pdf.py` (outline, text and page search in a source PDF), `fa_terms.py` + `fa_terms.tsv` (Persian checks: banned coined terms, Latin-first lines; `--fix` rewrites terms), `check_widgets.py` (drives every widget's tour and drawer in a headless browser at 1280×800 and fails on errors, overlapping labels or a scrolling picture; needs Playwright, so CI runs it) |
 
 ## Skills
 
@@ -63,6 +64,7 @@ A knowledge vault turns technical books into interactive lessons, and companies'
 
 ## Why it is built this way
 
+- **One `content/` folder per kind** (books, articles, reports) keeps sources apart from the code that renders them; a new kind of source gets its own folder there.
 - **Per-book folders** keep a book's notes, lessons, simulations and experiments together; adding a book never touches another book's files.
 - **Generated lessons** give a polished, interactive reading experience without duplicating content: the notes stay readable on GitHub and remain the only thing to maintain.
 - **Concept notes were folded** into each book's glossary: they mostly repeated chapter material and needed constant cross-linking.
@@ -72,4 +74,4 @@ A knowledge vault turns technical books into interactive lessons, and companies'
 
 ## Source PDFs
 
-Each book's PDF sits at `books/<slug>/book.pdf` and stays out of git (`.gitignore`: `books/*/*.pdf`). With poppler installed, `scripts/pdf.py` prints the bookmark outline with printed page numbers, extracts the text, finds the printed pages on which phrases occur, lists figure captions and crops figures into `figures/` — see the `add-book`, `fact-check` and `add-figures` skills.
+Each book's PDF sits at `content/books/<slug>/book.pdf` and stays out of git (`.gitignore`: `content/books/*/*.pdf`, and the same for articles and report sources). With poppler installed, `scripts/pdf.py` prints the bookmark outline with printed page numbers, extracts the text, finds the printed pages on which phrases occur, lists figure captions and crops figures into `figures/` — see the `add-book`, `fact-check` and `add-figures` skills.

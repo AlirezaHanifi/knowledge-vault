@@ -6,11 +6,11 @@
     python3 scripts/pdf.py find OUT.txt --offset 24 "phrase" ... # printed pages where each phrase occurs
     python3 scripts/pdf.py find OUT.txt --offset 24 --pages 115-160 "memtable|SSTable"
 
-    python3 scripts/pdf.py figures books/<slug> --offset 24 --pages 115-160   # the book's figure captions
-    python3 scripts/pdf.py figure books/<slug> 4-2 [4-3 …]       # crop Figure 4-2 into figures/04-02.png
-    python3 scripts/pdf.py figure books/<slug> 4-2 --box 72,90,360,210 --page 141   # manual crop (points)
-    python3 scripts/pdf.py figure books/<slug> --all             # re-render every figure in figures.tsv
-    python3 scripts/pdf.py figure reports/<sector>/<co> 18-1 --page 18 --box … --pdf reports/<sector>/<co>/sources/X.pdf
+    python3 scripts/pdf.py figures content/books/<slug> --offset 24 --pages 115-160   # the book's figure captions
+    python3 scripts/pdf.py figure content/books/<slug> 4-2 [4-3 …]       # crop Figure 4-2 into figures/04-02.png
+    python3 scripts/pdf.py figure content/books/<slug> 4-2 --box 72,90,360,210 --page 141   # manual crop (points)
+    python3 scripts/pdf.py figure content/books/<slug> --all             # re-render every figure in figures.tsv
+    python3 scripts/pdf.py figure content/reports/<sector>/<co> 18-1 --page 18 --box … --pdf content/reports/<sector>/<co>/sources/X.pdf
 
 `--offset` is PDF page minus printed page (record it in the book README).
 In `find`, "a|b" matches either alternative; matching ignores case, line
@@ -18,7 +18,7 @@ breaks and hyphenation. Printed results are the evidence for a page reference.
 
 `figure` finds the caption, takes the band between the body-text lines
 around it, blanks the caption and trims to the ink. It records each crop
-(PDF page and box in points) in `books/<slug>/figures/figures.tsv`, so every
+(PDF page and box in points) in `content/books/<slug>/figures/figures.tsv`, so every
 image can be re-rendered from the local PDF. Always look at the result.
 """
 from __future__ import annotations

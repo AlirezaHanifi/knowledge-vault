@@ -12,7 +12,7 @@ A good figure replaces a paragraph. Authors draw the layouts, state changes and 
 Read the chapter's captions first:
 
 ```sh
-python3 scripts/pdf.py figures books/<slug> --offset N --pages 115-160
+python3 scripts/pdf.py figures content/books/<slug> --offset N --pages 115-160
 ```
 
 **Use a figure when it** shows structure (a page layout, a tree, an architecture), a change of state (before/after a split, a merge, a failover), a flow or protocol (who sends what, in which order), or a comparison the author built a picture for — and the note would otherwise need several sentences or a redrawn diagram to say the same.
@@ -28,15 +28,15 @@ Budget: usually 2–6 figures per chapter, at most two per slide (`###`/`####` s
 ## Crop
 
 ```sh
-python3 scripts/pdf.py figure books/<slug> 4-2 4-3 4-7      # writes figures/04-02.png … and records them
+python3 scripts/pdf.py figure content/books/<slug> 4-2 4-3 4-7      # writes figures/04-02.png … and records them
 ```
 
-The script finds each caption, takes the band between body-text lines, removes the caption and trims to the ink, then records the PDF page and crop box in `books/<slug>/figures/figures.tsv` (so `--all` can re-render everything from the PDF). File names follow the book's label: Figure 4-2 or 4.2 → `04-02.png`.
+The script finds each caption, takes the band between body-text lines, removes the caption and trims to the ink, then records the PDF page and crop box in `content/books/<slug>/figures/figures.tsv` (so `--all` can re-render everything from the PDF). File names follow the book's label: Figure 4-2 or 4.2 → `04-02.png`.
 
 **Look at every crop** (open the PNG) before using it. Auto-detection can clip a label beside the figure, include a stray heading or tip icon, or merge two stacked figures. Fix with a manual box in PDF points (x, y from the page's top-left; measure on a page render):
 
 ```sh
-python3 scripts/pdf.py figure books/<slug> 4-2 --page 141 --box 60,90,380,215
+python3 scripts/pdf.py figure content/books/<slug> 4-2 --page 141 --box 60,90,380,215
 ```
 
 Books without figure labels: pass `--name NN-slug.png` with `--page` and `--box`, and caption with the page only (see below).

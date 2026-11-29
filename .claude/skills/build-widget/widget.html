@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{Short Title}}</title>
 <meta name="description" content="{{One sentence: what you can do here. Illustrates <Book>, Chapter N.}}">
-<!-- Lives at books/<book-slug>/widgets/NN-slug.html -->
-<link rel="stylesheet" href="../../../assets/kit.css">
+<!-- Lives at content/books/<book-slug>/widgets/NN-slug.html -->
+<link rel="stylesheet" href="../../../../assets/kit.css">
 <style>
   /* Page-specific styles only. Kit tokens (var(--accent), var(--ok), …), never raw colours.
      Nothing in the scene smaller than .8rem; prefix every class you invent (st-, lo-, …):
@@ -18,7 +18,7 @@
 <header class="topbar">
   <div class="topbar-inner">
     <nav class="crumbs" aria-label="Breadcrumb">
-      <a href="../../../index.html">Library</a><span aria-hidden="true">/</span>
+      <a href="../../../../index.html">Library</a><span aria-hidden="true">/</span>
       <a href="../index.html">{{Book short name}}</a><span aria-hidden="true">/</span>
       <a href="../chapters/{{NN-slug}}.html">Chapter {{N}}</a><span aria-hidden="true">/</span>
       <span aria-current="page">{{Topic}}</span>
@@ -73,7 +73,7 @@
   </section>
 </main>
 
-<script src="../../../assets/kit.js"></script>
+<script src="../../../../assets/kit.js"></script>
 <script>
 (function () {
   "use strict";

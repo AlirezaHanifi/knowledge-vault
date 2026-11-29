@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>یک profile، دو مدل</title>
+<meta name="description" content="یک رزومه، یک بار به شکل JSON document و یک بار به شکل جدول‌های relational. هفت عملیات روزمره را روی هر دو اجرا کنید و ببینید هر کدام به کدام ردیف‌ها یا خط‌ها دست می‌زند، چقدر هزینه دارد و کدام مدل می‌برد. برای فصل ۳ ویراست دوم DDIA.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .models { display: grid; gap: 10px 14px; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; }
+  @media (max-width: 760px) { .models { grid-template-columns: minmax(0, 1fr); } }
+  .models .panel-title { margin: 0 0 4px; }
+  pre.doc { margin: 0; font-family: var(--mono); font-size: .8rem; line-height: 1.28; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 0; direction: ltr; }
+  pre.doc span { display: block; padding: 0 8px 0 2.2em; text-indent: -1.4em; border-left: 3px solid transparent; white-space: pre-wrap; overflow-wrap: anywhere; transition: opacity var(--step), background var(--step); }
+  pre.doc span.hl, table.data tr.hl td { background: var(--accent-soft); }
+  pre.doc span.hl { border-left-color: var(--accent); }
+  pre.doc span.dim, table.data tr.dim td { opacity: .4; }
+  .tbls { display: grid; gap: 8px 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); direction: ltr; }
+  .tbls .wide { grid-column: 1 / -1; }
+  .tbls table.data td { white-space: nowrap; }
+  .tbls .tname { font-family: var(--mono); font-size: .8rem; font-weight: 700; color: var(--ink-2); margin: 0 0 2px; }
+  .tbls table.data { font-size: .8rem; }
+  .tbls table.data td, .tbls table.data th { padding: 1px 6px; line-height: 1.35; }
+  .verdict { display: grid; gap: 8px 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin-top: 6px; font-size: .84rem; }
+  .verdict > div { border-inline-start: 3px solid var(--line-strong); padding-inline-start: 8px; }
+  .verdict b { display: block; font-size: .8rem; color: var(--ink-3); }
+  .verdict .w { border-color: var(--ok); }
+  .verdict .w b::after { content: " ✓ می‌برد"; color: var(--ok); }
+  .verdict .practice { border-color: var(--s3); }
+  .ops { display: grid; gap: 6px; }
+  /* The two models need the full width to stay readable, so here the open controls sit under the picture, not beside it. */
+  @media (min-width: 640px) {
+    .sim-stage:has(.stage-tweak:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "caption" "side" "scene" "tweak" "bar"; }
+    .stage-tweak { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 8px 14px; }
+    .stage-tweak { padding: 8px 10px; }
+    .ops { display: flex; flex-wrap: wrap; gap: 4px; }
+    .op { padding: 3px 8px; font-size: .84rem; }
+    .stage-tweak .segmented button { padding-block: 3px; }
+  }
+  .op { font: inherit; font-size: .88rem; text-align: start; cursor: pointer; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); padding: 6px 8px; }
+  .op[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .op .mark { font-size: .8rem; color: var(--ink-3); margin-inline-start: 6px; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">DDIA</a><span aria-hidden="true">/</span>
+      <a href="../chapters/03-data-models-and-query-languages.html">فصل ۳</a><span aria-hidden="true">/</span>
+      <span aria-current="page">دو مدل</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>یک profile، دو مدل</h1>
+      <p class="lede">یک رزومه، یک بار به شکل JSON document و یک بار به شکل جدول. هفت عملیات روزمره را ببینید: هر کدام به چه چیزهایی دست می‌زند و کدام مدل می‌برد.</p>
+      <p class="source-note">برای صص. ۶۷–۸۴: کاربر ۲۵۱ از مثال‌های ۳-۱ و ۳-۲، جدول‌های شکل ۳-۱ و ۳-۳، ترتیب و ارجاع به آیتم تودرتو (ص. ۸۰)، migration اسم (ص. ۸۱) و locality (ص. ۸۲). کاربر ۴۶۷، متن هزینه‌ها و خط‌های در عمل مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="models">
+          <div><p class="panel-title">مدل document</p><pre class="doc" id="doc" lang="en"></pre></div>
+          <div><p class="panel-title">مدل relational</p><div class="tbls" id="tbls" lang="en"></div></div>
+        </div>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">امتیاز</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group" id="orgmode"></div>
+        <div class="tweak-group ops" id="ops" role="group" aria-label="عملیات‌ها"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>خواندن کل یک درخت به نفع document است.</strong> صفحه‌ی profile به یک document دست می‌زند اما به ردیف‌هایی در پنج جدول: این همان locality است، ص. ۸۲، و همان shredding که کتاب درباره‌اش هشدار می‌دهد، ص. ۸۰.</li>
+      <li><strong>هر چیزی که از مرز documentها رد شود به نفع جدول است.</strong> «چه کسی در ۵۱۴ کار کرده؟»، تغییر نام یک سازمان و اشاره به یک سمت، همه از ID و join می‌گذرند؛ صص. ۷۵–۸۰.</li>
+      <li><strong>سازمان‌ها را به ID تبدیل کنید</strong>، مثل مثال ۳-۲: تغییر نام یک write می‌شود، اما صفحه‌ی profile حالا lookup لازم دارد. مفهوم normalization هزینه را از write به read منتقل می‌کند؛ صص. ۷۲–۷۴.</li>
+    </ul>
+
+    <h2>همین عملیات‌ها در عمل</h2>
+    <ul class="notice-list" id="practice"></ul>
+
+    <h2>فهمتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2>مرتبط</h2>
+    <ul class="related">
+      <li><a href="../chapters/03-data-models-and-query-languages.html#کدام-مدل-را-کی-به-کار-ببریم"><small>درس</small>فصل ۳: کدام مدل را کی به کار ببریم</a></li>
+      <li><a href="03-normalization.html"><small>شبیه‌سازی</small>داده را normalize کنیم یا denormalize؟</a></li>
+      <li><a href="03-pipeline-map.html"><small>شبیه‌سازی</small>فصل ۳ در طول یک pipeline داده</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var el = Kit.el, d = Kit.digits;
+  var orgMode, current, done, tour;
+
+  function docLines() {
+    var ids = orgMode === "ids";
+    return [
+      ["open", "{"],
+      ["uid", '  "user_id": 251,'],
+      ["name", '  "first_name": "Barack", "last_name": "Obama",'],
+      ["headline", '  "headline": "Former President of the United States of America",'],
+      ["region", '  "region_id": "us:91",'],
+      ["pos", '  "positions": ['],
+      ["pos1", ids ? '    {"start": 2009, "end": 2017, "job_title": "President", "org_id": 513},'
+                   : '    {"job_title": "President", "organization": "United States of America"},'],
+      ["pos2", ids ? '    {"start": 2005, "end": 2008, "job_title": "US Senator (D-IL)", "org_id": 514}'
+                   : '    {"job_title": "US Senator (D-IL)", "organization": "United States Senate"}'],
+      ["posc", "  ],"],
+      ["edu", '  "education": ['],
+      ["edu1", '    {"school_name": "Harvard University", "start": 1988, "end": 1991},'],
+      ["edu2", '    {"school_name": "Columbia University", "start": 1981, "end": 1983}'],
+      ["educ", "  ],"],
+      ["ci", '  "contact_info": {"website": "…", "x": "…"}'],
+      ["close", "}"],
+      ["u467", ids ? '{"user_id": 467, …, "positions": [{"job_title": "Policy adviser", "org_id": 514}]}'
+                   : '{"user_id": 467, …, "positions": [{"job_title": "Policy adviser", "organization": "United States Senate"}]}']
+    ].concat(ids ? [["o513", '{"org_id": 513, "name": "United States of America"}'], ["o514", '{"org_id": 514, "name": "United States Senate"}']] : []);
+  }
+  var ALL251 = ["open", "uid", "name", "headline", "region", "pos", "pos1", "pos2", "posc", "edu", "edu1", "edu2", "educ", "ci", "ci2", "close"];
+
+  var TABLES = [
+    { name: "users", cols: ["user_id", "first_name", "last_name", "region_id"], rows: [
+      ["u251", "251", "Barack", "Obama", "us:91"], ["u467", "467", "Sam", "Rivera", "us:91"]] },
+    { name: "organizations", cols: ["org_id", "name"], rows: [
+      ["o513", "513", "United States of America"], ["o514", "514", "United States Senate"]] },
+    { name: "positions", wide: true, cols: ["position_id", "user_id", "job_title", "org_id", "sort"], rows: [
+      ["p1", "p1", "251", "President", "513", "1"], ["p2", "p2", "251", "US Senator (D-IL)", "514", "2"], ["p3", "p3", "467", "Policy adviser", "514", "1"]] },
+    { name: "education", cols: ["user_id", "school_name", "start", "end"], rows: [
+      ["e1", "251", "Harvard University", "1988", "1991"], ["e2", "251", "Columbia University", "1981", "1983"]] },
+    { name: "contact_info", cols: ["user_id", "type", "url"], rows: [
+      ["c1", "251", "website", "barackobama.com"], ["c2", "251", "x", "x.com/barackobama"]] }
+  ];
+
+  /* each op: doc/rel = {hl, cost}; docIds overrides doc when organizations are IDs */
+  var OPS = [
+    { key: "page", label: "نمایش صفحه‌ی profile", sub: "خواندن کل درخت",
+      doc: { hl: ALL251, cost: "۱ خواندن: یک document که کنار هم ذخیره شده." },
+      docIds: { hl: ALL251.concat(["o513", "o514"]), cost: "۱ خواندن و ۲ lookup برای تبدیل org_id ۵۱۳ و ۵۱۴ به اسم: یک join در کد اپلیکیشن." },
+      rel: { hl: ["u251", "p1", "p2", "o513", "o514", "e1", "e2", "c1", "c2"], cost: "ردیف‌هایی در ۵ جدول: ۵ کوئری یا یک join چندطرفه. یک حلقه‌ی ORM می‌تواند آن را N+1 کند." },
+      win: "doc", winIds: "tie",
+      why: "درختی از داده‌ی one-to-many که یک‌جا load می‌شود دقیقاً کار document است: locality بهتر و بدون shredding؛ صص. ۷۰–۷۱ و ۸۰.",
+      practice: "اگر API منبع کل آبجکت JSON را برمی‌گرداند، دارد document به شما می‌دهد. خود JSON خام را در Bronze بنشانید و در Silver فقط بخش‌هایی را که کوئری می‌شوند به جدول بشکنید." },
+    { key: "who", label: "چه کسی در سازمان ۵۱۴ کار کرده؟", sub: "جهت مخالف",
+      doc: { hl: ["pos2", "u467"], cost: "باید داخل آرایه‌ی positions همه‌ی documentها را گشت، مگر دیتابیس بتواند فیلدهای داخل آرایه را index کند." },
+      rel: { hl: ["o514", "p2", "p3", "u251", "u467"], cost: "یک index lookup روی positions.org_id: ۲ ردیف، بعد ۲ ردیف کاربر." },
+      win: "rel",
+      why: "رابطه‌های many-to-many از هر دو جهت کوئری می‌شوند؛ یک join table با index روی هر دو ستون به هر دو جواب می‌دهد؛ صص. ۷۵–۷۷.",
+      practice: "در warehouse این یک filter روی join table است. اگر رابطه داخل یک ستون آرایه‌ی JSON باشد، هر کوئری باید اول unnestش کند." },
+    { key: "rename", label: "تغییر نام سازمان ۵۱۴", sub: "یک واقعیت، چند کپی؟",
+      doc: { hl: ["pos2", "u467"], cost: "بازنویسی ۲ document، یعنی همه‌ی کپی‌های اسم. یکی جا بماند، با هم ناهم‌خوان می‌شوند." },
+      docIds: { hl: ["o514"], cost: "۱ write روی document سازمان؛ profileها همان org_id ۵۱۴ را نگه می‌دارند." },
+      rel: { hl: ["o514"], cost: "۱ ردیف به‌روز می‌شود." },
+      win: "rel", winIds: "tie",
+      why: "ذخیره‌ی ID واقعیتِ خوانا برای انسان را در یک جا نگه می‌دارد؛ کپی‌ها را باید همه پیدا کرد و عوض کرد؛ صص. ۷۲–۷۴.",
+      practice: "همین اتفاق وقتی می‌افتد که اسم یک category روی همه‌ی ردیف‌های یک جدول Gold کپی شده باشد: با تغییر نامش باید rebuild کنید، یا به جایش یک dimension را join کنید." },
+    { key: "order", label: "بردن یک سمت به بالای فهرست", sub: "ترتیب انتخابی کاربر",
+      doc: { hl: ["pos", "pos1", "pos2", "posc"], cost: "جابه‌جایی دو آیتم در آرایه؛ بازنویسی یک document." },
+      rel: { hl: ["p1", "p2"], cost: "به‌روزرسانی عددهای sort. درج در وسط یعنی شماره‌گذاری دوباره، linked list یا fractional indexing." },
+      win: "doc",
+      why: "آرایه‌ی JSON ترتیب را مجانی نگه می‌دارد؛ دیتابیس‌های relational راه استانداردی برای ذخیره‌ی فهرست قابل جابه‌جایی ندارند؛ ص. ۸۰.",
+      practice: "فهرست‌های مرتب یک اپ معمولاً به شکل آرایه می‌رسند؛ مثلاً گیرنده‌های ذخیره‌شده یا کاشی‌های داشبورد. وقتی آن‌ها را می‌شکنید، index آرایه را به شکل یک ستون نگه دارید." },
+    { key: "ref", label: "لینک به یک سمت", sub: "ارجاع به آیتم تودرتو",
+      doc: { hl: ["pos2"], cost: "خودش ID ندارد: «آیتم ۲ از positions کاربر ۲۵۱»، که با جابه‌جایی فهرست می‌شکند." },
+      rel: { hl: ["p2"], cost: "مقدار position_id برابر p2: یک کلید پایدار." },
+      win: "rel",
+      why: "نمی‌شود مستقیم به آیتم تودرتوی یک document ارجاع داد؛ در جدول هر آیتم ID خودش را دارد؛ ص. ۸۰.",
+      practice: "وقتی loader یک آرایه را flat می‌کند، به هر عضو یک کلید پایدار از منبع بدهید، نه فقط جایگاهش در آرایه." },
+    { key: "headline", label: "ویرایش headline", sub: "یک به‌روزرسانی کوچک",
+      doc: { hl: ALL251, cost: "معمولاً کل document بازنویسی می‌شود؛ documentها را کوچک نگه دارید." },
+      rel: { hl: ["u251"], cost: "۱ مقدار در ۱ ردیف." },
+      win: "rel",
+      why: "هر document یک رشته‌ی پیوسته ذخیره می‌شود؛ locality وقتی بیشترش را لازم دارید کمک می‌کند و وقتی کمی از آن را عوض می‌کنید هزینه دارد؛ ص. ۸۲.",
+      practice: "اگر blobهای پهن JSON با هر تغییر کوچک دوباره فرستاده شوند، loader خیلی بیشتر از مقدار تغییر بایت جابه‌جا می‌کند. یک change feed یا آبجکت‌های باریک‌تر بخواهید." },
+    { key: "schema", label: "شکستن فیلد name", sub: "تغییر قالب",
+      doc: { hl: ["name"], cost: "documentهای جدید با فیلدهای جدید نوشته می‌شوند و هر خواننده باید قدیمی‌ها را هم بفهمد: if (user.name && !user.first_name) …؛ یعنی schema-on-read." },
+      rel: { hl: ["u251", "u467"], cost: "دستور ALTER TABLE ADD COLUMN سریع است؛ بعد UPDATE روی همه‌ی ردیف‌ها که در جدول بزرگ کند است، یا پر کردن در زمان خواندن." },
+      win: "tie",
+      why: "رویکرد schema-on-read شبیه dynamic typing است و schema-on-write شبیه static typing؛ برنده‌ی روشنی ندارد؛ صص. ۸۰–۸۱.",
+      practice: "یک loader با فهرست ستون‌های اعلام‌شده schema-on-write است. ستون JSON خام schema-on-read است، و coalesce() در Silver همان if کتاب است." }
+  ];
+
+  function pick(o, part) { return orgMode === "ids" && o[part + "Ids"] ? o[part + "Ids"] : o[part]; }
+  function opBy(k) { return OPS.filter(function (o) { return o.key === k; })[0]; }
+  function choose(k) { current = k; done[k + ":" + orgMode] = pick(opBy(k), "win"); }
+
+  function render() {
+    var op = opBy(current);
+    var dhl = op ? pick(op, "doc").hl : [], rhl = op ? op.rel.hl : [];
+    var pre = Kit.clear(document.getElementById("doc"));
+    docLines().forEach(function (l) { pre.appendChild(el("span", { class: op ? (dhl.indexOf(l[0]) >= 0 ? "hl" : "dim") : "" }, l[1] || " ")); });
+
+    var tb = Kit.clear(document.getElementById("tbls"));
+    TABLES.forEach(function (t) {
+      tb.appendChild(el("div", { class: t.wide ? "wide" : "" }, el("p", { class: "tname" }, t.name),
+        el("div", { class: "table-wrap" }, el("table", { class: "data" },
+          el("thead", null, el("tr", null, t.cols.map(function (c) { return el("th", null, c); }))),
+          el("tbody", null, t.rows.map(function (r) {
+            return el("tr", { class: op ? (rhl.indexOf(r[0]) >= 0 ? "hl" : "dim") : "" }, r.slice(1).map(function (c) { return el("td", null, c); }));
+          }))))));
+    });
+
+    var v = Kit.clear(document.getElementById("verdict"));
+    if (op) {
+      var w = pick(op, "win");
+      v.appendChild(el("div", { class: w === "doc" ? "w" : "" }, el("b", null, "مدل document"), pick(op, "doc").cost));
+      v.appendChild(el("div", { class: w === "rel" ? "w" : "" }, el("b", null, "مدل relational"), op.rel.cost));
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll(".op"), function (b) {
+      var o = opBy(b.getAttribute("data-op")), r = done[o.key + ":" + orgMode];
+      b.setAttribute("aria-pressed", String(o.key === current));
+      b.querySelector(".mark").textContent = r ? (r === "doc" ? "✓ document" : r === "rel" ? "✓ relational" : "= مساوی") : "";
+    });
+    var tally = { doc: 0, rel: 0, tie: 0 }, n = 0;
+    Object.keys(done).forEach(function (k) { tally[done[k]]++; n++; });
+    var st = Kit.clear(document.getElementById("stats"));
+    [["عملیات", op ? op.label : "–"], ["سازمان‌ها", orgMode === "ids" ? "ID" : "اسم کپی‌شده"],
+     ["برد document", tally.doc], ["برد relational", tally.rel], ["مساوی", tally.tie]].forEach(function (x) {
+      st.appendChild(el("div", { class: "stat" }, el("span", { class: "stat-label" }, x[0]), el("span", { class: "stat-value" }, d(String(x[1])))));
+    });
+    org.set(orgMode);
+    fit();
+  }
+
+  // With the controls open under the picture there is less height: the two models then
+  // scroll inside their own boxes (the verdict stays in view), each showing its highlighted part.
+  function fit() {
+    var sc = document.querySelector(".stage-scene"), m = document.querySelector(".models");
+    Array.prototype.forEach.call(m.children, function (c) { c.style.maxHeight = ""; c.style.overflowY = ""; });
+    var over = sc.scrollHeight - sc.clientHeight;
+    if (over <= 0) return;
+    var h = Math.max(140, m.offsetHeight - over - 4);
+    Array.prototype.forEach.call(m.children, function (c) {
+      c.style.maxHeight = h + "px"; c.style.overflowY = "auto";
+      var hl = c.querySelector(".hl");
+      if (hl) c.scrollTop = Math.max(0, hl.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 24);
+    });
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(document.querySelector(".stage-scene"));
+
+  OPS.forEach(function (o) { document.getElementById("practice").appendChild(el("li", null, el("strong", null, o.label + ". "), o.practice)); });
+
+  /* ---------- the tweak drawer ---------- */
+  var ops = document.getElementById("ops");
+  OPS.forEach(function (o) {
+    ops.appendChild(el("button", { class: "op", type: "button", "data-op": o.key, "aria-pressed": "false",
+      onclick: function () {
+        choose(o.key); render(); tour.free(o.label + ": " + o.why, "free");
+        // With the controls open the scene may be shorter than both models: bring the touched lines into view.
+        var h = document.querySelector("pre.doc span.hl"); if (h) h.scrollIntoView({ block: "nearest" });
+      } },
+      el("span", null, o.label), el("span", { class: "mark" })));
+  });
+  var org = Kit.segmented({ label: "documentها سازمان را چطور ذخیره می‌کنند", value: "names",
+    options: [{ value: "names", label: "اسم کپی‌شده، مثال ۳-۱" }, { value: "ids", label: "ID، مثال ۳-۲" }],
+    onChange: function (v) { orgMode = v; if (current) choose(current); render();
+      tour.free(v === "ids" ? "حالا documentها به سازمان با org_id ارجاع می‌دهند، مثل مثال ۳-۲." : "حالا اسم سازمان در هر document کپی شده است، مثل مثال ۳-۱.", "free"); } });
+  document.getElementById("orgmode").appendChild(org.element);
+
+  /* ---------- the scenario: the seven operations, then organizations as IDs ---------- */
+  var steps = OPS.map(function (o) {
+    return { say: function () { return o.label + ": " + o.why; }, kind: o.win === "doc" ? "ok" : o.win === "rel" ? "warn" : "",
+             run: function () { orgMode = "names"; choose(o.key); } };
+  });
+  steps.push({ say: "حالا سازمان‌ها را به ID تبدیل کنید، مثل مثال ۳-۲. تغییر نام یک write می‌شود و دیگر به نفع جدول نیست…", kind: "ok",
+               run: function () { orgMode = "ids"; choose("rename"); } });
+  steps.push({ say: "…اما صفحه‌ی profile حالا ۲ lookup اضافه برای اسم سازمان‌ها دارد: یک join در کد اپلیکیشن. normalization هزینه را از write به read می‌برد (صص. ۷۲–۷۴).", kind: "warn",
+               run: function () { orgMode = "ids"; choose("page"); } });
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: function () { orgMode = "names"; current = null; done = {}; }, render: render, interval: 4600,
+    intro: "کاربر ۲۵۱ یک بار به شکل document و یک بار به شکل پنج جدول. خط‌ها و ردیف‌های پررنگ همان‌هایی‌اند که هر عملیات به آن‌ها دست می‌زند.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید: عملیات‌ها را با سازمان به شکل اسم و به شکل ID امتحان کنید.",
+    steps: steps
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "یک اپ تنظیمات هر مشتری را همیشه به شکل یک آبجکت load می‌کند و هیچ‌وقت روی چند مشتری کوئری نمی‌زند. کدام مدل مناسب است؟",
+      options: ["مدل relational، شکسته به یک جدول برای هر گروه تنظیمات", "یک document برای هر مشتری", "یک graph", "یک star schema"],
+      answer: 1, explain: "درخت خودکفایی که یک‌جا load می‌شود مورد مدل document است؛ شکستنش فقط بی‌دلیل جدول و join اضافه می‌کند (ص. ۸۰)." },
+    { q: "چرا تبدیل سازمان‌ها به ID صفحه‌ی profile را کندتر اما تغییر نام را سریع‌تر می‌کند؟",
+      options: ["ID از اسم بلندتر است", "اسم حالا در یک جاست، پس خواندنش lookup لازم دارد و تغییرش یک write", "document نمی‌تواند عدد ذخیره کند", "indexها از کار می‌افتند"],
+      answer: 1, explain: "مفهوم normalization یک کپی نگه می‌دارد و write را ارزان می‌کند، به قیمت یک join در زمان خواندن (صص. ۷۲–۷۴)." }
+  ]);
+})();
+</script>
+</body>
+</html>

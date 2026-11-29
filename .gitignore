@@ -6,8 +6,9 @@ Thumbs.db
 .zcode/
 
 # Source books: kept next to their notes for fact-checking, never committed
-books/*/*.pdf
-reports/**/sources/*.pdf
+content/books/*/*.pdf
+content/articles/*/*.pdf
+content/reports/**/sources/*.pdf
 
 # Editors
 .idea/
@@ -31,4 +32,4 @@ build/
 .env
 
 # Raw copies of the source blog posts: kept locally for fact-checking, never committed
-books/*/raw/
+content/*/*/raw/

@@ -5,11 +5,11 @@ description: Write or extend a chapter note for a book in the vault — summary,
 
 # Write a chapter
 
-The chapter note `books/<slug>/chapters/NN-*.md` is the single source of truth: `scripts/build.py` turns it into the slide lesson `NN-*.html` beside it. Write for both readers — the Markdown must read well on GitHub, and every heading becomes a slide.
+The chapter note `content/books/<slug>/chapters/NN-*.md` is the single source of truth: `scripts/build.py` turns it into the slide lesson `NN-*.html` beside it. Write for both readers — the Markdown must read well on GitHub, and every heading becomes a slide.
 
 ## Steps
 
-1. **Read the chapter in the source** (its own summary first, then each section). Extract text with `python3 scripts/pdf.py text books/<slug>/book.pdf /tmp/book.txt` if needed.
+1. **Read the chapter in the source** (its own summary first, then each section). Extract text with `python3 scripts/pdf.py text content/books/<slug>/book.pdf /tmp/book.txt` if needed.
 2. **Fill the template** [`chapter.md`](chapter.md), keeping its section order (the lesson generator relies on these exact `##` headings):
    - `## Summary` (one paragraph) and `## Key takeaways` (4–7 bullets, with pages).
    - `## Section outline` — the book's nested TOC with printed pages (already there from `add-book`).
