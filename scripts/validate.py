@@ -370,6 +370,12 @@ def main() -> int:
                     if "lab" not in f.parts and FA_PAGE_REF.search(line):  # lab READMEs are read on GitHub as they are
                         err(f"{rel(f)}:{n}: page reference in Persian form; write (p. N) or (pp. N–M), the lesson shows it in Persian")
 
+    # Financial reports: metric formulas, series checks, charts and cards (scripts/reports.py).
+    import build  # noqa: E402
+    r_errors, r_warnings = build.reports_module().check()
+    errors.extend(r_errors)
+    warnings.extend(r_warnings)
+
     # Generated pages must match their sources.
     sys.path.insert(0, str(ROOT / "scripts"))
     import build  # noqa: E402

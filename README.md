@@ -1,6 +1,6 @@
 # Knowledge Vault
 
-Technical books turned into interactive lessons. For each book there is one folder with faithful chapter notes (page-referenced, with the book's own figures and diagrams), a slide-by-slide lesson generated from each note, hand-built simulations of the mechanisms the book describes, and small experiments you can run. Plain Markdown, dependency-free HTML and standard-library Python — nothing to install, works offline from disk.
+Technical books turned into interactive lessons, and companies' financial reports turned into metric pages. For each book there is one folder with faithful chapter notes (page-referenced, with the book's own figures and diagrams), a slide-by-slide lesson generated from each note, hand-built simulations of the mechanisms the book describes, and small experiments you can run. Plain Markdown, dependency-free HTML and standard-library Python — nothing to install, works offline from disk.
 
 **Start here: open [`index.html`](index.html) in a browser.**
 
@@ -26,6 +26,10 @@ Post series rather than books (`kind: articles` in the front matter); the librar
 |---|---|
 | [Paul Levchuk on Medium](books/paul-levchuk-medium-posts/README.md) | Paul Levchuk |
 
+## Reports
+
+Annual reports and results decks, one Persian page per company with its metric tree, every figure with its page, charts and definition traps, and a sector page that sets the companies' definitions side by side: [neobanks](reports/neobanks/README.md) (Chime, Monzo, Nubank, Revolut, Starling, Wise).
+
 ## Layout
 
 ```text
@@ -40,8 +44,12 @@ books/<book>/
   figures/NN-MM.png           the book's own figures, cropped from the PDF (figures.tsv records each crop)
   widgets/NN-*.html           simulations, embedded in the lessons
   lab/NN-*/                   runnable experiments with expected output
+reports/<sector>/
+  README.md                   sector hub: shared metric tree, definitions and comparisons side by side
+  <company>/README.md         company page (Persian): metric tree, definitions, traps
+  <company>/<period>/         one report: its page, metrics.tsv and series.tsv, figures, sources (PDFs gitignored)
 assets/                       shared design kit (kit.css/js), site styles, vendored Mermaid
-scripts/                      build.py · validate.py · pdf.py
+scripts/                      build.py · reports.py · validate.py · pdf.py
 .claude/skills/               playbooks for recurring work (add a book, write a chapter, …)
 ```
 

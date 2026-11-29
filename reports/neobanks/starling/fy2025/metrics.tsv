@@ -1,0 +1,315 @@
+id	label	value	unit	page	formula	tol
+# Starling Bank Limited (group), Annual Report and Accounts 2025, year to 31 March 2025. page = printed page = PDF page. £m unless stated; % as a number.
+# "_24" = the year to 31 March 2024. The APM tables (pp. 218–222) give the formulas; they are recomputed here.
+# tol "-" marks the vault's own estimate (shown with ≈): computed, never a mismatch.
+# --- Income statement (p. 11)
+interest_income	درآمد بهره	811.7	£m	11
+interest_income_24	درآمد بهره در ۲۰۲۴	754.8	£m	11
+interest_expense	هزینه‌ی بهره	221.5	£m	11
+interest_expense_24	هزینه‌ی بهره در ۲۰۲۴	161.9	£m	11
+nii	درآمد خالص بهره	590.2	£m	11, 25	interest_income - interest_expense	0.1
+nii_24	درآمد خالص بهره در ۲۰۲۴	592.9	£m	11, 25	interest_income_24 - interest_expense_24	0.1
+fee_income	درآمد کارمزد و کمیسیون	128.3	£m	11, 12
+fee_income_24	درآمد کارمزد و کمیسیون در ۲۰۲۴	119.5	£m	11, 12
+fee_expense	هزینه‌ی کارمزد و کمیسیون	33.5	£m	11, 12
+fee_expense_24	هزینه‌ی کارمزد و کمیسیون در ۲۰۲۴	35.0	£m	11, 12
+net_fees	کارمزد خالص	94.8	£m	11, 12	fee_income - fee_expense	0.1
+net_fees_24	کارمزد خالص در ۲۰۲۴	84.4	£m	11, 12	fee_income_24 - fee_expense_24	0.15
+other_income	سایر درآمد، خالص	-4.5	£m	11, 12
+other_income_24	سایر درآمد در ۲۰۲۴	-30.2	£m	11, 12
+hedge_fv_loss	زیان ارزش منصفانه‌ی hedge	-6.8	£m	12
+hedge_fv_loss_24	همان در ۲۰۲۴	-27.7	£m	12
+total_income	درآمد کل، تعریف IFRS	680.4	£m	11	nii + net_fees + other_income	0.15
+total_income_24	درآمد کل در ۲۰۲۴	647.1	£m	11	nii_24 + net_fees_24 + other_income_24	0.15
+total_income_growth	رشد درآمد کل	5.1	%	10	(total_income / total_income_24 - 1) * 100	0.1
+revenue	درآمد، تعریف APM	713.9	£m	4, 220	nii + fee_income + other_income	0.15
+revenue_24	درآمد در ۲۰۲۴، تعریف APM	682.2	£m	4, 220	nii_24 + fee_income_24 + other_income_24	0.15
+revenue_growth	رشد درآمد APM	4.6	%	4, 220	(revenue / revenue_24 - 1) * 100	0.1
+nii_share	سهم درآمد خالص بهره از درآمد کل	87	%	11	nii / total_income * 100	0.5
+nii_share_24	همان در ۲۰۲۴	92	%	11	nii_24 / total_income_24 * 100	0.5
+staff	هزینه‌ی کارکنان	303.7	£m	13
+staff_24	هزینه‌ی کارکنان در ۲۰۲۴	230.4	£m	13
+staff_controls	بخش سرمایه‌گذاری در کنترل و جرائم مالی	22.1	£m	13
+staff_controls_24	همان در ۲۰۲۴	29.8	£m	13
+other_admin	سایر هزینه‌ی اداری، بدون اقلام خاص	99.3	£m	13
+other_admin_24	همان در ۲۰۲۴	101.7	£m	13
+opex	هزینه‌ی عملیاتی زیربنایی	403.0	£m	11, 13	staff + other_admin	0.1
+opex_24	هزینه‌ی عملیاتی در ۲۰۲۴	332.1	£m	11, 13	staff_24 + other_admin_24	0.15
+opex_growth	رشد هزینه‌ی عملیاتی زیربنایی	21.3	%	10, 13	(opex / opex_24 - 1) * 100	0.1
+impairment	هزینه‌ی ذخیره‌ی اعتباری، منفی یعنی آزادسازی	-3.2	£m	11, 14
+impairment_24	هزینه‌ی ذخیره در ۲۰۲۴	13.9	£m	11, 14
+underlying_pbt	سود پیش از مالیات زیربنایی	280.6	£m	9, 11	total_income - opex - impairment	0.15
+underlying_pbt_24	سود زیربنایی در ۲۰۲۴	301.1	£m	11	total_income_24 - opex_24 - impairment_24	0.15
+underlying_pbt_change	تغییر سود زیربنایی	-6.8	%	9	(underlying_pbt / underlying_pbt_24 - 1) * 100	0.1
+fca_fine	جریمه‌ی FCA	29.0	£m	11, 14
+bbls_provision	ذخیره‌ی وام‌های BBLS بدون ضمانت	28.2	£m	11, 14
+pbt	سود پیش از مالیات	223.4	£m	4, 11	underlying_pbt - fca_fine - bbls_provision	0.1
+pbt_24	سود پیش از مالیات در ۲۰۲۴	301.1	£m	4, 11
+pbt_change	تغییر سود پیش از مالیات	-25.8	%	10	(pbt / pbt_24 - 1) * 100	0.1
+tax	مالیات	72.7	£m	11, 14
+tax_24	مالیات در ۲۰۲۴	81.1	£m	11, 14
+pat	سود پس از مالیات	150.7	£m	11	pbt - tax	0.1
+pat_24	سود پس از مالیات در ۲۰۲۴	220.0	£m	11	pbt_24 - tax_24	0.1
+etr	نرخ مؤثر مالیات	32.5	%	14	tax / pbt * 100
+etr_24	نرخ مؤثر مالیات در ۲۰۲۴	26.9	%	14	tax_24 / pbt_24 * 100
+underlying_pat	سود پس از مالیات زیربنایی	207.9	£m	222
+opex_total	هزینه‌ی عملیاتی با اقلام خاص	460.2	£m	219	opex + fca_fine + bbls_provision	0.1
+cir	نسبت هزینه به درآمد	67.6	%	9, 219	opex_total / total_income * 100
+cir_24	نسبت هزینه به درآمد در ۲۰۲۴	51.3	%	9, 219	opex_24 / total_income_24 * 100
+cir_underlying_est	همان نسبت بدون اقلام خاص	59.2	%	11, 219	opex / total_income * 100	-
+# --- Interest: margin, yields, funding (pp. 11, 26, 218–220)
+aiea	میانگین دارایی بهره‌دار	14,339.5	£m	11, 220
+aiea_24	میانگین دارایی بهره‌دار در ۲۰۲۴	13,647.1	£m	11, 220
+aiel	میانگین بدهی بهره‌دار	13,401.4	£m	11
+nim	NIM	4.12	%	4, 220	nii / aiea * 100
+nim_24	NIM در ۲۰۲۴	4.34	%	4, 220	nii_24 / aiea_24 * 100
+gross_yield	بازده ناخالص دارایی بهره‌دار	5.66	%	26, 219	interest_income / aiea * 100
+gross_yield_24	بازده ناخالص در ۲۰۲۴	5.53	%	26, 219	interest_income_24 / aiea_24 * 100
+avg_deposits	میانگین سپرده‌ی مشتریان	11,051.2	£m	218
+avg_deposits_24	میانگین سپرده در ۲۰۲۴	10,716.2	£m	218
+avg_bank_deposits	میانگین سپرده‌ی بانک‌ها، عمدتاً TFSME	2,350.2	£m	218
+avg_bank_deposits_24	همان در ۲۰۲۴	2,407.1	£m	218
+deposit_interest	بهره‌ی پرداختی به سپرده‌ی مشتریان	85.9	£m	218
+deposit_interest_24	همان در ۲۰۲۴	40.5	£m	218
+cost_of_deposits	هزینه‌ی سپرده	0.78	%	4, 218	deposit_interest / avg_deposits * 100
+cost_of_deposits_24	هزینه‌ی سپرده در ۲۰۲۴	0.38	%	4, 218	deposit_interest_24 / avg_deposits_24 * 100
+cost_of_funds	هزینه‌ی تأمین مالی	1.65	%	11, 218	interest_expense / (avg_deposits + avg_bank_deposits) * 100
+cost_of_funds_24	هزینه‌ی تأمین مالی در ۲۰۲۴	1.23	%	11, 218	interest_expense_24 / (avg_deposits_24 + avg_bank_deposits_24) * 100
+non_deposit_interest	بهره‌ی غیر سپرده‌ی مشتری	135.7	£m	11, 218	interest_expense - deposit_interest	0.1
+yield_lending	بازده وام	6.75	%	11
+yield_lending_24	بازده وام در ۲۰۲۴	6.39	%	11
+yield_mortgage	بازده وام مسکن	6.33	%	11
+yield_mortgage_24	بازده وام مسکن در ۲۰۲۴	5.65	%	11
+yield_investment	بازده سبد اوراق	5.33	%	11
+yield_investment_24	بازده سبد اوراق در ۲۰۲۴	5.32	%	11
+yield_boe	بازده نقد نزد بانک انگلستان	4.73	%	11
+yield_boe_24	همان در ۲۰۲۴	4.95	%	11
+hedge_notional	notional hedge ساختاری	5.0	£bn	11, 31
+hedge_income	درآمد ناخالص hedge ساختاری	237.3	£m	11
+hedge_income_24	همان در ۲۰۲۴	136.3	£m	11
+hedge_expense	هزینه‌ی ناخالص hedge ساختاری	249.9	£m	11
+hedge_expense_24	همان در ۲۰۲۴	139.8	£m	11
+hedge_net	خالص hedge ساختاری	-12.6	£m	11	hedge_income - hedge_expense	0.1
+hedge_net_24	خالص hedge در ۲۰۲۴	-3.5	£m	11	hedge_income_24 - hedge_expense_24	0.1
+hedge_fixed_yield	بازده ثابت میانگین swapها	4.33	%	31
+hedge_fixed_yield_24	همان در ۲۰۲۴	4.65	%	31
+hedge_duration	میانگین سررسید swap	2.5	years	31
+econ_hedge_nii	درآمد بهره‌ی مشتقات hedge اقتصادی	51.6	£m	222
+econ_hedge_nii_24	همان در ۲۰۲۴	48.0	£m	222
+# --- Fees and cards (pp. 12, 25, 221, 222)
+card_revenue	درآمد تراکنش کارت	101.5	£m	221
+card_revenue_24	همان در ۲۰۲۴	99.7	£m	221
+card_costs	هزینه‌ی تراکنش کارت	14.4	£m	220, 221
+card_costs_24	همان در ۲۰۲۴	15.3	£m	220, 221
+net_card	درآمد خالص کارت	87.1	£m	25, 221	card_revenue - card_costs	0.1
+net_card_24	درآمد خالص کارت در ۲۰۲۴	82.1	£m	25, 221
+saas_revenue	درآمد SaaS از Engine	8.72	£m	10, 12, 222
+saas_revenue_24	درآمد SaaS در ۲۰۲۴	2.27	£m	10, 12, 222
+saas_growth	رشد درآمد Engine	283.8	%	10	(saas_revenue / saas_revenue_24 - 1) * 100	2
+saas_share	سهم Engine از درآمد کارمزد	6.8	%	12	saas_revenue / fee_income * 100
+saas_share_24	همان در ۲۰۲۴	1.9	%	12	saas_revenue_24 / fee_income_24 * 100
+other_fee	سایر کارمزد: بازارچه، ارز، Fleet و اشتراک	18.1	£m	222	fee_income - card_revenue - saas_revenue	0.1
+other_fee_24	همان در ۲۰۲۴	16.9	£m	222
+card_spend	خرج کارت	21.4	£bn	12, 25
+card_spend_24	خرج کارت در ۲۰۲۴	20.1	£bn	12, 25
+card_spend_retail	خرج کارت خرد	16.9	£bn	25
+card_spend_sme	خرج کارت SME	4.4	£bn	25
+card_spend_sme_24	خرج کارت SME در ۲۰۲۴	4.6	£bn	25
+interchange_rate_est	درآمد کارت بر خرج کارت	0.47	%	12, 221	card_revenue / (card_spend * 1000) * 100	-
+spend_per_customer_change	تغییر خرج هر مشتری	-3.45	%	12
+# --- Accounts and unit economics (pp. 4, 24, 29, 218–222)
+open_accounts	حساب باز	4.6	M	4, 24
+open_accounts_24	حساب باز در ۲۰۲۴	4.2	M	4, 24
+open_core	حساب اصلی باز	3.8	M	24
+open_core_24	حساب اصلی باز در ۲۰۲۴	3.6	M	24
+active_core	حساب اصلی فعال، پایان سال	3.0	M	24
+active_core_24	حساب اصلی فعال، پایان ۲۰۲۴	2.9	M	24
+active_share	سهم حساب اصلی فعال	79	%	24	active_core / open_core * 100	1
+retail_active	حساب خرد فعال	2.6	M	4
+retail_active_24	حساب خرد فعال در ۲۰۲۴	2.4	M	4
+sme_active	حساب SME فعال	0.4	M	4
+active_avg	میانگین حساب اصلی فعال	2.944	M	218
+active_avg_24	میانگین حساب اصلی فعال در ۲۰۲۴	2.651	M	218
+adj_nii	درآمد خالص بهره‌ی تعدیل‌شده	538.5	£m	218, 222	nii - econ_hedge_nii	0.1
+adj_nii_24	همان در ۲۰۲۴	541.5	£m	218, 222
+gross_arpac	صورت کسر ARPAC	643.7	£m	218	adj_nii + net_card + other_fee	0.15
+gross_arpac_24	همان در ۲۰۲۴	640.5	£m	218	adj_nii_24 + net_card_24 + other_fee_24	0.15
+arpac	ARPAC، سالانه	218.7	£	4, 29, 218	gross_arpac / active_avg	0.15
+arpac_24	ARPAC در ۲۰۲۴	241.6	£	4, 29, 218	gross_arpac_24 / active_avg_24	0.15
+arpac_change	تغییر ARPAC	-9.5	%	4	(arpac / arpac_24 - 1) * 100	0.1
+unit_nii	درآمد خالص بهره به ازای هر حساب فعال	183	£	25, 222	adj_nii / active_avg	0.5
+unit_nii_24	همان در ۲۰۲۴	204	£	25, 222	adj_nii_24 / active_avg_24	0.5
+unit_card	درآمد کارت به ازای هر حساب فعال	30	£	25, 221	net_card / active_avg	0.5
+unit_other_fee	سایر کارمزد به ازای هر حساب فعال	6	£	25, 222	other_fee / active_avg	0.5
+backoffice_staff	هزینه‌ی کارکنان پشتیبان و Engine	211.7	£m	221
+backoffice_staff_24	همان در ۲۰۲۴	148.2	£m	221
+staff_running	هزینه‌ی کارکنان خدمت	92.1	£m	219, 221	staff - backoffice_staff	0.15
+staff_running_24	همان در ۲۰۲۴	82.2	£m	219, 221	staff_24 - backoffice_staff_24	0.15
+backoffice_share	سهم هزینه‌ی کارکنان بیرون از cost to serve	70	%	221	backoffice_staff / staff * 100	0.5
+nonstaff_running	هزینه‌ی غیرکارکنی خدمت	19.1	£m	219, 220	fee_expense - card_costs	0.1
+nonstaff_running_24	همان در ۲۰۲۴	19.7	£m	219, 220	fee_expense_24 - card_costs_24	0.1
+fraud	هزینه‌ی تقلب	16.8	£m	222
+fraud_24	هزینه‌ی تقلب در ۲۰۲۴	11.7	£m	222
+imp_fraud	ذخیره‌ی اعتباری و تقلب	13.6	£m	219, 222	impairment + fraud	0.1
+imp_fraud_24	همان در ۲۰۲۴	25.6	£m	219, 222	impairment_24 + fraud_24	0.1
+gross_cts	صورت کسر cost to serve	124.8	£m	219	staff_running + nonstaff_running + imp_fraud	0.15
+gross_cts_24	همان در ۲۰۲۴	127.5	£m	219	staff_running_24 + nonstaff_running_24 + imp_fraud_24	0.15
+cts	cost to serve، سالانه	42.4	£	4, 29, 219	gross_cts / active_avg	0.05
+cts_24	cost to serve در ۲۰۲۴	48.1	£	4, 29, 219	gross_cts_24 / active_avg_24	0.05
+unit_staff	کارکنان به ازای هر حساب فعال	31.3	£	29, 221	staff_running / active_avg	0.1
+unit_staff_24	همان در ۲۰۲۴	31.0	£	29, 221	staff_running_24 / active_avg_24	0.1
+unit_nonstaff	غیرکارکنی به ازای هر حساب فعال	6.5	£	10, 29, 220	nonstaff_running / active_avg	0.05
+unit_nonstaff_24	همان در ۲۰۲۴	7.4	£	29, 220	nonstaff_running_24 / active_avg_24	0.05
+unit_nonstaff_23	همان در ۲۰۲۳	10.60	£	10
+unit_imp_fraud	ذخیره و تقلب به ازای هر حساب فعال	4.6	£	29, 222	imp_fraud / active_avg	0.05
+unit_imp_fraud_24	همان در ۲۰۲۴	9.7	£	29, 222	imp_fraud_24 / active_avg_24	0.05
+unit_contribution	سهم سود هر حساب فعال	176.3	£	4, 29, 221	arpac - cts	0.05
+unit_contribution_24	همان در ۲۰۲۴	193.5	£	4, 29, 221	arpac_24 - cts_24	0.05
+contribution	سهم سود کل	518.9	£m	221	gross_arpac - gross_cts	0.1
+upbt_bridge	سود زیربنایی، بازسازی از سهم سود	280.6	£m	218–222	contribution + econ_hedge_nii + saas_revenue + other_income - backoffice_staff - (other_admin - fraud)	0.2
+marketing	هزینه‌ی بازاریابی	12.98	£m	219
+marketing_24	بازاریابی در ۲۰۲۴	24.41	£m	219
+acquired	مشتری تازه در سال	349.4	k	219
+acquired_24	مشتری تازه در ۲۰۲۴	678.8	k	219
+acquired_change	تغییر مشتری تازه	-48.5	%	219	(acquired / acquired_24 - 1) * 100	0.1
+cpa	هزینه‌ی جذب هر مشتری	37.1	£	4, 219	marketing / acquired * 1000	0.1
+cpa_24	هزینه‌ی جذب در ۲۰۲۴	36.0	£	4, 219	marketing_24 / acquired_24 * 1000	0.1
+payback_months_est	ماه‌های بازگشت هزینه‌ی جذب از سهم سود	2.5	months	4, 219	cpa / (unit_contribution / 12)	-
+fte	میانگین کارکنان	3,939	FTE	13
+fte_24	میانگین کارکنان در ۲۰۲۴	3,231	FTE	13
+staff_cost_per_fte_est	هزینه‌ی هر نفر	77	£k	13	staff / fte * 1000	-
+revenue_per_fte_est	درآمد هر نفر	181	£k	13, 220	revenue / fte * 1000	-
+call_answer	زمان پاسخ به تماس	14	sec	10, 28
+digital_share	سهم تعامل‌های کاملاً دیجیتال	95	%	10
+easy_saver_accounts	حساب Easy Saver	191	k	23
+easy_saver_deposits	سپرده‌ی Easy Saver	1.5	£bn	16, 23
+easy_saver_avg	میانگین سپرده‌ی Easy Saver	8.1	£k	23
+# --- Balance sheet, liquidity and capital (pp. 15–17, 26, 139, 219–221)
+cash	نقد نزد بانک مرکزی و بانک‌ها	6,717.2	£m	15
+cash_24	نقد در ۲۰۲۴	6,457.0	£m	15
+mortgages	وام مسکن	4,300.8	£m	13, 15
+mortgages_24	وام مسکن در ۲۰۲۴	3,829.4	£m	13, 15
+sme_loans	وام SME	441.4	£m	15
+sme_loans_24	وام SME در ۲۰۲۴	831.9	£m	15
+retail_loans	وام خرد	20.2	£m	15
+retail_loans_24	وام خرد در ۲۰۲۴	28.4	£m	15
+loan_adjust	ذخیره، بهره‌ی تعلق‌گرفته و تعدیل hedge	-91.8	£m	15
+loan_adjust_24	همان در ۲۰۲۴	-152.1	£m	15
+loans_net	وام خالص	4,670.6	£m	15	mortgages + sme_loans + retail_loans + loan_adjust	0.1
+loans_net_24	وام خالص در ۲۰۲۴	4,537.7	£m	15	mortgages_24 + sme_loans_24 + retail_loans_24 + loan_adjust_24	0.1
+gross_loans	وام ناخالص	4,762.4	£m	4, 220	mortgages + sme_loans + retail_loans	0.1
+gross_loans_24	وام ناخالص در ۲۰۲۴	4,689.7	£m	4, 220	mortgages_24 + sme_loans_24 + retail_loans_24	0.1
+mortgage_share	سهم وام مسکن از وام، بر وام خالص	92.1	%	15	mortgages / loans_net * 100
+mortgage_share_24	همان در ۲۰۲۴	84.4	%	15	mortgages_24 / loans_net_24 * 100
+gov_backed_share	سهم وام با ضمانت دولت، بر وام خالص	9.2	%	15
+gov_backed_share_24	همان در ۲۰۲۴	17.7	%	15
+fleet_lending	وام Fleet	3.0	£bn	15
+fleet_growth	رشد وام Fleet	33.7	%	15
+bbls_total	کل وام BBLS	1.6	£bn	6
+bbls_provision_share	ذخیره‌ی BBLS به کل BBLS	1.8	%	6	bbls_provision / (bbls_total * 1000) * 100	0.05
+debt_securities	اوراق بدهی	3,934.9	£m	15
+debt_securities_24	اوراق بدهی در ۲۰۲۴	3,284.9	£m	15
+other_assets	سایر دارایی‌ها	375.0	£m	15
+other_assets_24	سایر دارایی‌ها در ۲۰۲۴	488.4	£m	15
+total_assets	کل دارایی‌ها	15,697.7	£m	15	cash + loans_net + debt_securities + other_assets	0.1
+total_assets_24	کل دارایی‌ها در ۲۰۲۴	14,767.9	£m	15	cash_24 + loans_net_24 + debt_securities_24 + other_assets_24	0.15
+deposits	سپرده‌ی مشتریان	12,066.7	£m	15
+deposits_24	سپرده‌ی مشتریان در ۲۰۲۴	10,970.2	£m	15
+deposits_growth	رشد سپرده	10.0	%	15	(deposits / deposits_24 - 1) * 100	0.1
+current_accounts	حساب جاری	10,265.8	£m	15
+current_accounts_24	حساب جاری در ۲۰۲۴	10,540.2	£m	15
+savings	حساب پس‌انداز	1,800.7	£m	15
+savings_24	حساب پس‌انداز در ۲۰۲۴	430.6	£m	15
+deposits_retail	سپرده‌ی خرد	6.4	£bn	25
+deposits_retail_24	سپرده‌ی خرد در ۲۰۲۴	5.0	£bn	25
+deposits_sme	سپرده‌ی SME	5.7	£bn	25
+deposits_sme_24	سپرده‌ی SME در ۲۰۲۴	6.0	£bn	25
+deposit_per_active_est	سپرده به ازای هر حساب فعال	4,099	£	15, 218	deposits / active_avg	-
+bank_deposits	سپرده‌ی بانک‌ها	2,278.2	£m	15
+bank_deposits_24	سپرده‌ی بانک‌ها در ۲۰۲۴	2,420.5	£m	15
+tfsme	TFSME	2,174.4	£m	15
+other_liabilities	سایر بدهی‌ها	306.7	£m	15
+total_liabilities	کل بدهی‌ها	14,651.6	£m	15	deposits + bank_deposits + other_liabilities	0.1
+equity	حقوق صاحبان سهام	1,046.1	£m	15	total_assets - total_liabilities	0.1
+equity_24	حقوق صاحبان سهام در ۲۰۲۴	889.8	£m	15
+ldr	نسبت وام به سپرده	39.5	%	9, 15, 220	gross_loans / deposits * 100
+ldr_24	نسبت وام به سپرده در ۲۰۲۴	42.7	%	9, 15, 220	gross_loans_24 / deposits_24 * 100
+liquidity_buffer	ذخیره‌ی نقدینگی واجد شرایط	7,207.9	£m	15, 219
+liquidity_buffer_24	همان در ۲۰۲۴	6,750.3	£m	15, 219
+stress_outflows	خروجی خالص تحت تنش	1,255.3	£m	219
+stress_outflows_24	همان در ۲۰۲۴	1,655.3	£m	219
+lcr	LCR	574	%	15, 219	liquidity_buffer / stress_outflows * 100	0.5
+lcr_24	LCR در ۲۰۲۴	408	%	15, 219	liquidity_buffer_24 / stress_outflows_24 * 100	0.5
+nsfr	NSFR	246	%	16
+nsfr_24	NSFR در ۲۰۲۴	216	%	16
+cet1_capital	سرمایه‌ی CET1	1,000.2	£m	17, 218
+cet1_capital_24	سرمایه‌ی CET1 در ۲۰۲۴	870.8	£m	17, 218
+rwa	دارایی موزون به ریسک	3,170.0	£m	17, 218
+rwa_24	دارایی موزون به ریسک در ۲۰۲۴	2,675.5	£m	17, 218
+cet1	نسبت CET1	31.55	%	9, 17, 218	cet1_capital / rwa * 100
+cet1_24	نسبت CET1 در ۲۰۲۴	32.55	%	9, 17, 218	cet1_capital_24 / rwa_24 * 100
+rwa_density_est	دارایی موزون به ریسک به کل دارایی	20.2	%	15, 17	rwa / total_assets * 100	-
+credit_rwa	RWA ریسک اعتباری	2,097.6	£m	219
+credit_rwa_24	همان در ۲۰۲۴	1,926.2	£m	219
+credit_density	چگالی وزن ریسک اعتباری	13.36	%	26, 219	credit_rwa / total_assets * 100
+credit_density_24	همان در ۲۰۲۴	13.04	%	26, 219	credit_rwa_24 / total_assets_24 * 100
+leverage	نسبت اهرمی بریتانیا	11.14	%	17
+leverage_24	نسبت اهرمی در ۲۰۲۴	10.39	%	17
+tcr_pct	الزام کل سرمایه به RWA	13.22	%	17
+tcr_pct_new	الزام کل سرمایه پس از بازبینی PRA	10.48	%	17
+tcr	الزام کل سرمایه	419.1	£m	17	rwa * tcr_pct / 100	0.15
+tcr_headroom	مازاد بر الزام کل سرمایه	581.1	£m	17	cet1_capital - tcr	0.15
+goodwill	سرقفلی	35.9	£m	221
+intangibles	دارایی نامشهود	108.9	£m	16, 221
+intangibles_24	دارایی نامشهود در ۲۰۲۴	71.5	£m	16, 221
+tangible_equity	حقوق صاحبان سهام مشهود	901.3	£m	221	equity - goodwill - intangibles	0.1
+tangible_equity_24	همان در ۲۰۲۴	782.4	£m	221	equity_24 - goodwill - intangibles_24	0.1
+avg_tangible_equity	میانگین حقوق صاحبان سهام مشهود	841.8	£m	220	(tangible_equity + tangible_equity_24) / 2	0.1
+avg_tangible_equity_24	همان در ۲۰۲۴	698.2	£m	220
+rote	ROTE	17.9	%	4, 9, 220	pat / avg_tangible_equity * 100
+rote_24	ROTE در ۲۰۲۴	31.5	%	4, 9, 220	pat_24 / avg_tangible_equity_24 * 100
+rote_underlying	ROTE زیربنایی	24.7	%	10, 222	underlying_pat / avg_tangible_equity * 100
+rote_uk_banks	میانگین ROTE چهار بانک بزرگ بریتانیا، ۲۰۲۴	18.3	%	30
+avg_capital_req	میانگین الزام سرمایه	565.2	£m	220
+avg_capital_req_24	همان در ۲۰۲۴	427.4	£m	220
+roce	ROCE	26.7	%	4, 220	pat / avg_capital_req * 100
+roce_24	ROCE در ۲۰۲۴	51.5	%	4, 220	pat_24 / avg_capital_req_24 * 100
+roce_underlying	ROCE زیربنایی	36.8	%	30, 222	underlying_pat / avg_capital_req * 100
+retained_cet1	سود انباشته‌ی واجد CET1	166.6	£m	17
+# --- Credit quality (pp. 13–15, 218)
+ecl	ذخیره‌ی زیان اعتباری	21.9	£m	13, 14
+ecl_24	ذخیره در ۲۰۲۴	47.9	£m	13, 14
+exposure_after_guarantee	exposure پس از ضمانت دولت	4,553.8	£m	13
+exposure_after_guarantee_24	همان در ۲۰۲۴	4,152.3	£m	13
+coverage	پوشش ذخیره پس از ضمانت	0.5	%	13, 15	ecl / exposure_after_guarantee * 100	0.05
+coverage_24	همان در ۲۰۲۴	1.2	%	13, 15	ecl_24 / exposure_after_guarantee_24 * 100	0.05
+coverage_drawn	پوشش وام کشیده‌شده پیش از ضمانت	0.4	%	15
+coverage_drawn_24	همان در ۲۰۲۴	1.0	%	15
+stage2_exposure	exposure مرحله‌ی ۲	228.9	£m	13
+stage2_exposure_24	همان در ۲۰۲۴	266.4	£m	13
+stage3_exposure	exposure مرحله‌ی ۳	159.5	£m	13
+stage3_exposure_24	همان در ۲۰۲۴	160.2	£m	13
+stage2_coverage	پوشش مرحله‌ی ۲	2.3	%	13, 15
+stage2_coverage_24	همان در ۲۰۲۴	3.7	%	13, 15
+stage3_coverage	پوشش مرحله‌ی ۳	6.5	%	13, 15
+stage3_coverage_24	همان در ۲۰۲۴	17.9	%	13, 15
+write_offs	ذخیره‌ی مصرف‌شده با write-off	18.7	£m	14
+write_offs_24	همان در ۲۰۲۴	0.9	£m	14
+avg_gross_loans	میانگین وام ناخالص	4,643.6	£m	218
+avg_gross_loans_24	همان در ۲۰۲۴	4,769.7	£m	218
+cost_of_risk	هزینه‌ی ریسک	-0.07	%	26, 218	impairment / avg_gross_loans * 100	0.01
+cost_of_risk_24	هزینه‌ی ریسک در ۲۰۲۴	0.29	%	26, 218	impairment_24 / avg_gross_loans_24 * 100	0.01
+pma	تعدیل قضاوتی ذخیره	3.8	£m	14
+pma_24	همان در ۲۰۲۴	6.0	£m	14
+pma_share	سهم تعدیل قضاوتی از ذخیره	19.7	%	14
+sme_guaranteed_share_est	سهم وام SME که ضمانت دولت دارد	90	%	13, 15	(sme_loans - 42.4) / sme_loans * 100	-
+# --- Engine (pp. 4, 8, 10)
+engine_clients	مشتری Engine	2	count	4
+salt_customers	مشتری Salt Bank، بیش از	500	k	10
+salt_deposits	سپرده‌ی Salt Bank، بیش از	1.0	£bn	10
+engine_tam	بازار قابل دسترس به گفته‌ی شرکت	100	£bn	8
+capital_surplus	مازاد سرمایه‌ی پیش‌بینی‌شده، بیش از	400	£m	10
+
+# --- Sector comparison (vault estimates the hub compares)
+pbt_margin_est	سود پیش از مالیات به درآمد کل	32.8	%	11	pbt / total_income * 100	-
+active_growth_est	رشد حساب اصلی فعال	3.4	%	24	(active_core / active_core_24 - 1) * 100	-

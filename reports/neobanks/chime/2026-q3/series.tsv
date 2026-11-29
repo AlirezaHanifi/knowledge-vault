@@ -1,0 +1,71 @@
+# Chime series. page = slide. A header row starts a group of periods; '757~767' is a guided range (drawn hatched).
+# formula is checked period by period; prev(id, k) is the value k periods earlier.
+id	label	unit	page	formula	tol	Q1'24	Q2'24	Q3'24	Q4'24	Q1'25	Q2'25	Q3'25	Q4'25	Q1'26	Q2'26	Q3'26	Q4'26
+payments_rev	درآمد payments، interchange	$M	12			317	308	312	339	375	366	363	396	433	430	444	
+platform_rev	درآمد platform	$M	12			75	76	110	136	143	162	180	200	215	240	274	
+revenue	درآمد کل	$M	12	payments_rev + platform_rev	1	392	384	422	475	519	528	544	596	647	670	718	757~767
+revenue_yoy	رشد سالانه‌ی درآمد	%	12	(revenue / prev(revenue, 4) - 1) * 100	1	26	25	32	39	32	37	29	25	25	27	32	27~29
+actives	عضو فعال	M	13			7.0	7.1	7.5	8.0	8.6	8.7	9.1	9.5	10.2	10.4	10.9	
+actives_yoy	رشد سالانه‌ی عضو فعال	%	13	(actives / prev(actives, 4) - 1) * 100	1	21	19	19	21	23	23	21	19	19	20	20	
+arpam	ARPAM	$	17	revenue * 4 / ((actives + prev(actives, 1)) / 2)	2	231	218	231	245	251	245	245	257	263	260	270	
+arpam_yoy	رشد سالانه‌ی ARPAM	%	17	(arpam / prev(arpam, 4) - 1) * 100	1	2	4	11	16	9	12	6	5	5	6	10	
+pv	Purchase Volume	$B	15			29.2	27.6	28.0	30.4	34.5	32.4	32.3	34.4	38.7	38.0	38.5	
+oit	OIT volume	$B	15							0.2	0.4	0.6	0.9	1.2	1.3	1.6	
+credit_mix	credit mix	%	15							16	16	16	19	23	27	29	
+pv_oit_yoy	رشد سالانه‌ی Purchase و OIT volume	%	15							19	19	18	16	15	20	22	
+pay_oit_rev_yoy	رشد سالانه‌ی درآمد payments و OIT	%	15							20	21	20	21	19	21	26	
+take_rate	درآمد payments به Purchase Volume	%	15	payments_rev / (pv * 1000) * 100	0.01	1.09	1.12	1.11	1.12	1.09	1.13	1.12	1.15	1.12	1.13	1.15	
+gross_profit	سود ناخالص	$M	20			345	334	368	419	458	461	474	530	580	595	646	
+gross_margin	حاشیه‌ی ناخالص	%	20	gross_profit / revenue * 100	1	88	87	87	88	88	87	87	89	90	89	90	
+txn_losses	زیان تراکنش و ریسک	$M	30			36.0	35.0	55.2	93.5	109.1	98.2	97.1	102.9	88.9	103.3	115.6	
+loss_rate	زیان تراکنش و ریسک به درآمد	%	30	txn_losses / revenue * 100	0.1	9.2	9.1	13.1	19.7	21.0	18.6	17.9	17.3	13.7	15.4	16.1	
+transaction_profit	transaction profit	$M	20	gross_profit - txn_losses	1	308	299	313	326	349	363	377	427	491	492	530	
+txn_margin	transaction margin	%	20	transaction_profit / revenue * 100	1	79	78	74	69	67	69	69	72	76	73	74	
+opex	هزینه‌ی عملیاتی non-GAAP	$M	24			294	298	330	341	328	350	352	374	376	393	396	
+opex_ratio	هزینه‌ی عملیاتی non-GAAP به درآمد	%	24	opex / revenue * 100	1	75	78	78	72	63	66	65	63	58	59	55	
+sm_ratio	S&M	%	24			30	31	34	30	25	27	28	27	25	24	22	
+mso_ratio	MS&O	%	24			17	18	16	16	15	15	14	14	13	15	13	
+td_ratio	T&D	%	24			19	19	18	16	14	15	15	13	13	12	12	
+ga_ratio	G&A	%	24			9	10	10	10	8	9	8	9	7	8	8	
+opex_parts	جمع چهار بخش هزینه به درآمد	%	24	sm_ratio + mso_ratio + td_ratio + ga_ratio	1.5	75	78	78	72	63	66	65	63	58	59	55	
+adj_ebitda	Adjusted EBITDA	$M	25			15	3	-14	-12	25	16	29	57	119	102	137	161~166
+adj_ebitda_margin	حاشیه‌ی Adjusted EBITDA	%	25	adj_ebitda / revenue * 100	1	4	1	-3	-3	5	3	5	10	18	15	19	21~22
+net_income	سود خالص GAAP	$M	25			16	0	-22	-20	13	-923	-55	-45	53	28	44	
+sbc_q	SBC و مالیات حقوق مرتبط	$M	31			5.2	6.4	10.1	8.1	8.7	928.1	86.0	70.1	64.8	71.2	76.3	
+
+# Q3 of each year (slides 5, 7)
+id	label	unit	page	formula	tol	Q3'22	Q3'23	Q3'24	Q3'25	Q3'26
+actives_q3	عضو فعال در پایان Q3	M	5			5.0	6.3	7.5	9.1	10.9
+
+# Share of consumers who moved their checking account, by provider rank (slide 5)
+id	label	unit	page	formula	tol	Chime	#2	#3	#4	#5	#6	#7	#8	#9	#10
+switch	سهم از حساب‌های جاری تازه‌ی کسانی که بانکشان را عوض کرده‌اند	%	5			14	10	10	8	7	6	5	3	3	2
+
+# Monthly transactions per customer: Chime and fintechs A–F as the slide names them (slide 6)
+id	label	unit	page	formula	tol	Chime	A	B	C	D	E	F
+txn_month	تراکنش ماهانه‌ی هر مشتری		6			53	24	20	10	6	3	2
+
+# Annual cost to serve one customer (slide 7): banks for 2023, Chime for Q3'26
+id	label	unit	page	formula	tol	بانک‌های منطقه‌ای	بانک‌های بزرگ	Chime
+cts_cmp	cost-to-serve سالانه‌ی هر مشتری	$	7			740	450	137
+
+# MyPay (slide 22)
+id	label	unit	page	formula	tol	Q3'25	Q4'25	Q1'26	Q2'26	Q3'26
+mypay_rev	درآمد MyPay	$M	22			88	103	104	115	136
+mypay_tp	transaction profit در MyPay	$M	22			41	59	64	73	80
+mypay_margin	transaction margin در MyPay	%	22	mypay_tp / mypay_rev * 100	1	46	58	62	64	58
+mypay_loss	نرخ زیان MyPay	%	22			1.2	1.0	1.0	0.9	1.1
+
+# Stock-based compensation and share count (slide 37)
+id	label	unit	page	formula	tol	Q4'25	Q1'26	Q2'26	Q3'26
+sbc_chart	هزینه‌ی SBC	$M	37			70	65	73	78
+basic_shares	سهام پایه	M	37			380	383	379	383
+dilutive_shares	سهام رقیق‌کننده	M	37			58	63	59	61
+
+# From revenue to transaction profit less operating expenses, Q3'26: the vault's bridge (slides 11, 30, 34)
+id	label	unit	page	formula	tol	درآمد	هزینه‌ی درآمد	سود ناخالص	زیان تراکنش و ریسک	transaction profit	هزینه‌ی عملیاتی non-GAAP	باقی‌مانده
+pl_bridge	از درآمد تا transaction profit منهای هزینه‌ی عملیاتی	$M	11, 30, 34			718	-72	646	-116	530	-396.4	133.6
+
+# From Adjusted EBITDA to GAAP net income, Q3'26: the company's reconciliation drawn as a bridge (slide 35)
+id	label	unit	page	formula	tol	Adjusted EBITDA	SBC	بازسازی	استهلاک	کمک خیریه	سایر درآمد	مالیات	سود خالص
+ebitda_bridge	از Adjusted EBITDA تا سود خالص GAAP	$M	35			137.3	-76.3	-17.1	-7.9	-1.7	9.7	-0.3	43.7

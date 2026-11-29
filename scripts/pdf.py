@@ -10,6 +10,7 @@
     python3 scripts/pdf.py figure books/<slug> 4-2 [4-3 …]       # crop Figure 4-2 into figures/04-02.png
     python3 scripts/pdf.py figure books/<slug> 4-2 --box 72,90,360,210 --page 141   # manual crop (points)
     python3 scripts/pdf.py figure books/<slug> --all             # re-render every figure in figures.tsv
+    python3 scripts/pdf.py figure reports/<sector>/<co> 18-1 --page 18 --box … --pdf reports/<sector>/<co>/sources/X.pdf
 
 `--offset` is PDF page minus printed page (record it in the book README).
 In `find`, "a|b" matches either alternative; matching ignores case, line
@@ -290,9 +291,10 @@ def find_caption_page(pdf: str, label: str) -> int:
     raise SystemExit(f"Figure {label}: caption not found; pass --page and --box")
 
 
-def figure(book: str, labels: list[str], page: int | None, box: str | None, name: str | None, redo: bool) -> None:
+def figure(book: str, labels: list[str], page: int | None, box: str | None, name: str | None, redo: bool,
+           source: str | None = None) -> None:
     folder = Path(book)
-    pdf = str(folder / "book.pdf")
+    pdf = source or str(folder / "book.pdf")
     (folder / "figures").mkdir(exist_ok=True)
     rows = manifest(folder)
     jobs = []
@@ -322,6 +324,7 @@ def main() -> int:
     fg = sub.add_parser("figure"); fg.add_argument("book"); fg.add_argument("labels", nargs="*")
     fg.add_argument("--page", type=int); fg.add_argument("--box"); fg.add_argument("--name")
     fg.add_argument("--all", action="store_true")
+    fg.add_argument("--pdf", help="source PDF when it is not FOLDER/book.pdf (a report's sources/*.pdf)")
     a = ap.parse_args()
     if a.cmd == "outline":
         outline(a.pdf, a.offset)
@@ -330,7 +333,7 @@ def main() -> int:
     elif a.cmd == "figures":
         figures_list(a.book, a.offset, a.pages)
     elif a.cmd == "figure":
-        figure(a.book, a.labels, a.page, a.box, a.name, a.all)
+        figure(a.book, a.labels, a.page, a.box, a.name, a.all, a.pdf)
     else:
         return find(a.txt, a.offset, a.pages, a.phrases)
     return 0
