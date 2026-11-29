@@ -31,14 +31,13 @@ A new report of a company already in the vault is a new period folder: copy the 
 
 ## 2. Data files
 
-`metrics.tsv` holds one figure per row; lines starting with `#` are comments:
+`metrics.tsv` holds one figure per row, its columns separated by tabs; lines starting with `#` are comments:
 
-```text
-id	label	value	unit	page	formula	tol
-revenue	درآمد	1,211.9	£m	126, 133
-underlying_income	درآمد زیربنایی	1,362.3	£m	31, 163	revenue + underlying_interest	0.15
-vpc_est	حجم سالانه‌ی هر مشتری فعال	9,308	£	29, 30	volume * 1000000 / (active * 1000)	-
-```
+| id | label | value | unit | page | formula | tol |
+|---|---|---|---|---|---|---|
+| revenue | درآمد | 1,211.9 | £m | 126, 133 |   |   |
+| underlying_income | درآمد زیربنایی | 1,362.3 | £m | 31, 163 | `revenue + underlying_interest` | 0.15 |
+| vpc_est | حجم سالانه‌ی هر مشتری فعال | 9,308 | £ | 29, 30 | `volume * 1000000 / (active * 1000)` | - |
 
 - `formula` recomputes the value from other ids, and the build fails if the result differs by more than `tol`. Write a formula for every figure the report derives (totals, growth, ratios, margins). That is how misread digits get caught.
 - Set `tol` to `-` for a **vault estimate**: the page shows it with ≈ and the text marks it «(برآورد vault)».
@@ -47,11 +46,10 @@ vpc_est	حجم سالانه‌ی هر مشتری فعال	9,308	£	29, 30	volume
 
 `series.tsv` holds groups of series that share periods. Each group opens with a header row:
 
-```text
-id	label	unit	page	formula	tol	FY2023	FY2024	FY2025
-volume_h	حجم فرامرزی	£bn	29			104.5	118.5	145.2
-vpc_h	حجم هر مشتری	£k	29, 30	volume_h / active_h	-	10.5	9.3	9.3
-```
+| id | label | unit | page | formula | tol | FY2023 | FY2024 | FY2025 |
+|---|---|---|---|---|---|---|---|---|
+| volume_h | حجم فرامرزی | £bn | 29 |   |   | 104.5 | 118.5 | 145.2 |
+| vpc_h | حجم هر مشتری | £k | 29, 30 | `volume_h / active_h` | - | 10.5 | 9.3 | 9.3 |
 
 - Periods can be categories in Persian (regions, cost lines) for bar charts by category.
 - `prev(id,1)` refers to the previous period.
@@ -93,6 +91,7 @@ Run `python3 scripts/reports.py reports/<sector>/<company>` until it prints `0 m
 Add four or five `> **In practice:**` callouts, each with `**Your turn:**` and `*Answer:*`. Write them for a generic data team, and never name an employer, a partner or an internal system (the repository is public).
 
 Charts (```` ```chart ```` with `type: bar|stack|line|waterfall`, `series:` and `title:`; a waterfall may add `totals:` naming middle columns that are subtotals):
+
 - Keep grouped bars to two series with few categories.
 - When labels collide, split the chart: for example, levels in one chart and growth in another.
 
