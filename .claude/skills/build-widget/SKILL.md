@@ -5,7 +5,7 @@ description: Build an interactive simulation (a self-contained offline HTML page
 
 # Build a simulation widget
 
-A widget is one HTML page in `books/<slug>/widgets/NN-slug.html` (NN = the chapter it illustrates). It works on its own and inside a lesson, where it is embedded through an iframe in `#embed` mode (the kit then hides the page chrome and reports its height).
+A widget is one HTML page in `content/books/<slug>/widgets/NN-slug.html` (NN = the chapter it illustrates). It works on its own and inside a lesson, where it is embedded through an iframe in `#embed` mode (the kit then hides the page chrome and reports its height).
 
 ## Steps
 

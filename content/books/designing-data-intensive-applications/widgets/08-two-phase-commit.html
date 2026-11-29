@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مفهوم two-phase commit</title>
+<meta name="description" content="یک تراکنش توزیع‌شده را قدم به قدم از two-phase commit عبور دهید، یعنی prepare، رأی‌ها، commit point و commit، و خرابی تزریق کنید: رأی منفی، timeout، participant خراب، و coordinatorی که crash می‌کند و یک participant را in doubt می‌گذارد. برای فصل ۸ ویراست دوم DDIA.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .seq .life { stroke: var(--line-strong); stroke-dasharray: 4 4; }
+  .seq .head rect { fill: var(--surface-2); stroke: var(--line-strong); }
+  .seq .head text { font-size: 14px; font-weight: 600; }
+  .seq .msg { stroke: var(--ink-2); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  .seq .msg.lost { stroke: var(--bad); stroke-dasharray: 5 4; marker-end: none; }
+  .seq .msg.yes { stroke: var(--ok); } .seq .msg.no { stroke: var(--bad); }
+  .seq .lbl { font-size: 14px; fill: var(--ink-2); }
+  .seq .note { font-size: 13px; fill: var(--ink-3); font-style: italic; }
+  .seq .disk { fill: var(--accent); }
+  .seq .crash { stroke: var(--bad); stroke-width: 3; }
+  .seq #arrow path { fill: var(--ink-2); }
+  .states { display: grid; gap: 8px; font-size: .84rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 6px; }
+  .seq { display: block; width: 100%; height: 300px; }
+  .st { border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: 6px 8px; font-size: .8rem; background: var(--surface); }
+  .st b { display: block; font-size: .85rem; }
+  .st.doubt { border-color: var(--warn); background: var(--warn-soft); }
+  .st.committed { border-color: var(--ok); background: var(--ok-soft); }
+  .st.aborted { border-color: var(--bad); background: var(--bad-soft); }
+  .st.down { opacity: .55; border-style: dashed; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">DDIA</a><span aria-hidden="true">/</span>
+      <a href="../chapters/08-transactions.html">فصل ۸</a><span aria-hidden="true">/</span>
+      <span aria-current="page">مفهوم two-phase commit</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>مفهوم two-phase commit و participant در حالت in doubt</h1>
+      <p class="lede">مفهوم 2PC یک تراکنش را با دو قول بین nodeها atomic می‌کند: participantی که yes می‌دهد حق abort را از دست می‌دهد، و تصمیمی که coordinator در log نوشت قطعی است. هزینه‌اش این است که اگر coordinator بعد از رأی‌ها crash کند، participantها فقط می‌توانند با قفل‌هایشان صبر کنند.</p>
+      <p class="source-note">برای صص. ۳۲۴–۳۲۷ و شکل‌های ۸-۱۳ و ۸-۱۴: دو participant، یک تراکنش و پیام‌ها به ترتیب. پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="states" id="states" aria-live="polite"></div>
+        <svg class="seq" id="seq" dir="ltr" viewBox="0 0 800 330" preserveAspectRatio="xMidYMin meet" role="img" aria-label="ترتیب پیام‌های 2PC؛ متن بالای صحنه هر قدم را توضیح می‌دهد"></svg>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">وضعیت</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group"><span class="field-head">سناریو</span><div id="scenario"></div><p class="field-hint" id="scenario-hint"></p></div>
+        <div class="tweak-group"><div class="row">
+          <button class="btn primary small" type="button" id="next">پیام بعدی</button>
+          <button class="btn small" type="button" id="recover" disabled>بازیابی coordinator</button>
+          <button class="btn danger small" type="button" id="giveup" disabled>دیتابیس ۱ کوتاه می‌آید و abort می‌کند</button>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>پیش از رأی‌ها، هر کسی می‌تواند abort کند.</strong> یک رأی no یا prepareی که timeout شود coordinator را وادار می‌کند همه‌جا abort کند (ص. ۳۲۵).</li>
+      <li><strong>مفهوم commit point یک نوشتن روی دیسک است.</strong> تصمیم وقتی در log coordinator باشد قطعی است؛ بعد از آن درخواست commit تا موفق شود retry می‌شود، حتی به participantی که crash کرده و برگشته (ص. ۳۲۵).</li>
+      <li><strong>حالت in doubt.</strong> participantی که yes داده نه می‌تواند خودش commit کند و نه abort، و قفل‌هایش تا بازیابی coordinator می‌مانند (صص. ۳۲۶–۳۲۷).</li>
+      <li><strong>مفهوم timeout کمکی نمی‌کند.</strong> اگر دیتابیس ۱ بعد از timeout یک‌طرفه abort کند، با دیتابیس ۲ که commit کرده ناسازگار می‌شود. برای همین به 2PC پروتکل blocking می‌گویند (صص. ۳۲۶–۳۲۷).</li>
+    </ul>
+
+    <h2>فهمتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/08-transactions.html"><small>درس</small>فصل ۸: تراکنش‌ها</a></li>
+      <li><a href="08-isolation.html"><small>شبیه‌سازی</small>سطح‌های isolation</a></li>
+      <li><a href="10-consensus.html"><small>شبیه‌سازی</small>مفهوم consensus: انتخاب leader و replicate کردن log</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var X = { C: 110, D1: 400, D2: 690 }, NAMES = { C: "coordinator", D1: "DB 1", D2: "DB 2" };
+  var FA_NAMES = { C: "coordinator", D1: "دیتابیس ۱", D2: "دیتابیس ۲" };
+  var STATE = { running: "در حال اجرا", active: "فعال", prepared: "prepared", "in doubt": "in doubt", committed: "commitشده", aborted: "abortشده", crashed: "crashشده", done: "تمام", "decided commit": "تصمیم: commit", "decided abort": "تصمیم: abort" };
+  var SCEN = {
+    ok: "همه‌چیز کار می‌کند؛ شکل ۸-۱۳.",
+    no: "دیتابیس ۲ نقض یک constraint را پیدا می‌کند و رأی no می‌دهد.",
+    timeout: "درخواست prepare به دیتابیس ۲ گم می‌شود؛ coordinator به timeout می‌خورد.",
+    pcrash: "دیتابیس ۱ درست بعد از رأی yes crash می‌کند و بعداً بازیابی می‌شود.",
+    ccrash: "مفهوم coordinator بعد از تصمیم به commit crash می‌کند، در حالی که فقط به دیتابیس ۲ رسیده؛ شکل ۸-۱۴.",
+    cearly: "مفهوم coordinator بعد از رأی‌ها اما پیش از نوشتن تصمیمش crash می‌کند."
+  };
+  var said = ["", ""], tour;
+  var log = { add: function (t, k) { said = [t, k || ""]; } };
+  var scen = "ok", s, plan;
+
+  function reset() {
+    s = { y: 64, items: [], st: { C: "running", D1: "active", D2: "active" }, down: {}, decision: null, logged: false, pc: 0, waiting: false, broken: false };
+    plan = build();
+    log.add("تراکنش T1 در دیتابیس ۱ و ۲ نوشته است. برای شروع commit، «پیام بعدی» را بزنید.", "");
+  }
+  function msg(from, to, label, cls) { s.items.push({ t: "msg", from: from, to: to, label: label, cls: cls || "", y: s.y }); s.y += 30; }
+  function note(at, text) { s.items.push({ t: "note", at: at, text: text, y: s.y }); s.y += 22; }
+  function disk(at, text) { s.items.push({ t: "disk", at: at, text: text, y: s.y }); s.y += 24; }
+  function crash(at) { s.items.push({ t: "crash", at: at, y: s.y }); s.y += 22; }
+
+  function build() {
+    var p = [];
+    p.push(function () { msg("C", "D1", "prepare T1"); log.add("فاز ۱: coordinator پیام prepare را به دیتابیس ۱ می‌فرستد"); });
+    if (scen === "timeout") p.push(function () { msg("C", "D2", "prepare T1 (lost)", "lost"); log.add("پیام prepare به دیتابیس ۲ در شبکه گم می‌شود", "warn"); });
+    else p.push(function () { msg("C", "D2", "prepare T1"); log.add("…و به دیتابیس ۲"); });
+    p.push(function () { disk("D1", "T1 روی دیسک"); msg("D1", "C", "yes", "yes"); s.st.D1 = "prepared"; log.add("دیتابیس ۱ مطمئن می‌شود می‌تواند commit کند و بعد yes می‌دهد؛ دیگر نمی‌تواند خودش abort کند", "ok"); });
+    if (scen === "pcrash") p.push(function () { crash("D1"); s.down.D1 = true; log.add("دیتابیس ۱ crash می‌کند؛ داده‌ی prepareشده‌اش روی دیسک امن است", "bad"); });
+    if (scen === "no") p.push(function () { msg("D2", "C", "no", "no"); log.add("دیتابیس ۲ رأی no می‌دهد", "bad"); });
+    else if (scen === "timeout") p.push(function () { note("C", "پاسخی از DB 2 نیامد… timeout"); log.add("تا پایان timeout پاسخی از دیتابیس ۲ نیامد", "warn"); });
+    else p.push(function () { disk("D2", "T1 روی دیسک"); msg("D2", "C", "yes", "yes"); s.st.D2 = "prepared"; log.add("دیتابیس ۲ رأی yes می‌دهد", "ok"); });
+
+    var commit = scen !== "no" && scen !== "timeout";
+    if (scen === "cearly") {
+      p.push(function () { crash("C"); s.down.C = true; s.st.C = "crashed"; wait("مفهوم coordinator پیش از نوشتن تصمیم crash کرد. هر دو participant رأی yes داده‌اند و in doubt هستند."); });
+      return p;
+    }
+    p.push(function () {
+      s.decision = commit ? "commit" : "abort"; s.logged = true; s.st.C = commit ? "decided commit" : "decided abort";
+      disk("C", "log: " + s.decision.toUpperCase() + " T1 · commit point");
+      log.add("فاز ۲: coordinator تصمیم «" + s.decision + "» را در log خودش می‌نویسد. حالا تصمیم برگشت‌ناپذیر است.", commit ? "ok" : "bad");
+    });
+    p.push(function () { msg("C", "D2", s.decision); s.st.D2 = commit ? "committed" : "aborted"; log.add("دیتابیس ۲ " + (commit ? "commit" : "abort") + " می‌کند و قفل‌هایش را آزاد می‌کند", commit ? "ok" : "warn"); });
+    if (scen === "ccrash") {
+      p.push(function () { crash("C"); s.down.C = true; s.st.C = "crashed"; wait("مفهوم coordinator پیش از خبر دادن به دیتابیس ۱ crash کرد. دیتابیس ۱ رأی yes داده، پس in doubt است: باید قفل‌های T1 را نگه دارد و صبر کند."); });
+      return p;
+    }
+    if (scen === "pcrash") {
+      p.push(function () { msg("C", "D1", s.decision + " (no answer)", "lost"); log.add("دیتابیس ۱ خاموش است؛ coordinator تا ابد retry می‌کند", "warn"); });
+      p.push(function () { s.down.D1 = false; note("D1", "بازیابی DB 1، هنوز prepared"); log.add("دیتابیس ۱ دوباره بالا می‌آید: T1 هنوز روی دیسک prepared است", "muted"); });
+      p.push(function () { msg("C", "D1", s.decision + " (retry)"); s.st.D1 = "committed"; log.add("مفهوم retry به دیتابیس ۱ می‌رسد: commit می‌کند. atomicity برقرار است.", "ok"); s.st.C = "done"; });
+      return p;
+    }
+    p.push(function () { msg("C", "D1", s.decision); s.st.D1 = commit ? "committed" : "aborted"; s.st.C = "done"; log.add("دیتابیس ۱ " + (commit ? "commit" : "abort") + " می‌کند. T1 همه‌جا " + (commit ? "commit" : "abort") + " شده است.", commit ? "ok" : "warn"); });
+    return p;
+  }
+  function wait(text) {
+    if (s.st.D1 === "prepared") s.st.D1 = "in doubt";
+    if (s.st.D2 === "prepared") s.st.D2 = "in doubt";
+    log.add(text, "bad");
+  }
+
+  function step() { if (s.pc >= plan.length) return false; plan[s.pc++](); return s.pc < plan.length; }
+  function upTo(n) { while (s.pc < plan.length && (n === undefined || s.pc < n)) step(); }
+  function canRecover() { return !!s.down.C; }
+  function canGiveUp() { return !!s.down.C && s.st.D1 === "in doubt"; }
+
+  function recover() {
+    s.down.C = false;
+    note("C", "restart و خواندن log");
+    var dec = s.logged ? s.decision : "abort";
+    if (!s.logged) { s.decision = "abort"; s.logged = true; disk("C", "no decision in log → ABORT T1"); log.add("رکورد commit در log نیست، پس T1 abort می‌شود", "warn"); }
+    else log.add("مفهوم log می‌گوید «" + dec + "»: آن را دوباره برای هر participantی که هنوز in doubt است بفرست", "ok");
+    ["D1", "D2"].forEach(function (d) {
+      if (s.st[d] === "in doubt") { msg("C", d, dec); s.st[d] = dec === "commit" ? "committed" : "aborted"; }
+    });
+    s.st.C = "done";
+    log.add(s.broken ? "خیلی دیر است: دیتابیس ۱ abort کرده در حالی که دیتابیس ۲ commit کرده. تراکنش دیگر atomic نیست." : "همه‌ی participantها T1 را به یک شکل تمام کرده‌اند.", s.broken ? "bad" : "ok");
+  }
+  function giveup() {
+    s.st.D1 = "aborted"; s.broken = s.decision === "commit";
+    note("D1", "timeout و abort یک‌طرفه");
+    log.add(s.broken ? "دیتابیس ۱ abort کرد، اما coordinator تصمیم به commit گرفته بود و دیتابیس ۲ commit کرده بود: ناسازگار!" : "دیتابیس ۱ یک‌طرفه abort کرد؛ این بار شانس آورد", s.broken ? "bad" : "warn");
+  }
+
+  function render() {
+    var svgEl = Kit.clear(document.getElementById("seq"));
+    var H = Math.max(330, s.y + 20);
+    svgEl.setAttribute("viewBox", "0 0 800 " + H);
+    svgEl.appendChild(Kit.svg("defs", null, Kit.svg("marker", { id: "arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, Kit.svg("path", { d: "M0 0 L10 5 L0 10 z" }))));
+    Object.keys(X).forEach(function (k) {
+      svgEl.appendChild(Kit.svg("line", { class: "life", x1: X[k], x2: X[k], y1: 40, y2: H - 10 }));
+      svgEl.appendChild(Kit.svg("g", { class: "head" }, Kit.svg("rect", { x: X[k] - 65, y: 6, width: 130, height: 28, rx: 6 }), Kit.svg("text", { x: X[k], y: 25, "text-anchor": "middle" }, NAMES[k])));
+    });
+    s.items.forEach(function (it) {
+      if (it.t === "msg") {
+        var x1 = X[it.from], x2 = X[it.to], dir = x2 > x1 ? 1 : -1;
+        var end = it.cls === "lost" ? x1 + (x2 - x1) * 0.55 : x2 - dir * 4;
+        svgEl.appendChild(Kit.svg("line", { class: "msg " + it.cls, x1: x1, y1: it.y, x2: end, y2: it.y + 14 }));
+        svgEl.appendChild(Kit.svg("text", { class: "lbl", x: (x1 + (it.cls === "lost" ? end : x2)) / 2, y: it.y - 2, "text-anchor": "middle" }, it.label));
+        if (it.cls === "lost") svgEl.appendChild(Kit.svg("text", { class: "lbl", x: end + 4, y: it.y + 18, fill: "var(--bad)" }, "✕"));
+      } else if (it.t === "disk") {
+        svgEl.appendChild(Kit.svg("rect", { class: "disk", x: X[it.at] - 4, y: it.y - 4, width: 8, height: 8, rx: 2 }));
+        svgEl.appendChild(Kit.svg("text", { class: "note", x: X[it.at] + (it.at === "D2" ? -10 : 10), y: it.y + 4, "text-anchor": it.at === "D2" ? "end" : "start" }, it.text));
+      } else if (it.t === "note") {
+        svgEl.appendChild(Kit.svg("text", { class: "note", x: X[it.at] + (it.at === "D2" ? -8 : 8), y: it.y + 4, "text-anchor": it.at === "D2" ? "end" : "start" }, it.text));
+      } else if (it.t === "crash") {
+        var cx = X[it.at];
+        svgEl.appendChild(Kit.svg("path", { class: "crash", d: "M" + (cx - 9) + " " + (it.y - 9) + " L" + (cx + 9) + " " + (it.y + 9) + " M" + (cx + 9) + " " + (it.y - 9) + " L" + (cx - 9) + " " + (it.y + 9) }));
+        svgEl.appendChild(Kit.svg("text", { class: "note", x: cx + 14, y: it.y + 4 }, "crash"));
+      }
+    });
+    var outcome = s.broken ? "ناسازگار" : (s.st.D1 === "committed" && s.st.D2 === "committed") ? "commit همه‌جا" :
+      (s.st.D1 === "aborted" && s.st.D2 === "aborted") ? "abort همه‌جا" : (s.st.D1 === "in doubt" || s.st.D2 === "in doubt") ? "گیر کرده" : "در جریان";
+    var ok = outcome === "commit همه‌جا" || outcome === "abort همه‌جا";
+    var sx = Kit.clear(document.getElementById("stats"));
+    [["سناریو", LABELS[scen], ""], ["پیام‌ها", Kit.digits(s.pc + " از " + plan.length), ""],
+     ["تصمیم در log", s.logged ? s.decision : "هنوز نه", s.logged ? (s.decision === "commit" ? "ok" : "warn") : ""],
+     ["نتیجه", outcome, s.broken ? "bad" : ok ? "ok" : outcome === "گیر کرده" ? "warn" : ""]].forEach(function (x) {
+      sx.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value " + x[2] }, x[1])));
+    });
+    document.getElementById("next").disabled = s.pc >= plan.length;
+    document.getElementById("recover").disabled = !canRecover();
+    document.getElementById("giveup").disabled = !canGiveUp();
+    scenSeg.set(scen); document.getElementById("scenario-hint").textContent = SCEN[scen];
+    var st = Kit.clear(document.getElementById("states"));
+    ["C", "D1", "D2"].forEach(function (k) {
+      var v = s.st[k], cls = v === "in doubt" ? "doubt" : v === "committed" ? "committed" : v === "aborted" ? "aborted" : "";
+      var locks = k !== "C" && (v === "active" || v === "prepared" || v === "in doubt");
+      st.appendChild(Kit.el("div", { class: "st " + cls + (s.down[k] ? " down" : "") }, Kit.el("b", null, FA_NAMES[k] + (s.down[k] ? "، خاموش" : "")), (STATE[v] || v) + (locks ? " · قفل‌های T1 را نگه داشته" : "")));
+    });
+  }
+
+  var LABELS = { ok: "موفقیت", no: "رأی no", timeout: "گم شدن prepare", pcrash: "crash یک participant", ccrash: "crash بعد از تصمیم", cearly: "crash پیش از log" };
+  var scenSeg = Kit.segmented({ label: "سناریو", value: scen,
+    options: Object.keys(LABELS).map(function (k) { return { value: k, label: LABELS[k] }; }),
+    onChange: function (v) { scen = v; reset(); render(); tour.free(said[0], said[1]); } });
+  document.getElementById("scenario").appendChild(scenSeg.element);
+  function act(f) { return function () { f(); render(); tour.free(said[0], said[1]); }; }
+  document.getElementById("next").addEventListener("click", act(function () { step(); }));
+  document.getElementById("recover").addEventListener("click", act(recover));
+  document.getElementById("giveup").addEventListener("click", act(giveup));
+
+  /* ---------- the scenario ---------- */
+  function go(sc, n, then) { return function () { scen = sc; reset(); upTo(n); if (then) then(); }; }
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: function () { scen = "ok"; reset(); }, render: render, interval: 5200,
+    intro: "تراکنش T1 در دو دیتابیس نوشته است و حالا باید در هر دو commit شود یا در هیچ‌کدام. coordinator این کار را در دو فاز انجام می‌دهد.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید، سناریو را عوض کنید و پیام به پیام جلو بروید.",
+    steps: [
+      { run: go("ok", 4), say: "فاز ۱: coordinator از هر دو دیتابیس می‌پرسد «می‌توانی commit کنی؟». هر کدام اول T1 را روی دیسک می‌نویسد و بعد yes می‌دهد؛ از این لحظه حق abort ندارد (شکل ۸-۱۳، صص. ۳۲۴–۳۲۵)." },
+      { kind: "ok", run: go("ok"), say: "فاز ۲: coordinator تصمیم commit را در log خودش می‌نویسد. این commit point است و بعد از آن تصمیم برگشت‌ناپذیر است. سپس به هر دو خبر می‌دهد (ص. ۳۲۵)." },
+      { kind: "warn", run: go("no"), say: "اگر یک participant رأی no بدهد، coordinator تصمیم abort را ثبت می‌کند و به همه می‌گوید abort کنند (ص. ۳۲۵)." },
+      { kind: "warn", run: go("timeout"), say: "پیام prepare به دیتابیس ۲ گم شده و پاسخی تا پایان timeout نمی‌آید. پیش از commit point این هم مثل رأی no است: abort همه‌جا (ص. ۳۲۵)." },
+      { kind: "ok", run: go("pcrash"), say: "دیتابیس ۱ بعد از yes دادن crash می‌کند. تصمیم commit گرفته شده، پس coordinator تا ابد retry می‌کند؛ دیتابیس ۱ که برگشت، T1 را commit می‌کند (ص. ۳۲۵)." },
+      { kind: "bad", run: go("ccrash"), say: "حالا coordinator بعد از تصمیم commit و پیش از خبر دادن به دیتابیس ۱ crash می‌کند. دیتابیس ۱ yes داده و نمی‌داند چه شد: in doubt است و قفل‌های T1 را نگه می‌دارد (شکل ۸-۱۴، صص. ۳۲۶–۳۲۷)." },
+      { kind: "bad", run: go("ccrash", undefined, giveup), say: "اگر دیتابیس ۱ بعد از timeout یک‌طرفه abort کند، با دیتابیس ۲ که commit کرده ناسازگار می‌شود. timeout کمکی نمی‌کند (ص. ۳۲۶)." },
+      { kind: "ok", run: go("ccrash", undefined, recover), say: "تنها راه، صبر برای coordinator است. coordinator بالا می‌آید، log را می‌خواند و commit را دوباره به دیتابیس ۱ می‌فرستد (ص. ۳۲۷)." },
+      { kind: "warn", run: go("cearly", undefined, recover), say: "اگر coordinator پیش از نوشتن تصمیم crash کرده باشد، بعد از بازیابی رکورد commit پیدا نمی‌کند و T1 را abort می‌کند (ص. ۳۲۷)." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "participant با رأی yes چه قولی می‌دهد؟",
+      options: ["این‌که پیش‌تر commit کرده", "این‌که اگر خواسته شد، در هر شرایطی commit کند؛ حق abort را از دست می‌دهد", "هیچ؛ هنوز می‌تواند بعداً abort کند"],
+      answer: 1, explain: "اول داده را روی دیسک می‌نویسد و constraintها را بررسی می‌کند، تا بعداً حتماً بتواند commit کند (ص. ۳۲۶)." },
+    { q: "مفهوم commit point در 2PC کجاست؟",
+      options: ["وقتی اولین participant commit می‌کند", "وقتی coordinator تصمیمش را در transaction log روی دیسک می‌نویسد", "وقتی client پاسخ می‌گیرد"],
+      answer: 1, explain: "مفهوم commit point به یک commit اتمی تک‌nodeی روی coordinator برمی‌گردد (صص. ۳۲۶–۳۲۸)." },
+    { q: "یک participant در حالت in doubt است. چرا نمی‌تواند به‌سادگی timeout کند و abort؟",
+      options: ["می‌تواند؛ امن است", "چون ممکن است coordinator تصمیم به commit گرفته باشد و participant دیگری پیش‌تر commit کرده باشد", "چون timeout در دیتابیس‌ها مجاز نیست"],
+      answer: 1, explain: "abort یا commit یک‌طرفه ممکن است participantها را ناسازگار بگذارد؛ باید منتظر coordinator بماند (ص. ۳۲۷)." }
+  ]);
+})();
+</script>
+</body>
+</html>

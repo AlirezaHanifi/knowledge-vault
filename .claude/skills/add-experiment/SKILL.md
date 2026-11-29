@@ -5,7 +5,7 @@ description: Add a runnable, deterministic Python experiment (standard library o
 
 # Add a lab experiment
 
-An experiment lives in `books/<slug>/lab/NN-slug/` (NN = the chapter): one script and a `README.md`. Choose an experiment over a widget when the insight is in numbers — counts, sizes, distributions, amplification — or when "the algorithm does X" is best proved by running it.
+An experiment lives in `content/books/<slug>/lab/NN-slug/` (NN = the chapter): one script and a `README.md`. Choose an experiment over a widget when the insight is in numbers — counts, sizes, distributions, amplification — or when "the algorithm does X" is best proved by running it.
 
 ## Steps
 

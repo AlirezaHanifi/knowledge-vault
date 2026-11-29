@@ -1,18 +1,18 @@
 ---
 name: add-report
-description: Turn a company's annual report, results deck or earnings presentation into a Persian company page under reports/<sector>/<company>/ — every metric with its definition, page reference, formula check and chart, a metric tree from profit down, the product decisions behind the numbers, and the definition traps — and update the sector hub. Use when the user adds a financial report or asks to learn a company's metrics.
+description: Turn a company's annual report, results deck or earnings presentation into a Persian company page under content/reports/<sector>/<company>/ — every metric with its definition, page reference, formula check and chart, a metric tree from profit down, the product decisions behind the numbers, and the definition traps — and update the sector hub. Use when the user adds a financial report or asks to learn a company's metrics.
 ---
 
 # Add a company report
 
 A company has two layers. The **company page** says what each number means: the metric tree from profit down, the company's own definition of every node, and the definition traps; it changes only when a definition does. The **period page** says what the numbers were in one report: KPIs, the six health questions, one card per node with the figure, its printed page, its chart and the report's own figure, what moved it and what it says about health. No narrative, no slides, no quiz, no widgets. Both are Persian (`lang: fa`) and follow every rule in [`write-chapter/persian.md`](../write-chapter/persian.md).
 
-The finished pages in `reports/neobanks/` are the reference: copy the shape of [`starling/README.md`](../../../reports/neobanks/starling/README.md) and [`starling/fy2025/README.md`](../../../reports/neobanks/starling/fy2025/README.md).
+The finished pages in `content/reports/neobanks/` are the reference: copy the shape of [`starling/README.md`](../../../reports/neobanks/starling/README.md) and [`starling/fy2025/README.md`](../../../reports/neobanks/starling/fy2025/README.md).
 
 ## 1. Source
 
 ```text
-reports/<sector>/<company>/
+content/reports/<sector>/<company>/
   README.md                     company page: tree, definitions, traps; index.html is generated
   <period>/                     one folder per report: fy2025, 2026-q1, …
     README.md                   period page: KPIs, health, cards, charts, figures
@@ -56,7 +56,7 @@ A new report of a company already in the vault is a new period folder: copy the 
 - All series in one chart must come from the same group.
 - A **waterfall** (a bridge from one total to another, such as revenue down to profit) is one series whose first and last periods are totals and whose other cells are the steps, negative for a cost. The build checks that every total equals the sum before it. Build one from the income statement wherever the report shows only a table: it is the vault's own chart, so say so in the paragraph under it.
 
-Run `python3 scripts/reports.py reports/<sector>/<company>` until it prints `0 mismatches`.
+Run `python3 scripts/reports.py content/reports/<sector>/<company>` until it prints `0 mismatches`.
 
 ## 3. The page
 
@@ -98,16 +98,16 @@ Charts (```` ```chart ```` with `type: bar|stack|line|waterfall`, `series:` and 
 **The report's own figures are part of the page.** Cohort curves, unit-economics bridges, market maps, staging matrices and service charts teach what a table can't, so go through every chart page of the deck or report and keep each one that shows something the page's series don't. Drop only true duplicates of a chart the page already draws. Place each in the card it explains: `![…](figures/NN-01.png)` with Persian alt text, then `*Figure N-1 (p. N): …*`, the printed page and what to look at. Every crop in `figures/figures.tsv` must be shown. Crop with the **PDF** page in `--page` (the label is the printed page):
 
 ```sh
-python3 scripts/pdf.py figure reports/<sector>/<company>/<period> N-1 --page <pdf page> --box x,y,W,H --pdf reports/<sector>/<company>/<period>/sources/<file>.pdf
+python3 scripts/pdf.py figure content/reports/<sector>/<company>/<period> N-1 --page <pdf page> --box x,y,W,H --pdf content/reports/<sector>/<company>/<period>/sources/<file>.pdf
 ```
 
 Render the page at low resolution first and measure the box on it; recrop until the panel titles and axes are inside and the body text is out.
 
 ## 4. Definition traps to check in every report
 
-The sector hub ([`reports/neobanks/README.md`](../../../reports/neobanks/README.md)) sets these side by side, under a shared ```` ```tree ```` of quoted labels whose anchors are the hub's own headings. Answer each one for the new company, then add its row there.
+The sector hub ([`content/reports/neobanks/README.md`](../../../reports/neobanks/README.md)) sets these side by side, under a shared ```` ```tree ```` of quoted labels whose anchors are the hub's own headings. Answer each one for the new company, then add its row there.
 
-The hub's comparison charts read `reports/<sector>/series.tsv`, where a cell `@company:metric` is that company's figure in its latest period (its page is on the period page). Where a company doesn't print a comparable figure, add a vault estimate to its `metrics.tsv` under `# --- Sector comparison` and put it in its tree. Under each chart, say that it is the vault's comparison and how the definitions and periods differ.
+The hub's comparison charts read `content/reports/<sector>/series.tsv`, where a cell `@company:metric` is that company's figure in its latest period (its page is on the period page). Where a company doesn't print a comparable figure, add a vault estimate to its `metrics.tsv` under `# --- Sector comparison` and put it in its tree. Under each chart, say that it is the vault's comparison and how the definitions and periods differ.
 
 - **Active:**
   - Which event counts: a transaction, revenue, or any balance change?
@@ -136,7 +136,7 @@ The hub's comparison charts read `reports/<sector>/series.tsv`, where a cell `@c
 ## 5. Check
 
 ```sh
-python3 scripts/reports.py reports/<sector>/<company>/<period>
+python3 scripts/reports.py content/reports/<sector>/<company>/<period>
 python3 scripts/build.py && python3 scripts/validate.py
 python3 scripts/fa_terms.py
 ```

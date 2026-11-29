@@ -317,13 +317,17 @@ def main() -> int:
         check_links(p, strip_fences(text))
 
     # Books: schema, chapter table, chapter files.
-    books_dir = ROOT / "books"
-    for d in sorted(books_dir.iterdir()) if books_dir.exists() else []:
-        if d.is_dir():
-            check_book(d)
+    # Books and article series live in content/books/ and content/articles/; the folder must match `kind`.
+    kinds = {"books": "book", "articles": "articles"}
+    sources = [d for k in kinds for d in sorted((ROOT / "content" / k).glob("*/")) if d.is_dir()]
+    for d in sources:
+        check_book(d)
+        kind = parse_fm((d / "README.md").read_text(encoding="utf-8")).get("kind") or "book"
+        if kind != kinds[d.parent.name]:
+            err(f"{rel(d)}: `kind: {kind}` belongs in content/{'articles' if kind == 'articles' else 'books'}/")
 
     # Widgets are embedded in a lesson; experiments have a README and are linked.
-    for book in sorted(books_dir.glob("*/")) if books_dir.exists() else []:
+    for book in sources:
         notes = "\n".join(c.read_text(encoding="utf-8") for c in sorted(book.glob("chapters/*.md")))
         # A book's framework page (framework.md, the vault's synthesis) may embed widgets too.
         framework = (book / "framework.md").read_text(encoding="utf-8") if (book / "framework.md").exists() else ""
@@ -350,7 +354,7 @@ def main() -> int:
                 err(f"{rel(exp)}: not linked from any chapter's Connections")
 
     # Book figures: recorded crops, each used by a chapter with a proper caption.
-    for book in sorted(books_dir.glob("*/")) if books_dir.exists() else []:
+    for book in sources:
         check_figures(book)
 
     # Persian books: English technical terms, Persian-first lines (scripts/fa_terms.py).
@@ -392,7 +396,7 @@ def main() -> int:
 
     print(f"Checked {len(md_files)} Markdown and {len(html_files)} HTML files, "
           f"{len(link_targets)} internal "
-          f"link targets, {len(list(books_dir.glob('*/README.md')))} book(s).")
+          f"link targets, {len(sources)} book(s) and article series.")
     for w in warnings:
         print(f"  warning: {w}")
     for e in errors:

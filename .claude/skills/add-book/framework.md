@@ -1,6 +1,6 @@
 # The book's framework (`framework.md`)
 
-Every book gets one `framework.md` once its chapters are written: the vault's own whole-to-part reading of the book, rendered to `framework.html` as a slide deck and linked from the hub and from every lesson's last slide. It is synthesis, not summary, so it says so in its first paragraph, and every claim links the chapters it rests on. Models: `books/designing-data-intensive-applications/framework.md` (a technical book) and `books/engineering-leadership-the-hard-parts/framework.md` (a management book).
+Every book gets one `framework.md` once its chapters are written: the vault's own whole-to-part reading of the book, rendered to `framework.html` as a slide deck and linked from the hub and from every lesson's last slide. It is synthesis, not summary, so it says so in its first paragraph, and every claim links the chapters it rests on. Models: `content/books/designing-data-intensive-applications/framework.md` (a technical book) and `content/books/engineering-leadership-the-hard-parts/framework.md` (a management book).
 
 ## Front matter
 

@@ -12,7 +12,7 @@ python3 scripts/build.py      # regenerate lessons, hubs and the library page
 python3 scripts/validate.py   # links, anchors, front matter, structure, stale HTML
 ```
 
-Both must succeed. The validator fails if generated HTML is out of date, so never edit `chapters/*.html`, `books/*/index.html` or the root `index.html` by hand.
+Both must succeed. The validator fails if generated HTML is out of date, so never edit `chapters/*.html`, `content/books/*/index.html` or the root `index.html` by hand.
 
 ## 2. Experiments you touched
 

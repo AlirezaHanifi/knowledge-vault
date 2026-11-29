@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ترکیب یا رفتار؟</title>
+<meta name="description" content="تغییر ارزش ترکیبی هر کاربر را به ترکیب جمعیت، یعنی چه کسانی در مخاطب‌اند، و تغییر ساختاری، یعنی ارزش داخل هر کانال، بشکنید. برای نوشته‌ی ۶۷ از مجموعه‌ی Levchuk.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .c67 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .mixrow { display: grid; grid-template-columns: 4.2rem 1fr 4.6rem; gap: 8px; align-items: center; margin: 6px 0; font-size: .88rem; }
+  .mix { display: flex; height: 34px; border: 1px solid var(--line-strong); border-radius: 5px; overflow: hidden; }
+  .mix span { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .74rem; line-height: 1.15; color: var(--ink); white-space: nowrap; overflow: hidden; border-inline-end: 1px solid var(--surface); transition: width .5s; }
+  .mixrow .bv { font-weight: 700; text-align: left; direction: ltr; }
+  .hide { visibility: hidden; }
+  svg.wf { width: 100%; height: auto; max-height: 200px; display: block; direction: ltr; margin-top: 6px; }
+  svg.wf text { font-family: var(--mono); font-size: 12px; fill: var(--ink-2); }
+  svg.wf .lab { font-size: 13px; font-weight: 700; fill: var(--ink); }
+  table.dc { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  table.dc th, table.dc td { border-bottom: 1px solid var(--line); padding: 4px 5px; text-align: left; direction: ltr; }
+  table.dc th:first-child, table.dc td:first-child { text-align: right; direction: rtl; }
+  table.dc tr.tot td { font-weight: 700; border-top: 1.5px solid var(--line-strong); }
+  table.dc td.hi { background: var(--accent-soft); font-weight: 700; }
+  .key { font-size: .8rem; color: var(--ink-3); margin: 6px 0 0; line-height: 1.8; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">Levchuk</a><span aria-hidden="true">/</span>
+      <a href="../chapters/67-flo-health-what-zero-uplift-really-means.html">نوشته‌ی ۶۷</a><span aria-hidden="true">/</span>
+      <span aria-current="page">ترکیب یا رفتار؟</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>ترکیب یا رفتار؟</h1>
+      <p class="lede">یک ادعای «ارزش ۲۰٪ بالا رفت» را باز کنید و ببینید چه سهمی از آن <strong>فقط ترکیب غنی‌تر مخاطب</strong> است و چه سهمی تغییر واقعی رفتار کاربرها.</p>
+      <p class="source-note">این شبیه‌سازی نوشته‌ی «Flo Health: What ‘zero uplift’ really means» را نشان می‌دهد (بخش‌های «1/ Throw out the number everyone trusts» و «Appendix»). جدول کانال‌ها شبیه‌سازی توضیحی خود نوشته است، نه داده‌ی Flo، و از تصویرش خوانده شده؛ دو اسلایدر مال vault است. پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="c67">
+          <div><p class="panel-title">سهم کانال‌ها از کاربران، و ارزش هر کاربر</p><div id="mix"></div>
+            <p class="panel-title" style="margin-top:12px">از ارزش قبل تا ارزش بعد، دلار برای هر کاربر</p><div id="wf"></div></div>
+          <div><p class="panel-title">تجزیه برای هر کانال</p><table class="dc mono" id="dc"></table>
+            <p class="key">ترکیب = تغییر سهم × ارزش قبلی · ساختاری = تغییر ارزش × سهم جدید (بخش «Appendix»)</p></div>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group" id="ctl"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>ارزش ترکیبی بدون هیچ تغییری در رفتار بالا می‌رود</strong>، همین‌که Organic بزرگ و Paid کوچک شود.</li>
+    <li><strong>سهم ترکیب برابر است با تغییر سهم ضرب در ارزش قدیم</strong> و سهم ساختاری برابر تغییر ارزش ضرب در سهم جدید؛ این دو تقریباً کل تغییر را می‌سازند.</li>
+    <li><strong>پیش از این‌که افزایشِ قبل و بعد را به پای یک feature بنویسید</strong>، بپرسید چه سهمی از آن مخاطب متفاوت است.</li>
+    </ul>
+
+    <h2>فهمتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/67-flo-health-what-zero-uplift-really-means.html"><small>درس</small>نوشته‌ی ۶۷: شرکت Flo Health و «uplift صفر»</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var FA = function (s) { return Kit.digits(String(s)); };
+  var CH = [ { n: "Organic", s0: 0.30, v0: 1.89, v1: 2.03, col: "var(--s1)" }, { n: "Paid", s0: 0.50, v0: 0.98, v1: 1.04, col: "var(--s2)" }, { n: "Search", s0: 0.20, v0: 1.34, v1: 1.40, col: "var(--s3)" } ];
+  var DEF = { org: 48, within: 1, after: true, comp: true, st: true, hi: "" }, view = Object.assign({}, DEF), tour, ctl = {}, msg, kind;
+  function calc() {
+    var org = view.org / 100, s1 = [org, 1 - org - 0.2, 0.2];
+    var rows = CH.map(function (c, i) { var v1 = c.v0 + view.within * (c.v1 - c.v0); return { c: c, s1: s1[i], v1: v1, comp: (s1[i] - c.s0) * c.v0, st: (v1 - c.v0) * s1[i] }; });
+    var r = { rows: rows, b0: 0, b1: 0, comp: 0, st: 0 }; rows.forEach(function (x) { r.b0 += x.c.s0 * x.c.v0; r.b1 += x.s1 * x.v1; r.comp += x.comp; r.st += x.st; }); return r;
+  }
+  function sg(x, d) { return (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d == null ? 3 : d); }
+  function render() {
+    var C = calc(), d = C.b1 - C.b0, cs = Math.abs(d) < 1e-9 ? 0 : C.comp / d;
+    var mx = Kit.clear(document.getElementById("mix"));
+    [["before", function (x) { return [x.c.s0, x.c.v0]; }, C.b0, true], ["after", function (x) { return [x.s1, x.v1]; }, C.b1, view.after]].forEach(function (row) {
+      var bar = Kit.el("div", { class: "mix mono" }); C.rows.forEach(function (x) { var p = row[1](x);
+        bar.appendChild(Kit.el("span", { style: "width:" + (p[0] * 100).toFixed(1) + "%;background:color-mix(in srgb, " + x.c.col + " 35%, var(--surface))" }, Kit.el("b", null, x.c.n + " " + Math.round(p[0] * 100) + "%"), "$" + p[1].toFixed(2))); });
+      mx.appendChild(Kit.el("div", { class: "mixrow" + (row[3] ? "" : " hide") }, Kit.el("span", { class: "mono" }, row[0]), bar, Kit.el("span", { class: "bv mono" }, "$" + row[2].toFixed(3)))); });
+    var W = 520, H = 170, L = 96, R = 70, items = [["before", 0, C.b0, "var(--ink-3)", true], ["composition", C.b0, C.comp, "var(--warn)", view.comp], ["structural", C.b0 + C.comp, C.st, "var(--ok)", view.st], ["after", 0, C.b1, "var(--ink-2)", view.after && view.comp && view.st]];
+    var top = Math.max(C.b1, C.b0, C.b0 + C.comp) * 1.02, lo = Math.min(C.b0, C.b1) * 0.82;
+    function X(v) { return L + (W - L - R) * (v - lo) / (top - lo); }
+    var s = Kit.svg("svg", { viewBox: "0 0 " + W + " " + H, class: "wf mono", role: "img", "aria-label": "پل ارزش هر کاربر از قبل به بعد: سهم ترکیب و سهم ساختاری" });
+    items.forEach(function (it, i) { var y = 10 + i * 40, a = it[1] ? it[1] : lo, b = it[1] ? it[1] + it[2] : it[2];
+      s.appendChild(Kit.svg("text", { x: L - 8, y: y + 19, "text-anchor": "end" }, it[0]));
+      if (!it[4]) return;
+      s.appendChild(Kit.svg("rect", { x: X(Math.min(a, b)), y: y + 4, width: Math.max(2, Math.abs(X(b) - X(a))), height: 24, fill: it[3], rx: 3, opacity: it[1] ? 0.85 : 0.5 }));
+      s.appendChild(Kit.svg("text", { class: "lab", x: X(Math.max(a, b)) + 6, y: y + 21 }, it[1] ? sg(it[2]) : "$" + it[2].toFixed(3))); });
+    Kit.clear(document.getElementById("wf")).appendChild(s);
+    var t = Kit.clear(document.getElementById("dc"));
+    t.appendChild(Kit.el("tr", null, ["کانال", "share", "value", "comp", "struct"].map(function (h) { return Kit.el("th", null, h); })));
+    C.rows.forEach(function (x) { t.appendChild(Kit.el("tr", null, [Kit.el("td", null, x.c.n), Kit.el("td", { class: view.hi.indexOf("share") >= 0 ? "hi" : "" }, Math.round(x.c.s0 * 100) + "→" + Math.round(x.s1 * 100) + "%"),
+      Kit.el("td", { class: view.hi.indexOf("value") >= 0 ? "hi" : "" }, x.c.v0.toFixed(2) + "→" + x.v1.toFixed(2)), Kit.el("td", { class: view.hi.indexOf("comp") >= 0 ? "hi" : "" }, view.comp ? sg(x.comp) : "…"), Kit.el("td", { class: view.hi.indexOf("st") >= 0 ? "hi" : "" }, view.st ? sg(x.st) : "…")])); });
+    t.appendChild(Kit.el("tr", { class: "tot" }, [Kit.el("td", null, "جمع"), Kit.el("td", null, ""), Kit.el("td", null, view.after ? sg(d) : ""), Kit.el("td", null, view.comp ? sg(C.comp) : "…"), Kit.el("td", null, view.st ? sg(C.st) : "…")]));
+    msg = "ارزش هر کاربر " + FA(((C.b1 / C.b0 - 1) * 100).toFixed(1)) + "٪ تغییر کرده؛ " + FA((cs * 100).toFixed(0)) + "٪ آن از ترکیب مخاطب است و " + FA(((1 - cs) * 100).toFixed(0)) + "٪ از تغییر ارزش داخل کانال‌ها.";
+    kind = cs > 0.5 ? "warn" : "ok";
+    var St = Kit.clear(document.getElementById("stats"));
+    [["تغییر ارزش هر کاربر", view.after ? sg((C.b1 / C.b0 - 1) * 100, 1) + "%" : "?"], ["سهم ترکیب", view.comp && view.st ? (cs * 100).toFixed(0) + "%" : "?", cs > 0.5 ? "warn" : ""], ["سهم ساختاری", view.comp && view.st ? ((1 - cs) * 100).toFixed(0) + "%" : "?"]].forEach(function (x) {
+      St.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + (x[2] || "") }, x[1]))); });
+    ctl.org.set(view.org); ctl.within.set(view.within);
+  }
+  function tw(f) { return function (v) { f(v); view.after = view.comp = view.st = true; view.hi = ""; render(); tour.free(msg, kind); }; }
+  ctl.org = Kit.slider({ label: "سهم Organic پس از تغییر (پیش از آن ۳۰٪)", min: 20, max: 70, step: 1, unit: "٪", value: view.org, hint: "سهم Paid به همان اندازه جابه‌جا می‌شود و Search روی ۲۰٪ می‌ماند", onInput: tw(function (v) { view.org = v; }) });
+  ctl.within = Kit.slider({ label: "تغییر ارزش داخل کانال‌ها، ضریبی از جدول نوشته", min: 0, max: 3, step: 0.25, value: view.within, format: function (v) { return FA(v.toFixed(2)) + "×"; }, hint: "ضریب صفر یعنی هیچ کاربری رفتارش را عوض نکرده است", onInput: tw(function (v) { view.within = v; }) });
+  [ctl.org, ctl.within].forEach(function (x) { document.getElementById("ctl").appendChild(x.element); });
+
+  function at(o) { return function () { view = Object.assign({}, DEF, o); }; }
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at({ after: false, comp: false, st: false }), render: render, interval: 8000,
+    intro: "شهرت یک toggle روی یک عدد قدیمی بنا شده: «ارزش هر کاربر را حدود ۲۰٪ بالا برد». این عدد قابل اعتماد است؟",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و ببینید با چه ترکیبی از جابه‌جایی مخاطب و تغییر رفتار، همان ۲۰٪ ساخته می‌شود.",
+    steps: [
+      { kind: "", run: at({ after: false, comp: false, st: false }), say: "قبل: ۳۰٪ کاربران از کانال پرارزش Organic، ۵۰٪ از Paid کم‌ارزش و ۲۰٪ از Search. ارزش هر کاربر به‌طور میانگین ۱٫۳۲۵ دلار است." },
+      { kind: "warn", run: at({ comp: false, st: false }), say: "بعد: ۱٫۵۸۷ دلار، یعنی حدود ۲۰٪ بیشتر. ولی در این فاصله کانال‌ها و بازارها و قیمت‌ها هم عوض شده‌اند. این مقایسه‌ی قبل و بعد نمی‌تواند اثر toggle را از تغییر مخاطب جدا کند." },
+      { kind: "warn", run: at({ st: false, hi: "share comp" }), say: "به ستون سهم نگاه کنید: Organic از ۳۰٪ به ۴۸٪ رسیده و Paid از ۵۰٪ به ۳۲٪ افتاده. سهم ترکیب = تغییر سهم × ارزش قبلی، و جمعش ۰٫۱۶۴ دلار است." },
+      { kind: "", run: at({ hi: "value st" }), say: "ارزش داخل هر کانال هم کمی بالا رفته: ۱٫۸۹ به ۲٫۰۳ و ۰٫۹۸ به ۱٫۰۴. سهم ساختاری = تغییر ارزش × سهم جدید، و جمعش ۰٫۰۹۸ دلار است. پس ترکیب حدود ۶۲٪ رشد را می‌سازد و رفتار حدود ۳۸٪." },
+      { kind: "", run: at({ org: 30 }), say: "فرض vault: اگر مخاطب عوض نمی‌شد و فقط ارزش داخل کانال‌ها بالا می‌رفت، رشد ۶٫۳٪ بود، نه ۲۰٪." },
+      { kind: "warn", run: at({ within: 0 }), say: "فرض vault، برعکس: هیچ کاربری رفتارش را عوض نکرده و فقط مخاطب جابه‌جا شده. باز هم ارزش هر کاربر ۱۲٫۴٪ بالا می‌رود، بدون هیچ کمکی از toggle." },
+      { kind: "ok", run: at({ hi: "comp" }), say: "پس نوشته ۲۰٪ را کنار می‌گذارد و toggle را با holdout تصادفی می‌سنجد: حدود ۱۳٪ درآمد جدید. همین تجزیه بعداً نشان می‌دهد ۷۹٪ افت ارزش هر مشترک هم از ترکیب است." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+  {
+    "q": "با جدول خود نوشته، چه سهمی از آن ‎+۲۰٪‎ ترکیب جمعیت است؟",
+    "options": [
+      "حدود ۶۲٪",
+      "حدود ۲۰٪",
+      "حدود ۹۵٪"
+    ],
+    "answer": 0,
+    "explain": "جابه‌جایی ترکیب به سمت Organic حدود ۶۲٪ را توضیح می‌دهد (بخش «1/»)."
+  },
+  {
+    "q": "اگر سهم Organic روی ۳۰٪ بماند، تغییر از کجا می‌آید؟",
+    "options": [
+      "ترکیب جمعیت",
+      "تغییر ساختاری داخل کانال‌ها",
+      "هیچ‌کدام؛ تغییری در کار نیست"
+    ],
+    "answer": 1,
+    "explain": "وقتی ترکیب عوض نشده، فقط تغییر ارزش داخل کانال‌ها می‌ماند."
+  },
+  {
+    "q": "کدام فرمول تکه‌ی ترکیب جمعیت را برای یک کانال می‌دهد؟",
+    "options": [
+      "تغییر سهم ضرب در ارزش قدیم",
+      "تغییر ارزش ضرب در سهم جدید",
+      "تغییر سهم ضرب در تغییر ارزش"
+    ],
+    "answer": 0,
+    "explain": "ترکیب برابر تغییر سهم ضرب در ارزش قدیم است و ساختاری برابر تغییر ارزش ضرب در سهم جدید (بخش «Appendix»)."
+  }
+]);
+})();
+</script>
+</body>
+</html>

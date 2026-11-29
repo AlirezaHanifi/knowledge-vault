@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drive every widget in a headless browser and report what a reader would hit.
 
-For each books/*/widgets/*.html, at 1280×800 with reduced motion (no autoplay):
+For each content/*/*/widgets/*.html, at 1280×800 with reduced motion (no autoplay):
 
   1. load the page, then visit every tour step (the step dots), in order;
   2. open the «change it yourself» drawer and work every control in it once:
@@ -132,7 +132,7 @@ def serve() -> str:
 
 
 def widgets(args: list[str]) -> list[Path]:
-    every = sorted(ROOT.glob("books/*/widgets/*.html"))
+    every = sorted(ROOT.glob("content/*/*/widgets/*.html"))
     if not args:
         return every
     picked = []
