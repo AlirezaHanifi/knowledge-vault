@@ -198,7 +198,7 @@
     var items = links.map(function (a) {
       var id = a.getAttribute("href").slice(1);
       try { id = decodeURIComponent(id); } catch (e) { /* keep it as written */ }
-      return { a: a, el: document.getElementById(id), top: a.parentNode.parentNode.closest("li") || a.parentNode };
+      return { a: a, el: document.getElementById(id) };
     }).filter(function (x) { return x.el; });
     if (!items.length) return;
     var box = nav.querySelector("details") || nav;
@@ -212,13 +212,9 @@
       /* at the very bottom the last heading may never reach the line */
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) hit = items[items.length - 1];
       if (hit === current) return;
-      if (current) {
-        current.a.removeAttribute("aria-current");
-        if (current.top) current.top.classList.remove("in-view");
-      }
+      if (current) current.a.removeAttribute("aria-current");
       current = hit;
       hit.a.setAttribute("aria-current", "location");
-      if (hit.top) hit.top.classList.add("in-view");
       /* keep the marked link visible inside the sticky map, without moving the page */
       if (nav.scrollHeight > nav.clientHeight && box.open !== false) {
         var r = hit.a.getBoundingClientRect(), n = nav.getBoundingClientRect();

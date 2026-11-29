@@ -317,9 +317,7 @@ html[lang="fa"] .slide-head .pages, html[lang="fa"] .deck-count { font-family: v
 .report-nav a { text-decoration: none; }
 .report-nav a:hover { color: var(--accent); }
 .report-nav a { border-radius: 6px; padding-inline: 6px; transition: background-color .15s, color .15s; }
-.report-nav li.in-view > a { color: var(--accent); }
-.report-nav a[aria-current="location"] { background: var(--accent-soft); color: var(--accent); font-weight: 650; box-shadow: inset 3px 0 0 var(--accent); }
-[dir="rtl"] .report-nav a[aria-current="location"] { box-shadow: inset -3px 0 0 var(--accent); }
+.report-nav a[aria-current="location"] { background: var(--accent-soft); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .report-nav a { transition: none; } }
 .report-body { min-width: 0; }
 .branch { margin: 0 0 2.4rem; }
