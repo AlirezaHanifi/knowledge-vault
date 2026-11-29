@@ -1,0 +1,79 @@
+# Starling series. page = printed page. The report compares two years only, so most groups compare categories.
+# formula is checked period by period; prev(id, k) is the value k periods earlier. tol "-" = the vault's own estimate.
+# Income statement, the year to March 2024 against the year to March 2025 (p. 11)
+id	label	unit	page	formula	tol	FY2024	FY2025
+nii_y	درآمد خالص بهره	£m	11			592.9	590.2
+net_fees_y	کارمزد خالص	£m	11			84.4	94.8
+other_income_y	سایر درآمد	£m	11			-30.2	-4.5
+total_income_y	درآمد کل	£m	11	nii_y + net_fees_y + other_income_y	0.15	647.1	680.4
+opex_y	هزینه‌ی عملیاتی زیربنایی	£m	11			332.1	403.0
+impairment_y	هزینه‌ی ذخیره	£m	11			13.9	-3.2
+underlying_pbt_y	سود زیربنایی	£m	11	total_income_y - opex_y - impairment_y	0.15	301.1	280.6
+notable_y	جریمه و ذخیره‌ی BBLS	£m	11			0	57.2
+pbt_y	سود پیش از مالیات	£m	11	underlying_pbt_y - notable_y	0.15	301.1	223.4
+pat_y	سود پس از مالیات	£m	11			220.0	150.7
+
+# What one active core account earns, per year (pp. 25, 218–222)
+id	label	unit	page	formula	tol	FY2024	FY2025
+adj_nii_u	درآمد خالص بهره‌ی تعدیل‌شده	£m	218, 222			541.5	538.5
+net_card_u	درآمد خالص کارت	£m	221			82.1	87.1
+other_fee_u	سایر کارمزد	£m	222			16.9	18.1
+active_avg_u	میانگین حساب اصلی فعال	M	218			2.651	2.944
+unit_nii_u	بهره	£	25, 222	adj_nii_u / active_avg_u	0.1	204.3	182.9
+unit_card_u	کارت	£	25, 221	net_card_u / active_avg_u	0.1	31.0	29.6
+unit_other_u	سایر کارمزد	£	25, 222	other_fee_u / active_avg_u	0.1	6.4	6.1
+arpac_u	ARPAC	£	29, 218	unit_nii_u + unit_card_u + unit_other_u	0.15	241.6	218.7
+unit_staff_u	کارکنان خدمت	£	29, 221			31.0	31.3
+unit_nonstaff_u	غیرکارکنی	£	29, 220			7.4	6.5
+unit_imp_fraud_u	ذخیره و تقلب	£	29, 222			9.7	4.6
+cts_u	cost to serve	£	29, 219	unit_staff_u + unit_nonstaff_u + unit_imp_fraud_u	0.05	48.1	42.4
+contribution_u	سهم سود هر حساب	£	29, 221	arpac_u - cts_u	0.05	193.5	176.3
+
+# Interest-earning assets at year end (p. 26); other lending (£23m) is left out
+id	label	unit	page	formula	tol	FY2024	FY2025
+iea_cash	نقد نزد بانک مرکزی	£bn	26			6.4	6.7
+iea_securities	اوراق بدهی	£bn	26			3.3	4.0
+iea_mortgages	وام مسکن	£bn	26			3.8	4.3
+iea_sme	وام SME با ضمانت دولت	£bn	26			0.8	0.4
+iea_total	دارایی بهره‌دار	£bn	26	iea_cash + iea_securities + iea_mortgages + iea_sme	0.15	14.4	15.4
+
+# Deposits and card spend by segment (pp. 15, 25)
+id	label	unit	page	formula	tol	FY2024	FY2025
+dep_retail	سپرده‌ی خرد	£bn	25			5.0	6.4
+dep_sme	سپرده‌ی SME	£bn	25			6.0	5.7
+dep_total	سپرده‌ی مشتریان	£bn	15, 25	dep_retail + dep_sme	0.15	11.0	12.1
+dep_current	حساب جاری	£bn	15			10.5	10.3
+dep_savings	حساب پس‌انداز	£bn	15			0.4	1.8
+dep_total_type	سپرده به تفکیک نوع	£bn	15	dep_current + dep_savings	0.15	11.0	12.1
+spend_retail	خرج کارت خرد	£bn	25			15.5	16.9
+spend_sme	خرج کارت SME	£bn	25			4.6	4.4
+spend_total	خرج کارت	£bn	12, 25	spend_retail + spend_sme	0.15	20.1	21.4
+
+# Lending and its provisions by segment, year end (p. 13). Exposure is after the government guarantee.
+id	label	unit	page	formula	tol	وام مسکن	وام SME	وام خرد	تعهد برداشت‌نشده
+exp_25	exposure ۲۰۲۵	£m	13			4,300.8	42.4	20.2	190.4
+prov_25	ذخیره ۲۰۲۵	£m	13			9.8	7.4	3.7	1.1
+prov_24	ذخیره ۲۰۲۴	£m	13			12.9	26.5	7.6	0.9
+cov_25	پوشش ۲۰۲۵	%	13	prov_25 / exp_25 * 100	0.3	0.2	17.4	18.4	0.6
+cov_24	پوشش ۲۰۲۴	%	13			0.3	29.6	26.8	0.4
+s2_25	سهم مرحله‌ی ۲، ۲۰۲۵	%	13			4.9	25.9	32.9	1.0
+s2_24	سهم مرحله‌ی ۲، ۲۰۲۴	%	13			6.2	21.9	24.5	0.5
+s3_25	سهم مرحله‌ی ۳، ۲۰۲۵	%	13			3.5	11.3	14.4	0.1
+s3_24	سهم مرحله‌ی ۳، ۲۰۲۴	%	13			3.5	20.4	23.9	0.1
+
+# The account funnel at year end (p. 24)
+id	label	unit	page	formula	tol	حساب باز	حساب اصلی باز	حساب اصلی فعال
+funnel_24	۲۰۲۴	M	24			4.2	3.6	2.9
+funnel_25	۲۰۲۵	M	24			4.6	3.8	3.0
+
+# Return on tangible equity against the four large UK banks (pp. 4, 10, 30)
+id	label	unit	page	formula	tol	۲۰۲۴	۲۰۲۵	۲۰۲۵ زیربنایی	چهار بانک بزرگ، ۲۰۲۴
+rote_c	ROTE	%	4, 10, 30			31.5	17.9	24.7	18.3
+
+# Non-staff running cost per active core account (pp. 10, 29)
+id	label	unit	page	formula	tol	FY2023	FY2024	FY2025
+nonstaff_unit_t	هزینه‌ی غیرکارکنی هر حساب	£	10, 29			10.6	7.4	6.5
+
+# From net interest income to profit after tax, FY2025: the vault's bridge of the income statement (p. 11)
+id	label	unit	page	formula	tol	درآمد خالص بهره	کارمزد خالص	سایر درآمد	درآمد کل	هزینه‌ی عملیاتی	آزادسازی ذخیره	سود زیربنایی	جریمه‌ی FCA	ذخیره‌ی BBLS	سود پیش از مالیات	مالیات	سود پس از مالیات
+pl_bridge	از درآمد خالص بهره تا سود پس از مالیات	£m	11			590.2	94.8	-4.5	680.4	-403	3.2	280.6	-29	-28.2	223.4	-72.7	150.7

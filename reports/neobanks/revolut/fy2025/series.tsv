@@ -1,0 +1,105 @@
+# Revolut series. page = printed page. A header row starts a group of periods (years, or categories to compare).
+# formula is checked period by period; prev(id, k) is the value k periods earlier.
+# Retail customers at year end: 2019–2021 on p. 17 (the timeline says "customers"), 2022–2025 on p. 18 ("retail customers")
+id	label	unit	page	formula	tol	2019	2020	2021	2022	2023	2024	2025
+customers_hist	مشتری خرد، پایان سال	M	17–18			7.8	11.4	16.4	26	38.0	52.5	68.3
+customers_yoy	رشد سالانه‌ی مشتری خرد	%	17–18	(customers_hist / prev(customers_hist, 1) - 1) * 100	1		46	44	59	46	38	30
+customers_adds	مشتری خرد تازه‌ی خالص در سال	M	17–18	customers_hist - prev(customers_hist, 1)	0.05		3.6	5.0	9.6	12.0	14.5	15.8
+
+# Two years side by side, £m unless stated
+id	label	unit	page	formula	tol	2024	2025
+fee_income_y	درآمد کارمزدی	£m	96			2,216.8	3,429.2
+interest_income_y	درآمد بهره	£m	96			790.2	974.2
+other_income_y	سایر درآمد	£m	96			83.0	112.4
+revenue_y	درآمد	£m	96	fee_income_y + interest_income_y + other_income_y	0.2	3,090.0	4,515.8
+gross_profit_y	سود ناخالص	£m	96			2,489.1	3,517.6
+admin_y	هزینه‌ی اداری	£m	96			1,400.4	1,804.4
+pbt_y	سود پیش از مالیات	£m	96	gross_profit_y - admin_y	0.2	1,088.7	1,713.3
+net_profit_y	سود خالص	£m	96			790.4	1,304.6
+adj_ebitda_y	Adjusted EBITDA	£m	200			1,287	1,924.4
+gross_margin_y	حاشیه‌ی ناخالص	%	199	gross_profit_y / revenue_y * 100	1	81	78
+pbt_margin_y	حاشیه‌ی PBT	%	199	pbt_y / revenue_y * 100	0.1	35.2	37.9
+efficiency_y	efficiency ratio	%	199			38	33
+bank_accounts_y	حساب بانکی	£m	144			14,847	27,194.3
+e_money_y	e-money	£m	144			7,499	8,948.6
+cash_y	نقد و معادل نقد	£m	97			15,905.6	21,021.7
+treasury_y	سرمایه‌گذاری treasury	£m	97			7,846.0	17,614.3
+loans_net_y	وام خالص	£m	97			979.4	2,150.1
+other_assets_y	سایر دارایی‌ها	£m	97			1,115	2,238
+total_assets_y	کل دارایی‌ها	£m	97	cash_y + treasury_y + loans_net_y + other_assets_y	1	25,846	43,024.4
+equity_y	حقوق صاحبان سهام	£m	97			2,569.3	4,893.8
+ltd_y	نسبت وام به سپرده	%	200			4.6	6.2
+customers_y	مشتری خرد	M	4			52.5	68.3
+business_customers_y	مشتری تجاری	k	4			578	767
+
+# Fee income by line (p. 122)
+id	label	unit	page	formula	tol	کارت	اشتراک	ثروت	تبدیل ارز	پاداش	سایر
+fee_lines_2024	۲۰۲۴	£m	122			693.9	423.0	506.3	422.2	23.8	147.6
+fee_lines_2025	۲۰۲۵	£m	122			1,003.9	708.5	663.5	605.8	192.8	254.8
+fee_lines_growth	رشد	%	122	(fee_lines_2025 / fee_lines_2024 - 1) * 100	1	45	67	31	43	710	73
+
+# Fee income by customer address (p. 122)
+id	label	unit	page	formula	tol	بریتانیا	اروپا بدون بریتانیا	بقیه‌ی جهان
+fee_region_2024	۲۰۲۴	£m	122			582.5	1,578.8	55.5
+fee_region_2025	۲۰۲۵	£m	122			840.2	2,436.7	152.3
+
+# Interest income by source (p. 123)
+id	label	unit	page	formula	tol	نقد نزد بانک‌ها	treasury به بهای تمام‌شده	وام به مشتریان	سایر
+int_src_2024	۲۰۲۴	£m	123			526.9	170.5	74.1	18.7
+int_src_2025	۲۰۲۵	£m	123			448.4	361.1	151.4	13.3
+
+# Cost of sales by part (pp. 96, 124)
+id	label	unit	page	formula	tol	پردازش و تسویه	هزینه‌ی شرکا	مصرف پاداش	کارت، terminal و سایر	هزینه‌ی بهره	زیان اعتباری	سایر عملیاتی
+cos_2024	۲۰۲۴	£m	96, 124			294.1	112.4	19.3	47.4	42.8	51.1	33.8
+cos_2025	۲۰۲۵	£m	96, 124			419.0	155.3	123.0	69.9	83.0	81.2	66.7
+
+# Administrative expenses by line (p. 125)
+id	label	unit	page	formula	tol	کارکنان	تبلیغات و بازاریابی	IT و ارتباطات	VAT	حقوقی و مشاوره	سایر
+admin_2024	۲۰۲۴	£m	125			794.0	359.2	61.5	52.1	41.9	91.7
+admin_2025	۲۰۲۵	£m	125			922.2	528.8	88.9	57.8	38.8	167.8
+
+# Cash and cash equivalents by part (p. 131)
+id	label	unit	page	formula	tol	نقد نزد بانک‌ها	نقد محدود بابت مشتریان	سپرده‌ی مدت‌دار در حکم نقد	سپرده‌ی مدت‌دار محدود
+cash_parts_2024	۲۰۲۴	£m	131			9,919	2,013	35	3,939
+cash_parts_2025	۲۰۲۵	£m	131			2,717	2,788	12,939	2,578
+
+# Treasury investments by part (p. 132)
+id	label	unit	page	formula	tol	reverse repo	اوراق بدهی	وام به دولت‌ها	اوراق دولتی FVOCI	سایر
+treasury_parts_2024	۲۰۲۴	£m	132			2,282	3,727	924	859	55
+treasury_parts_2025	۲۰۲۵	£m	132			8,587	6,918	2,007	2	102
+
+# Maturity of financial assets and liabilities, 2025 (p. 190)
+id	label	unit	page	formula	tol	عندالمطالبه	تا ۳ ماه	۳ تا ۱۲ ماه	۱ تا ۵ سال	بیش از ۵ سال
+mat_assets	دارایی‌های مالی	£m	190			5,659	22,063	3,656	8,394	2,111
+mat_liabilities	بدهی‌های مالی	£m	190			36,888	551	27	56	27
+mat_gap	شکاف تجمعی	£m	190	prev(mat_gap, 1) + mat_assets - mat_liabilities	3	-31,230	-9,718	-6,089	2,249	4,333
+
+# Interest rate sensitivity, ±200 bp parallel shock (p. 193)
+id	label	unit	page	formula	tol	افزایش نرخ، اثر بر NII	کاهش نرخ، اثر بر NII	افزایش نرخ، اثر بر EVE	کاهش نرخ، اثر بر EVE
+irr_2024	۲۰۲۴	£m	193			312	-312	42	-95
+irr_2025	۲۰۲۵	£m	193			471	-467	52	-137
+
+# Loans by product (p. 140)
+id	label	unit	page	formula	tol	وام مصرفی	وام مسکن	کارت اعتباری
+loans_2024	۲۰۲۴	£m	140			927	1	93
+loans_2025	۲۰۲۵	£m	140			1,919	88	235
+
+# IFRS 9 stages, consumer loans and mortgages (pp. 175, 177)
+id	label	unit	page	formula	tol	مرحله‌ی ۱	مرحله‌ی ۲	مرحله‌ی ۳
+stage_2024	سهم از وام ۲۰۲۴	%	177			87.4	10.5	2.1
+stage_2025	سهم از وام ۲۰۲۵	%	175			84.4	13.1	2.5
+coverage_2024	پوشش ۲۰۲۴	%	177			1.2	10.4	77.4
+coverage_2025	پوشش ۲۰۲۵	%	175			1.1	8.1	77.3
+
+# Engagement growth per customer, 2025 (p. 13)
+id	label	unit	page	formula	tol	موجودی حساب جاری	شمار تراکنش	پس‌انداز	سرمایه‌گذاری	طرح‌های پولی
+engagement	رشد سالانه	%	13			11	24	11	24	9
+
+# Share of adults with a new account in the last three years, Revolut and the market's leading bank (p. 13; a16z survey)
+id	label	unit	page	formula	tol	اسپانیا	فرانسه	لهستان	ایتالیا	آلمان	بریتانیا و ایرلند
+new_acct_revolut	Revolut	%	13			38	37	31	29	18	17
+new_acct_leader	بانک پیشرو بازار	%	13			12	10	8	11	23	15
+
+# From revenue to net profit, FY2025: the vault's bridge of the income statement (p. 96)
+id	label	unit	page	formula	tol	درآمد	کارمزد پرداختی	هزینه‌ی بهره	زیان اعتباری	سایر بهای تمام‌شده	سود ناخالص	هزینه‌ی اداری	سود پیش از مالیات	مالیات	سود خالص
+pl_bridge	از درآمد تا سود خالص	£m	96			4515.8	-767.2	-83	-81.1	-66.7	3517.6	-1804.4	1713.3	-408.6	1304.6

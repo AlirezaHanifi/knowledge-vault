@@ -1,0 +1,66 @@
+# Wise series. page = printed page. A header row starts a group of periods (years, or categories to compare).
+# formula is checked period by period; prev(id, k) is the value k periods earlier. tol "-" = the vault's own estimate.
+# Three years of the reported KPIs (pp. 29, 30)
+id	label	unit	page	formula	tol	FY2023	FY2024	FY2025
+volume_h	حجم فرامرزی	£bn	29			104.5	118.5	145.2
+active_h	مشتری فعال	M	30			10.0	12.8	15.6
+vpc_h	حجم سالانه‌ی هر مشتری فعال	£k	29, 30	volume_h / active_h	-	10.5	9.3	9.3
+take_rate_h	cross-take rate	%	29			0.65	0.67	0.58
+underlying_income_h	درآمد زیربنایی	£m	29			892.0	1,172.7	1,362.3
+gross_profit_h	سود ناخالص	£m	30			638.2	1,092.4	1,307.8
+underlying_pbt_h	سود زیربنایی	£m	29			74.3	241.8	282.1
+pbt_h	سود پیش از مالیات	£m	30			146.5	481.4	564.8
+underlying_margin_h	حاشیه‌ی سود زیربنایی	%	29	underlying_pbt_h / underlying_income_h * 100	0.1	8.3	20.6	20.7
+eps_h	سود هر سهم	p	30			11.07	34.20	40.37
+
+# Five years of speed and price (pp. 15, 17), each as of Q4 or the full year
+id	label	unit	page	formula	tol	FY2021	FY2022	FY2023	FY2024	FY2025
+instant_t	سهم انتقال آنی در Q4	%	15			36	49	55	62	65
+take_bps_t	cross-take rate	bp	17			70	63	65	67	58
+
+# Underlying income by line (pp. 133, 163)
+id	label	unit	page	formula	tol	FY2024	FY2025
+cross_border_y	درآمد فرامرزی	£m	133			795.2	840.4
+card_y	کارت	£m	133			168.0	219.8
+other_y	سایر درآمد	£m	133			88.8	151.7
+uint_y	بهره‌ی زیربنایی، ۱٪ اول	£m	163			120.7	150.4
+uincome_y	درآمد زیربنایی	£m	163	cross_border_y + card_y + other_y + uint_y	0.1	1,172.7	1,362.3
+
+# Interest on customer balances: where it is earned and what goes back (pp. 133, 134)
+id	label	unit	page	formula	tol	FY2024	FY2025
+int_cash_y	نقد نزد بانک‌ها	£m	133			162.2	220.6
+int_mmf_y	صندوق بازار پول	£m	133			153.7	202.4
+int_bonds_y	اوراق	£m	133			169.3	171.3
+int_total_y	درآمد بهره‌ی موجودی	£m	133	int_cash_y + int_mmf_y + int_bonds_y	0.1	485.2	594.3
+ben_eu_y	cashback اروپا	£m	134			107.9	121.3
+ben_us_y	بهره‌ی آمریکا	£m	134			17.0	38.5
+
+# From underlying profit to reported profit (pp. 32, 163)
+id	label	unit	page	formula	tol	سود زیربنایی	بهره‌ی بالاتر از ۱٪	مزایای مشتری	سود پیش از مالیات
+bridge_25	FY2025	£m	32, 163			282.1	443.9	-161.2	564.8
+bridge_24	FY2024	£m	163			241.8	364.5	-124.9	481.4
+
+# The excess interest and the 80/20 framework, FY2025 (p. 32)
+id	label	unit	page	formula	tol	پرداخت‌شده به مشتری	هدف بازگرداندن که پرداخت نشد	سهم هدف Wise
+excess_split	بهره‌ی بالاتر از ۱٪	£m	32			161.2	193.8	88.9
+
+# Administrative expenses by line (p. 134)
+id	label	unit	page	formula	tol	کارکنان	مشاوره و برون‌سپاری	سایر اداری	فناوری	بازاریابی	استهلاک	کاهش ارزش
+admin_24_c	FY2024	£m	134			377.3	90.4	42.0	53.5	36.5	18.3	0
+admin_25_c	FY2025	£m	134			412.7	128.1	78.2	65.9	53.8	18.4	11.5
+admin_growth_c	رشد	%	134	(admin_25_c / admin_24_c - 1) * 100	0.5	9	42	86	23	47	1	
+
+# Revenue by region (p. 133)
+id	label	unit	page	formula	tol	اروپا، بدون بریتانیا	آسیا و اقیانوسیه	آمریکای شمالی	بریتانیا	بقیه‌ی جهان
+rev_region_24	FY2024	£m	133			323.9	216.2	214.5	202.5	94.9
+rev_region_25	FY2025	£m	133			369.6	263.8	237.2	226.2	115.1
+rev_region_growth	رشد	%	133	(rev_region_25 / rev_region_24 - 1) * 100	0.5	14	22	11	12	21
+
+# Average employees by function, FY2025 (p. 135)
+id	label	unit	page	formula	tol	خدمت	توسعه‌ی محصول	سایر بخش‌ها	بازاریابی
+emp_fn_24	FY2024	FTE	135			3,396	1,341	492	270
+emp_fn_25	FY2025	FTE	135			3,915	1,411	534	291
+
+# From revenue to profit for the year, FY2025: the vault's bridge of the income statement (pp. 126, 163)
+id	label	unit	page	formula	tol	درآمد	درآمد بهره	مزایای مشتری	درآمد کل	بهای تمام‌شده	زیان اعتباری	سود ناخالص	هزینه‌ی اداری	مالی و سایر	سود پیش از مالیات	مالیات	سود سال
+pl_bridge	از درآمد تا سود سال	£m	126, 163			1211.9	594.3	-161.2	1645	-328.1	-9.1	1307.8	-768.6	25.6	564.8	-148.1	416.7

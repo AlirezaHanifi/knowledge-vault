@@ -1,0 +1,17 @@
+# Sector comparisons. Each cell is `@company:metric`: that company's figure in its latest period, with its page on the company page.
+# Periods differ (Chime and Nubank one quarter, the rest one year) and so do definitions; the hub's text says how.
+# Profit before tax as a share of each company's own top line
+id	label	unit	page	formula	tol	Revolut	Wise	Starling	Nubank	Chime	Monzo
+pbt_margin_cmp	سود پیش از مالیات به درآمد	%				@revolut:pbt_margin	@wise:pbt_margin	@starling:pbt_margin_est	@nubank:pbt_margin_est	@chime:pbt_margin_est	@monzo:pbt_margin
+
+# Operating cost against income, each company's own ratio
+id	label	unit	page	formula	tol	Nubank	Revolut	Wise	Chime	Starling	Monzo
+cost_ratio_cmp	نسبت هزینه به درآمد، تعریف هر شرکت	%				@nubank:efficiency	@revolut:cost_income	@wise:cost_income_est	@chime:opex_ratio	@starling:cir	@monzo:cir
+
+# Interest as a share of the top line
+id	label	unit	page	formula	tol	Starling	Nubank	Monzo	Wise	Revolut
+interest_share_cmp	سهم بهره از درآمد	%				@starling:nii_share	@nubank:interest_share_est	@monzo:interest_share	@wise:interest_share_est	@revolut:interest_share
+
+# Customer growth over a year, each company's own customer count
+id	label	unit	page	formula	tol	Revolut	Monzo	Wise	Chime	Nubank	Starling
+customer_growth_cmp	رشد سالانه‌ی مشتری	%				@revolut:customer_growth	@monzo:customers_growth	@wise:active_growth	@chime:actives_growth	@nubank:customers_growth	@starling:active_growth_est

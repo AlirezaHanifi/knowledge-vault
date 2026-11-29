@@ -1,0 +1,98 @@
+# Nubank series. page = slide. A header row starts a group of periods (quarters, or categories to compare).
+# formula is checked period by period; prev(id, k) is the value k periods earlier.
+# The same quarter in five years: the deck's "earnings formula" (slide 6)
+id	label	unit	page	formula	tol	Q1'22	Q1'23	Q1'24	Q1'25	Q1'26
+customers_q1	مشتری	M	6			60	79	99	119	135
+arpac_q1	ARPAC ماهانه	$	6			7	9	11	12	16
+efficiency_q1	نسبت efficiency	%	6			61	33	26	21	18
+net_income_q1	سود خالص	$M	6			-45	142	379	557	871
+
+# Mexico alone (slide 9)
+id	label	unit	page	formula	tol	Q1'22	Q1'24	Q1'26
+mx_customers_s	مشتری مکزیک	M	9			2.1	6.6	15.0
+mx_arpac_s	ARPAC مکزیک	$	9			6.5	11.6	12.4
+mx_efficiency_s	نسبت efficiency مکزیک	%	9			120	92	42
+mx_ni_s	سود خالص مکزیک	$M	9			-30	-37	0
+
+# Six quarters, US$ at each quarter's rates
+id	label	unit	page	formula	tol	Q4'24	Q1'25	Q2'25	Q3'25	Q4'25	Q1'26
+portfolio_cc_s	کارت اعتباری	$B	12			14.6	16.3	18.2	20.0	21.8	24.3
+portfolio_unsec_s	وام بی‌وثیقه	$B	12			4.7	5.9	6.8	7.7	8.2	9.9
+portfolio_sec_s	وام با وثیقه	$B	12			1.4	1.9	2.3	2.7	2.7	3.0
+portfolio_s	کل سبد اعتباری	$B	12	portfolio_cc_s + portfolio_unsec_s + portfolio_sec_s	0.15	20.7	24.1	27.3	30.4	32.7	37.2
+cc_mix_s	سهم کارت از سبد	%	12	portfolio_cc_s / portfolio_s * 100	1	71	68	67	66	67	65
+exposure_s	exposure کل، با نرخ ارز ثابت	$M	16			45,719	49,082	54,262	59,165	65,196	70,715
+exposure_add_s	exposure تازه در فصل	$M	16			4,632	4,145	6,022	5,743	7,005	6,601
+deposits_br_s	برزیل	$B	13			23.1	24.4	27.8	30.4	33.1	33.7
+deposits_mx_s	مکزیک	$B	13			4.5	5.4	6.7	6.1	6.3	5.9
+deposits_co_s	کلمبیا	$B	13			1.3	1.8	2.1	2.3	2.5	2.8
+deposits_s	کل سپرده	$B	13	deposits_br_s + deposits_mx_s + deposits_co_s	0.15	28.9	31.6	36.6	38.8	41.9	42.4
+cost_of_deposits_s	هزینه‌ی سپرده به نرخ بین‌بانکی	%	13			89	90	91	89	87	88
+portfolio_to_deposits_s	سبد به سپرده	%	12, 13	portfolio_s / deposits_s * 100	1	72	76	75	78	78	88
+nii_s	درآمد خالص بهره	$M	14			1,828	2,015	2,224	2,477	2,837	3,251
+cla_s	هزینه‌ی ذخیره‌ی اعتباری	$M	14			850	1,042	1,051	1,036	1,313	1,794
+cla_to_nii_s	هزینه‌ی ذخیره به درآمد خالص بهره	%	14	cla_s / nii_s * 100	1	46	52	47	42	46	55
+nim_s	NIM	%	14			18.5	19.2	18.8	18.6	19.5	21.1
+ra_nim_s	NIM پس از ریسک	%	14			9.9	9.3	9.9	10.8	10.5	9.5
+gross_profit_s	سود ناخالص	$M	20			1,317.2	1,327.6	1,519.3	1,811.2	1,961.1	1,877.7
+gp_credit_s	اعتبار	%	20			41	33	38	42	36	29
+gp_fees_s	کارمزد	%	20			33	34	30	27	29	30
+gp_float_s	float	%	20			27	33	32	31	34	41
+net_revenue_s	درآمد خالص	$M	21			2,167	2,369	2,570	2,847	3,274	3,672
+opex_s	هزینه‌ی عملیاتی	$M	21			469	459	548	577	653	648
+efficiency_s	نسبت efficiency گزارش‌شده	%	21			21.7	21.4	21.3	20.3	19.9	17.6
+efficiency_bars_s	هزینه تقسیم بر درآمد خالص، از ستون‌ها	%	21	opex_s / net_revenue_s * 100	0.1	21.6	19.4	21.3	20.3	19.9	17.6
+net_income_s	سود خالص	$M	22			553	557	637	783	895	871
+adj_ni_s	سود خالص تعدیل‌شده	$M	22			610	607	694	829	943	937
+roe_s	ROE	%	22			29	27	28	31	33	29
+adj_roe_s	ROE تعدیل‌شده	%	22			32	30	31	33	35	31
+arpac_s	ARPAC ماهانه	$	27			11.1	11.6	12.5	13.8	15.0	15.9
+cts_s	cost-to-serve ماهانه	$	27			0.8	0.7	0.8	0.9	0.8	1.0
+
+# Thirteen quarters of delinquency and coverage (slides 15, 19)
+id	label	unit	page	formula	tol	Q1'23	Q2'23	Q3'23	Q4'23	Q1'24	Q2'24	Q3'24	Q4'24	Q1'25	Q2'25	Q3'25	Q4'25	Q1'26
+npl_15_90_s	NPL ۱۵ تا ۹۰ روز	%	15			4.7	4.5	4.4	4.2	5.1	4.7	4.5	4.2	4.8	4.5	4.3	4.1	5.0
+npl_90_s	NPL بیش از ۹۰ روز	%	15			5.3	5.8	5.9	6.0	6.1	6.8	7.0	6.7	6.4	6.5	6.7	6.6	6.5
+coverage_total_s	پوشش ذخیره بر کل سبد	%	19			13.0	14.0	14.7	14.3	15.1	15.4	15.7	15.3	15.7	15.7	15.3	15.2	16.2
+coverage_90_s	پوشش ذخیره بر NPL بیش از ۹۰ روز	%	19			245.9	241.9	247.4	240.4	249.7	227.8	226.0	227.1	247.5	241.6	227.8	230.9	249.0
+stage3_coverage_s	پوشش مرحله‌ی ۳	%	19			81.9	84.6	85.4	79.7	77.6	78.0	86.3	87.1	85.3	85.5	80.1	81.3	81.1
+flow_coverage_s	ذخیره‌ی ناخالص بر NPL تازه‌ی ۹۰ روز	%	19			137.7	135.8	144.0	122.1	138.6	104.9	120.4	116.9	144.5	120.0	105.2	122.7	153.8
+
+# Revenue by component, managerial P&L (slide 31)
+id	label	unit	page	formula	tol	اعتبار	float	کارمزد
+rev_parts_q1_25	Q1'25	$M	31			1,976.0	880.1	516.6
+rev_parts_q1_26	Q1'26	$M	31			3,173.3	1,383.0	759.1
+rev_parts_growth	رشد به دلار	%	31	(rev_parts_q1_26 / rev_parts_q1_25 - 1) * 100	0.5	61	57	47
+
+# Direct costs by part (slide 31)
+id	label	unit	page	formula	tol	تأمین مالی	زیان اعتباری	تراکنش	مالیات بر درآمد
+cost_parts_q1_25	Q1'25	$M	31			841.1	1,041.8	63.1	99.2
+cost_parts_q1_26	Q1'26	$M	31			1,305.0	1,794.0	120.7	217.9
+
+# Operating expenses by line (slide 31)
+id	label	unit	page	formula	tol	پشتیبانی و عملیات	G&A	بازاریابی	سایر
+opex_parts_q1_25	Q1'25	$M	31			151.5	283.8	40.3	-16.3
+opex_parts_q1_26	Q1'26	$M	31			204.9	371.8	62.9	8.1
+
+# Monthly ARPAC by cohort age, months since origination (slide 27)
+id	label	unit	page	formula	tol	ماه ۱	ماه ۱۲	ماه ۲۴	ماه ۳۶	ماه ۴۸	ماه ۶۰	ماه ۷۲	ماه ۸۴	ماه ۹۶
+arpac_cohort	ARPAC ماهانه	$	27			0.8	5.1	7.7	10.2	12.8	15.1	18.1	24.7	30.8
+
+# Early delinquency bridge Q4'25 to Q1'26 (slide 17)
+id	label	unit	page	formula	tol	Q4'25	فصلی بودن	ترکیب محصول	گسترش عمدی ریسک	سایر	Q1'26
+npl_bridge_s	پل NPL ۱۵ تا ۹۰	bp	17			411	65	4	17	2	500
+
+# Allowance bridge Q4'25 to Q1'26 (slide 17)
+id	label	unit	page	formula	tol	Q4'25	رشد سبد	فصلی بودن	ترکیب محصول	گسترش عمدی ریسک	سایر	Q1'26
+ecl_bridge_s	پل ذخیره‌ی زیان اعتباری	$M	17			5301	423	267	16	69	24	6100
+
+# Gross profit pools by product, 2025 (slides 7, 8)
+id	label	unit	page	formula	tol	وام بی‌وثیقه	کارت	وام با وثیقه	بهره‌ی سپرده	سرمایه‌گذاری	بیمه	کارمزد خدمات	کسب‌وکار کوچک
+br_pool_s	استخر برزیل	$B	7			25	20	11	16	6	6	5	18
+
+id	label	unit	page	formula	tol	وام بی‌وثیقه	وام کسر از حقوق	خرید اقساطی کالا	کارت	بهره‌ی سپرده	سرمایه‌گذاری	بیمه	کارمزد خدمات
+mx_pool_s	استخر مکزیک	$B	8			3	4	3	14	8	3	4	4
+
+# From managerial revenue to net income, Q1'26: the vault's bridge of the managerial P&L (slide 31)
+id	label	unit	page	formula	tol	درآمد	هزینه‌ی تأمین مالی	هزینه‌ی اعتباری	هزینه‌ی تراکنش	مالیات بر درآمد ناخالص	سود ناخالص	هزینه‌ی عملیاتی	شرکت‌های وابسته	سود پیش از مالیات	مالیات	سود خالص
+pl_bridge	از درآمد مدیریتی تا سود خالص	$M	31			5315.5	-1305	-1794	-120.7	-217.9	1877.7	-647.6	-1	1229.1	-357.6	871.4

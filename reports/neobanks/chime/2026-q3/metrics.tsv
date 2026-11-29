@@ -1,0 +1,173 @@
+id	label	value	unit	page	formula	tol
+# Chime, Q3'26 earnings presentation. page = slide number. $M unless stated; % as a number (38 = 38%).
+# tol "-" marks the vault's own estimate (shown with ≈): computed, never a mismatch.
+# --- Q3'26 headline and the same quarter a year earlier (slides 11, 12, 20, 25, 30, 35)
+payments_rev	درآمد payments در Q3'26	444	$M	12
+payments_rev_q3_25	درآمد payments در Q3'25	363	$M	12
+payments_growth	رشد سالانه‌ی درآمد payments	22	%	12	(payments_rev / payments_rev_q3_25 - 1) * 100
+platform_rev	درآمد platform در Q3'26	274	$M	12
+platform_rev_q3_25	درآمد platform در Q3'25	180	$M	12
+platform_growth	رشد سالانه‌ی درآمد platform	52	%	12	(platform_rev / platform_rev_q3_25 - 1) * 100
+platform_share	سهم platform از درآمد	38	%	12	platform_rev / revenue * 100
+revenue	درآمد Q3'26	718	$M	11	payments_rev + platform_rev
+revenue_q3_25	درآمد Q3'25	543.5	$M	35
+revenue_growth	رشد سالانه‌ی درآمد	32	%	11	(revenue / revenue_q3_25 - 1) * 100
+gross_profit	سود ناخالص Q3'26	646	$M	11
+gross_profit_q3_25	سود ناخالص Q3'25	474	$M	20
+gross_profit_growth	رشد سالانه‌ی سود ناخالص	36	%	20	(gross_profit / gross_profit_q3_25 - 1) * 100
+gross_margin	حاشیه‌ی ناخالص Q3'26	90	%	11	gross_profit / revenue * 100
+txn_losses	زیان تراکنش و ریسک Q3'26	115.6	$M	30	gross_profit - transaction_profit	0.6
+txn_losses_q3_25	زیان تراکنش و ریسک Q3'25	97.1	$M	30
+loss_rate	زیان تراکنش و ریسک به درآمد	16.1	%	30	txn_losses / revenue * 100
+loss_rate_q3_25	زیان تراکنش و ریسک به درآمد در Q3'25	17.9	%	30	txn_losses_q3_25 / revenue_q3_25 * 100
+transaction_profit	transaction profit در Q3'26	530	$M	11
+tp_q3_25	transaction profit در Q3'25	377	$M	20
+tp_growth	رشد سالانه‌ی transaction profit	41	%	20	(transaction_profit / tp_q3_25 - 1) * 100
+txn_margin	transaction margin در Q3'26	74	%	11	transaction_profit / revenue * 100
+txn_margin_q3_25	transaction margin در Q3'25	69	%	20	tp_q3_25 / revenue_q3_25 * 100
+tp_growth_drivers	رشد transaction profit از حاصل‌ضرب سه رشد: عضو فعال، ARPAM و margin	41.5	%	23	((actives / actives_q3_25) * (arpam / arpam_q3_25) * (txn_margin / txn_margin_q3_25) - 1) * 100	-
+# --- Operating expenses, non-GAAP (slides 24, 34)
+opex_sm	S&M non-GAAP در Q3'26	161.5	$M	34
+opex_mso	MS&O non-GAAP در Q3'26	92.5	$M	34
+opex_td	T&D non-GAAP در Q3'26	84.6	$M	34
+opex_ga	G&A non-GAAP در Q3'26	57.6	$M	34
+opex	هزینه‌ی عملیاتی non-GAAP در Q3'26	396.4	$M	34	opex_sm + opex_mso + opex_td + opex_ga	0.3
+opex_sm_q3_25	S&M non-GAAP در Q3'25	149.5	$M	34
+opex_mso_q3_25	MS&O non-GAAP در Q3'25	73.5	$M	34
+opex_td_q3_25	T&D non-GAAP در Q3'25	83.7	$M	34
+opex_ga_q3_25	G&A non-GAAP در Q3'25	45.2	$M	34
+opex_q3_25	هزینه‌ی عملیاتی non-GAAP در Q3'25	351.8	$M	34	opex_sm_q3_25 + opex_mso_q3_25 + opex_td_q3_25 + opex_ga_q3_25	0.2
+opex_growth	رشد سالانه‌ی هزینه‌ی عملیاتی non-GAAP	13	%	24	(opex / opex_q3_25 - 1) * 100
+opex_ratio	هزینه‌ی عملیاتی non-GAAP به درآمد	55	%	24	opex / revenue * 100
+opex_ratio_q3_25	هزینه‌ی عملیاتی non-GAAP به درآمد در Q3'25	65	%	24	opex_q3_25 / revenue_q3_25 * 100
+tp_less_opex	transaction profit منهای هزینه‌ی عملیاتی non-GAAP	133.6	$M	24	transaction_profit - opex	-
+# --- From net income to Adjusted EBITDA (slides 31, 35)
+net_income	سود خالص GAAP در Q3'26	43.7	$M	35
+net_income_q3_25	سود خالص GAAP در Q3'25	-54.7	$M	35
+da	استهلاک، D&A	7.9	$M	35
+other_income	سایر درآمد، عمدتاً بهره‌ی نقد شرکت، که کم می‌شود	-9.7	$M	35
+income_tax	مالیات بر درآمد	0.3	$M	35
+sbc	SBC و مالیات حقوق مرتبط	76.3	$M	35
+charitable	کمک خیریه‌ی پرداخت‌شده با سهم	1.7	$M	35
+restructuring	هزینه‌ی تعدیل نیرو، جولای	17.1	$M	35
+adj_ebitda	Adjusted EBITDA در Q3'26	137.3	$M	35	net_income + da + other_income + income_tax + sbc + charitable + restructuring	0.3
+adj_ebitda_q3_25	Adjusted EBITDA در Q3'25	28.8	$M	35
+adj_ebitda_growth	رشد سالانه‌ی Adjusted EBITDA	377	%	11	(adj_ebitda / adj_ebitda_q3_25 - 1) * 100	1
+adj_ebitda_margin	حاشیه‌ی Adjusted EBITDA در Q3'26	19	%	11	adj_ebitda / revenue * 100
+adj_ebitda_margin_q3_25	حاشیه‌ی Adjusted EBITDA در Q3'25	5	%	35	adj_ebitda_q3_25 / revenue_q3_25 * 100
+incremental_margin	incremental adjusted EBITDA margin	62	%	35	(adj_ebitda - adj_ebitda_q3_25) / (revenue - revenue_q3_25) * 100
+net_margin	حاشیه‌ی سود خالص	6	%	11	net_income / revenue * 100
+net_margin_q3_25	حاشیه‌ی سود خالص در Q3'25	-10	%	35	net_income_q3_25 / revenue_q3_25 * 100
+incremental_net_margin	incremental net income margin	56	%	35	(net_income - net_income_q3_25) / (revenue - revenue_q3_25) * 100
+sbc_q3_25	SBC و مالیات حقوق مرتبط در Q3'25	86.0	$M	35
+sbc_total	هزینه‌ی SBC در نمودار اسلاید ۳۷	78	$M	37	sbc + charitable
+sbc_pct	SBC به درآمد	11	%	37	sbc_total / revenue * 100
+sbc_pct_q3_25	SBC به درآمد در Q3'25	16	%	37	sbc_q3_25 / revenue_q3_25 * 100
+basic_shares	تعداد سهام پایه	383	M	37
+dilutive_shares	سهام رقیق‌کننده	61	M	37
+diluted_shares	تعداد سهام کاملاً رقیق‌شده	445	M	37	basic_shares + dilutive_shares	1
+# --- Full years (slide 35)
+fy24_revenue	درآمد ۲۰۲۴	1,673.3	$M	35
+fy24_adj_ebitda	Adjusted EBITDA ۲۰۲۴	-7.0	$M	35
+fy25_revenue	درآمد ۲۰۲۵	2,186.8	$M	35
+fy25_adj_ebitda	Adjusted EBITDA ۲۰۲۵	126.6	$M	35
+fy25_net_income	سود خالص GAAP ۲۰۲۵	-1,009.9	$M	35
+fy25_incremental	incremental adjusted EBITDA margin ۲۰۲۵	26	%	35	(fy25_adj_ebitda - fy24_adj_ebitda) / (fy25_revenue - fy24_revenue) * 100
+# --- Members (slides 5, 13, 38)
+actives	عضو فعال، پایان Q3'26	10.9	M	13
+actives_q2_26	عضو فعال، پایان Q2'26	10.4	M	13
+actives_q3_25	عضو فعال، پایان Q3'25	9.1	M	13
+actives_q3_22	عضو فعال، پایان Q3'22	5.0	M	5
+net_adds_ltm	افزوده‌ی خالص ۱۲ ماه	1.8	M	13	actives - actives_q3_25
+net_adds_q3	افزوده‌ی خالص Q3'26	0.5	M	13	actives - actives_q2_26
+actives_growth	رشد سالانه‌ی عضو فعال	20	%	11	(actives / actives_q3_25 - 1) * 100
+actives_cagr_check	عضو فعال Q3'26 اگر از Q3'22 سالی ۲۲٪ رشد کرده باشد	11.1	M	5	actives_q3_22 * 1.22 * 1.22 * 1.22 * 1.22	-
+switch_share	سهم Chime از کسانی که حساب جاری‌شان را عوض کرده‌اند	14	%	5
+switch_share_next	سهم رتبه‌ی دوم	10	%	5
+tam	بازار قابل‌دسترس، TAM	426	$B	4
+# --- ARPAM and volume (slides 6, 7, 15, 17, 19)
+arpam	ARPAM در Q3'26	270	$	17	revenue * 4 / ((actives + actives_q2_26) / 2)
+arpam_q3_25	ARPAM در Q3'25	245	$	17
+arpam_growth	رشد سالانه‌ی ARPAM	10	%	17	(arpam / arpam_q3_25 - 1) * 100
+arpam_q3_22	ARPAM در Q3'22	204	$	7
+arpam_4y	رشد ARPAM از Q3'22	32	%	7	(arpam / arpam_q3_22 - 1) * 100
+tenured_arpam	ARPAM تقریبی cohortهای قدیمی	400	$	19
+six_products_share	سهم عضوهای فعال با ۶ محصول یا بیشتر در ماه	17	%	19
+six_products_arpam	ARPAM تقریبی این عضوها	600	$	19
+txn_per_member	تراکنش ماهانه‌ی هر مشتری Chime	53		6
+txn_next_fintech	تراکنش ماهانه‌ی fintech بعدی	24		6
+pv	Purchase Volume در Q3'26	38.5	$B	15
+pv_q3_25	Purchase Volume در Q3'25	32.3	$B	15
+pv_growth	رشد سالانه‌ی Purchase Volume	19	%	11	(pv / pv_q3_25 - 1) * 100
+oit	OIT volume در Q3'26	1.6	$B	15
+oit_q3_25	OIT volume در Q3'25	0.6	$B	15
+pv_oit	Purchase و OIT volume در Q3'26	40.0	$B	15	pv + oit	0.1
+pv_oit_growth	رشد سالانه‌ی Purchase و OIT volume	22	%	11	((pv + oit) / (pv_q3_25 + oit_q3_25) - 1) * 100
+credit_mix	credit mix در Q3'26	29	%	15
+credit_mix_q3_25	credit mix در Q3'25	16	%	15
+take_rate	نرخ مؤثر درآمد payments روی Purchase Volume	1.15	%	15	payments_rev / (pv * 1000) * 100	-
+# --- Cost to serve (slide 7)
+cts	cost-to-serve سالانه‌ی هر عضو فعال، Q3'26	137	$	7
+cts_q3_22	cost-to-serve در Q3'22	201	$	7
+cts_change	تغییر cost-to-serve از Q3'22	-32	%	7	(cts / cts_q3_22 - 1) * 100
+cts_large_banks	cost-to-serve سه بانک بزرگ آمریکا، ۲۰۲۳	450	$	7
+cts_regional_banks	cost-to-serve بانک‌های متوسط و منطقه‌ای، ۲۰۲۳	740	$	7
+cts_vs_large	مزیت هزینه در برابر بانک‌های بزرگ	3.3	x	7	cts_large_banks / cts
+cts_vs_regional	مزیت هزینه در برابر بانک‌های منطقه‌ای	5.4	x	7	cts_regional_banks / cts
+arpam_less_cts	ARPAM منهای cost-to-serve	133	$	7	arpam - cts	-
+# --- Unit economics (slides 14, 16, 36, 38)
+ltv_churn	churn سالانه از سال دوم به بعد	10	%	36
+ltv	LTV	1,995	$	36	arpam * txn_margin / ltv_churn	5
+cac	CAC	101	$	36
+y1_churn	churn سال اول	50	%	36
+cac_adj	CAC با احتساب churn سال اول	202	$	36	cac / (1 - y1_churn / 100)
+ltv_cac	LTV به CAC	9.9	x	36	ltv / cac_adj
+ltv_cac_ipo	LTV به CAC هنگام IPO	8	x	16
+payback_steady	بازگشت CAC با ARPAM و margin امروز	4.0	quarters	36	cac_adj / (arpam * txn_margin / 100 / 4)	-
+prime_arpam_x	ARPAM عضو Prime در برابر عضو فعال میانگین، بیش از	2	x	16
+# --- Liquidity products (slides 9, 21, 22)
+spotme_orig	SpotMe originations در Q3'26	6.9	$B	21
+mypay_orig	MyPay originations در Q3'26	5.3	$B	21
+il_orig	Instant Loans originations در Q3'26	0.4	$B	21
+orig_annualized	originations سالانه‌شده، سه محصول	50.4	$B	21	(spotme_orig + mypay_orig + il_orig) * 4
+spotme_loss	نرخ زیان SpotMe، کمتر از	0.4	%	21
+mypay_loss	نرخ زیان MyPay	1.1	%	22
+il_loss	نرخ زیان Instant Loans	6.3	%	21
+mypay_rev	درآمد MyPay در Q3'26	136	$M	22
+mypay_tp	transaction profit در MyPay در Q3'26	80	$M	22
+mypay_tp_q3_25	transaction profit در MyPay در Q3'25	41	$M	22
+mypay_margin	transaction margin در MyPay	58	%	22	mypay_tp / mypay_rev * 100	1
+mypay_loss_check	زیان MyPay به originations آن	1.1	%	22	(mypay_rev - mypay_tp) / (mypay_orig * 1000) * 100
+mypay_loss_share	سهم MyPay از کل زیان تراکنش و ریسک	48	%	22	(mypay_rev - mypay_tp) / txn_losses * 100	-
+mypay_rev_share	سهم MyPay از درآمد platform	50	%	22	mypay_rev / platform_rev * 100	-
+mypay_limit	سقف MyPay پس از دو برابر شدن	1,000	$	9
+il_revenue	درآمد سالانه‌شده‌ی Instant Loans، بیش از	115	$M	9
+il_users	سهم عضوهای فعال که Instant Loans گرفته‌اند، بیش از	20	%	9
+# --- Guidance (slides 12, 26)
+rev_q1_26	درآمد Q1'26	647	$M	12
+rev_q2_26	درآمد Q2'26	670	$M	12
+rev_q4_25	درآمد Q4'25	596	$M	12
+q4_guide_low	راهنمای درآمد Q4'26، کف	757	$M	26
+q4_guide_high	راهنمای درآمد Q4'26، سقف	767	$M	26
+q4_growth_low	رشد Q4'26 در کف راهنما	27	%	26	(q4_guide_low / rev_q4_25 - 1) * 100
+fy_guide_low	راهنمای درآمد ۲۰۲۶، کف	2,792	$M	26	rev_q1_26 + rev_q2_26 + revenue + q4_guide_low
+fy_guide_high	راهنمای درآمد ۲۰۲۶، سقف	2,802	$M	26
+fy_guide_prior_low	راهنمای قبلی درآمد ۲۰۲۶، کف	2,760	$M	26
+fy_growth	رشد درآمد ۲۰۲۶ در کف راهنما	28	%	26	(fy_guide_low / fy25_revenue - 1) * 100
+q4_adj_guide_low	راهنمای Adjusted EBITDA در Q4'26، کف	161	$M	26
+q4_adj_margin_low	حاشیه‌ی Adjusted EBITDA در کف راهنمای Q4'26	21	%	26	q4_adj_guide_low / q4_guide_low * 100
+fy_adj_guide_low	راهنمای Adjusted EBITDA ۲۰۲۶، کف	519	$M	26
+fy_adj_guide_prior_low	راهنمای قبلی Adjusted EBITDA ۲۰۲۶، کف	481	$M	26
+fy_adj_margin	حاشیه‌ی Adjusted EBITDA ۲۰۲۶ در کف راهنما	19	%	26	fy_adj_guide_low / fy_guide_low * 100
+fy_incremental	incremental adjusted EBITDA margin ۲۰۲۶ در کف راهنما	65	%	26	(fy_adj_guide_low - fy25_adj_ebitda) / (fy_guide_low - fy25_revenue) * 100
+# --- Stride Bank (slide 28)
+stride_price	قیمت خرید Stride Bank، نقدی	590	$M	28
+stride_tbv_x	قیمت به ارزش دفتری مشهود	1.4	x	28
+stride_tbv	ارزش دفتری مشهود Stride	421	$M	28	stride_price / stride_tbv_x	-
+stride_synergies	هم‌افزایی خالص سالانه پس از مالیات، بیش از	100	$M	28
+stride_payback	سال‌های لازم تا هم‌افزایی قیمت خرید را برگرداند	5.9	years	28	stride_price / stride_synergies	-
+pro_forma_assets	دارایی pro forma دو بانک شریک	6.5	$B	28
+asset_ceiling	سقف دارایی که Chime می‌خواهد زیرش بماند	10	$B	28
+
+# --- Sector comparison (vault estimates the hub compares)
+pbt_margin_est	سود پیش از مالیات به درآمد	6.1	%	35	(net_income + income_tax) / revenue * 100	-

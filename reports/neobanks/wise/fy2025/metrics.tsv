@@ -1,0 +1,240 @@
+id	label	value	unit	page	formula	tol
+# Wise plc, Annual Report and Accounts 2025, year to 31 March 2025. page = printed page (PDF page minus 2). £m unless stated; % as a number.
+# "_24" = the year to 31 March 2024. The APM tables (pp. 162–164) give the formulas; they are recomputed here.
+# tol "-" marks the vault's own estimate (shown with ≈): computed, never a mismatch.
+# --- Volume, customers and price (pp. 3, 5, 15, 17, 29–31, 165–167)
+volume	حجم فرامرزی	145.2	£bn	5, 29
+volume_24	حجم فرامرزی در ۲۰۲۴	118.5	£bn	29
+volume_growth	رشد حجم فرامرزی	23	%	29, 31	(volume / volume_24 - 1) * 100	0.5
+volume_personal	حجم فرامرزی مشتری شخصی	106.4	£bn	29, 31
+volume_business	حجم فرامرزی کسب‌وکار	38.8	£bn	29, 31
+volume_sum	جمع حجم شخصی و کسب‌وکار	145.2	£bn	29	volume_personal + volume_business	0.1
+volume_personal_24_est	حجم شخصی ۲۰۲۴، از نرخ رشد	87.2	£bn	29	volume_personal / 1.22	-
+volume_business_24_est	حجم کسب‌وکار ۲۰۲۴، از نرخ رشد	31.3	£bn	29	volume_business / 1.24	-
+active	مشتری فعال	15.6	M	3, 30
+active_24	مشتری فعال در ۲۰۲۴	12.8	M	30
+active_growth	رشد مشتری فعال	21	%	30	(active / active_24 - 1) * 100	1
+active_personal	مشتری شخصی فعال	14.9	M	22, 30
+active_business	مشتری کسب‌وکار فعال	0.7	M	30, 31
+active_business_exact	مشتری کسب‌وکار فعال، دقیق‌تر	690	k	24
+new_customers	مشتری تازه	5.9	M	31
+lapsed_est	مشتری فعال ۲۰۲۴ که امسال تراکنش فرامرزی نکرد	3.1	M	30, 31	active_24 + new_customers - active	-
+lapsed_share_est	سهم آن از مشتری فعال ۲۰۲۴	24	%	30, 31	lapsed_est / active_24 * 100	-
+new_business_month	کسب‌وکار تازه در ماه	20	k	24
+new_account_users	کاربر تازه‌ی Wise Account	3.4	M	23
+multi_product_personal	سهم مشتری شخصی با بیش از یک محصول	50	%	5, 31
+multi_product_business	سهم کسب‌وکار با بیش از یک محصول	60	%	5
+card_only_share	سهم مشتری شخصی فقط-کارت در Q4	20	%	31
+vpc_personal_q4	حجم فصلی هر مشتری شخصی در Q4	3,200	£	31
+vpc_personal_q4_growth	رشد آن نسبت به Q4 سال قبل	7	%	31
+vpc_est	حجم سالانه‌ی هر مشتری فعال	9,308	£	29, 30	volume * 1000000 / (active * 1000)	-
+vpc_personal_est	حجم سالانه‌ی هر مشتری شخصی	7,141	£	29, 30	volume_personal * 1000000 / (active_personal * 1000)	-
+vpc_business_est	حجم سالانه‌ی هر کسب‌وکار	56,232	£	24, 29	volume_business * 1000000 / active_business_exact	-
+wom_share	سهم مشتری تازه از توصیه، بیش از	70	%	5, 11
+nps	NPS میانگین، بیش از	65	pt	5, 11
+take_rate	cross-take rate	0.58	%	29	cross_border_rev / (volume * 1000) * 100	0.01
+take_rate_24	cross-take rate در ۲۰۲۴	0.67	%	29	cross_border_rev_24 / (volume_24 * 1000) * 100	0.01
+take_rate_23	cross-take rate در ۲۰۲۳	0.65	%	29
+take_rate_q4	cross-take rate در Q4	0.53	%	19
+avg_price	میانگین قیمت سبد ثابت	0.61	%	23
+avg_price_24	میانگین قیمت سبد ثابت در ۲۰۲۴	0.67	%	23
+take_rate_change	تغییر cross-take rate	-9	bp	29	(take_rate - take_rate_24) * 100	0.5
+fees_saved	کارمزد صرفه‌جویی‌شده‌ی مشتری، تقریبی	2	£bn	11, 28
+instant_share	سهم انتقال آنی، کمتر از ۲۰ ثانیه، Q4	65	%	5, 15
+within_hour	سهم پرداخت در کمتر از یک ساعت، Q4	86	%	5
+within_day	سهم پرداخت در کمتر از ۲۴ ساعت، Q4	96	%	5
+contact_rate	سهم مشتری که با پشتیبانی تماس گرفت، Q4	6.93	%	15
+direct_connections	اتصال مستقیم به شبکه‌ی پرداخت محلی	6	count	5, 20
+licences	مجوز، بیش از	70	count	18, 25
+market_share_personal	سهم از انتقال فرامرزی مصرف‌کننده، حدود	5	%	12
+tam	بازار انتقال فرامرزی سالانه	32	£tn	11
+# --- Revenue and income (pp. 31, 126, 133, 162, 163)
+cross_border_rev	درآمد فرامرزی	840.4	£m	31, 133
+cross_border_rev_24	درآمد فرامرزی در ۲۰۲۴	795.2	£m	133
+card_rev	درآمد کارت	219.8	£m	31, 133
+card_rev_24	درآمد کارت در ۲۰۲۴	168.0	£m	133
+other_rev	سایر درآمد	151.7	£m	31, 133
+other_rev_24	سایر درآمد در ۲۰۲۴	88.8	£m	133
+revenue	درآمد	1,211.9	£m	126, 133	cross_border_rev + card_rev + other_rev	0.1
+revenue_24	درآمد در ۲۰۲۴	1,052.0	£m	126, 133	cross_border_rev_24 + card_rev_24 + other_rev_24	0.1
+revenue_growth	رشد درآمد	15	%	5, 31	(revenue / revenue_24 - 1) * 100	0.5
+cross_border_growth	رشد درآمد فرامرزی	6	%	31	(cross_border_rev / cross_border_rev_24 - 1) * 100	0.5
+card_growth	رشد درآمد کارت	31	%	31	(card_rev / card_rev_24 - 1) * 100	0.5
+other_growth	رشد سایر درآمد	71	%	31	(other_rev / other_rev_24 - 1) * 100	0.5
+cross_border_share	سهم درآمد فرامرزی از درآمد	69	%	133	cross_border_rev / revenue * 100	0.5
+cross_border_share_24	همان در ۲۰۲۴	76	%	133	cross_border_rev_24 / revenue_24 * 100	0.5
+interest_income	درآمد بهره‌ی موجودی مشتری	594.3	£m	126, 133
+interest_income_24	همان در ۲۰۲۴	485.2	£m	126, 133
+int_cash	بهره‌ی نقد نزد بانک‌ها	220.6	£m	133
+int_mmf	بهره‌ی صندوق‌های بازار پول	202.4	£m	133
+int_bonds	بهره‌ی اوراق	171.3	£m	133
+interest_sum	جمع سه منبع بهره	594.3	£m	133	int_cash + int_mmf + int_bonds	0.1
+underlying_interest	درآمد بهره‌ی زیربنایی، بازده ۱٪ اول	150.4	£m	31, 163
+underlying_interest_24	همان در ۲۰۲۴	120.7	£m	163
+underlying_interest_growth	رشد بهره‌ی زیربنایی	25	%	31	(underlying_interest / underlying_interest_24 - 1) * 100	0.5
+excess_interest	بهره‌ی بالاتر از بازده ۱٪	443.9	£m	32, 163	interest_income - underlying_interest	0.1
+excess_interest_24	همان در ۲۰۲۴	364.5	£m	163	interest_income_24 - underlying_interest_24	0.1
+avg_balance_est	میانگین موجودی مشتری، از قاعده‌ی ۱٪	15.0	£bn	162, 163	underlying_interest / 10	-
+avg_yield_est	بازده موجودی مشتری	3.95	%	133, 163	interest_income / underlying_interest	-
+avg_yield_24_est	بازده موجودی مشتری در ۲۰۲۴	4.02	%	133, 163	interest_income_24 / underlying_interest_24	-
+benefits	مزایای پرداختی بابت موجودی مشتری	161.2	£m	126, 134
+benefits_24	همان در ۲۰۲۴	124.9	£m	126, 134
+benefits_eu	cashback اروپا	121.3	£m	134
+benefits_us	بهره‌ی آمریکا	38.5	£m	134
+benefits_us_24	بهره‌ی آمریکا در ۲۰۲۴	17.0	£m	134
+benefits_other	سایر	1.4	£m	134
+benefits_sum	جمع مزایا	161.2	£m	134	benefits_eu + benefits_us + benefits_other	0.1
+return_target	هدف بازگرداندن، ۸۰٪ بهره‌ی مازاد	355.0	£m	32	excess_interest * 0.8	0.2
+retain_target	هدف نگه‌داشتن، ۲۰٪ بهره‌ی مازاد	88.9	£m	32	excess_interest * 0.2	0.15
+return_achieved	سهم محقق‌شده از هدف بازگرداندن	45	%	32	benefits / return_target * 100	0.5
+retained_excess	بهره‌ی مازادی که ماند	282.7	£m	5, 32	excess_interest - benefits	0.1
+income	درآمد کل، تعریف APM	1,645.0	£m	126, 163	revenue + interest_income - benefits	0.1
+income_24	درآمد کل در ۲۰۲۴	1,412.3	£m	126, 163	revenue_24 + interest_income_24 - benefits_24	0.1
+underlying_income	درآمد زیربنایی	1,362.3	£m	29, 163	revenue + underlying_interest	0.1
+underlying_income_24	درآمد زیربنایی در ۲۰۲۴	1,172.7	£m	29, 163	revenue_24 + underlying_interest_24	0.1
+underlying_income_23	درآمد زیربنایی در ۲۰۲۳	892.0	£m	29
+underlying_income_growth	رشد درآمد زیربنایی	16	%	29, 31	(underlying_income / underlying_income_24 - 1) * 100	0.5
+underlying_income_growth_cc	همان با نرخ ارز ثابت	18	%	31
+revenue_eu	درآمد اروپا، بدون بریتانیا	369.6	£m	133
+revenue_eu_24	همان در ۲۰۲۴	323.9	£m	133
+revenue_apac	درآمد آسیا و اقیانوسیه	263.8	£m	133
+revenue_apac_24	همان در ۲۰۲۴	216.2	£m	133
+revenue_na	درآمد آمریکای شمالی	237.2	£m	133
+revenue_na_24	همان در ۲۰۲۴	214.5	£m	133
+revenue_uk	درآمد بریتانیا	226.2	£m	133
+revenue_uk_24	همان در ۲۰۲۴	202.5	£m	133
+revenue_row	درآمد بقیه‌ی جهان	115.1	£m	133
+revenue_row_24	همان در ۲۰۲۴	94.9	£m	133
+revenue_regions	جمع منطقه‌ها	1,211.9	£m	133	revenue_eu + revenue_apac + revenue_na + revenue_uk + revenue_row	0.1
+# --- Costs and profit (pp. 32, 126, 134, 135, 163)
+banking_fees	کارمزد بانکی و مشتری	263.1	£m	134
+banking_fees_24	همان در ۲۰۲۴	252.5	£m	134
+fx_costs	هزینه‌ی خالص ارز و سایر هزینه‌ی محصول	65.0	£m	134
+fx_costs_24	همان در ۲۰۲۴	54.9	£m	134
+cost_of_sales	بهای تمام‌شده	328.1	£m	126, 134	banking_fees + fx_costs	0.1
+cost_of_sales_24	بهای تمام‌شده در ۲۰۲۴	307.4	£m	126, 134	banking_fees_24 + fx_costs_24	0.1
+credit_losses	زیان اعتباری خالص	9.1	£m	126, 134
+credit_losses_24	زیان اعتباری در ۲۰۲۴	12.5	£m	126, 134
+cos_growth	رشد بهای تمام‌شده و زیان اعتباری	5	%	32	((cost_of_sales + credit_losses) / (cost_of_sales_24 + credit_losses_24) - 1) * 100	0.5
+cos_per_volume_est	بهای تمام‌شده به ازای حجم	0.23	%	29, 134	cost_of_sales / (volume * 1000) * 100	-
+cos_per_volume_24_est	همان در ۲۰۲۴	0.26	%	29, 134	cost_of_sales_24 / (volume_24 * 1000) * 100	-
+gross_profit	سود ناخالص	1,307.8	£m	30, 126	income - cost_of_sales - credit_losses	0.1
+gross_profit_24	سود ناخالص در ۲۰۲۴	1,092.4	£m	30, 126	income_24 - cost_of_sales_24 - credit_losses_24	0.1
+gross_profit_23	سود ناخالص در ۲۰۲۳	638.2	£m	30
+underlying_gp	سود ناخالص زیربنایی	1,025.1	£m	32, 163	underlying_income - cost_of_sales - credit_losses	0.1
+underlying_gp_24	همان در ۲۰۲۴	852.8	£m	163	underlying_income_24 - cost_of_sales_24 - credit_losses_24	0.1
+underlying_gp_margin	حاشیه‌ی سود ناخالص زیربنایی	75	%	32	underlying_gp / underlying_income * 100	0.5
+underlying_gp_margin_24	همان در ۲۰۲۴	73	%	32	underlying_gp_24 / underlying_income_24 * 100	0.5
+staff	هزینه‌ی کارکنان	412.7	£m	32, 134
+staff_24	هزینه‌ی کارکنان در ۲۰۲۴	377.3	£m	134
+sbc	هزینه‌ی پرداخت مبتنی بر سهم	58.4	£m	135
+sbc_24	همان در ۲۰۲۴	72.5	£m	135
+consultancy	مشاوره و برون‌سپاری	128.1	£m	32, 134
+consultancy_24	همان در ۲۰۲۴	90.4	£m	134
+other_admin	سایر هزینه‌ی اداری	78.2	£m	134
+other_admin_24	همان در ۲۰۲۴	42.0	£m	134
+technology	فناوری	65.9	£m	32, 134
+technology_24	فناوری در ۲۰۲۴	53.5	£m	134
+marketing	بازاریابی	53.8	£m	32, 134
+marketing_24	بازاریابی در ۲۰۲۴	36.5	£m	134
+da	استهلاک	18.4	£m	134
+da_24	استهلاک در ۲۰۲۴	18.3	£m	134
+ppe_impairment	کاهش ارزش دارایی ثابت	11.5	£m	134
+capitalised_staff_24	هزینه‌ی کارکنان سرمایه‌ای‌شده در ۲۰۲۴	-2.1	£m	134
+admin	هزینه‌ی اداری	768.6	£m	32, 126	staff + consultancy + other_admin + technology + marketing + da + ppe_impairment	0.1
+admin_24	هزینه‌ی اداری در ۲۰۲۴	615.9	£m	126, 134	staff_24 + consultancy_24 + other_admin_24 + technology_24 + marketing_24 + da_24 + capitalised_staff_24	0.1
+admin_growth	رشد هزینه‌ی اداری	25	%	32	(admin / admin_24 - 1) * 100	0.5
+product_eng	هزینه‌ی مهندسی محصول	129.0	£m	134
+product_eng_24	همان در ۲۰۲۴	115.8	£m	134
+sbc_share_est	سهم SBC از درآمد زیربنایی	4.3	%	135, 163	sbc / underlying_income * 100	-
+corp_interest	درآمد خالص بهره‌ی سرمایه‌گذاری شرکتی	33.3	£m	126, 163
+corp_interest_24	همان در ۲۰۲۴	19.7	£m	126, 163
+other_op_income	سایر درآمد عملیاتی	7.1	£m	126
+other_op_income_24	همان در ۲۰۲۴	5.7	£m	126
+underlying_op	سود عملیاتی زیربنایی	296.9	£m	163	underlying_gp - admin + corp_interest + other_op_income	0.1
+underlying_op_24	همان در ۲۰۲۴	262.3	£m	163	underlying_gp_24 - admin_24 + corp_interest_24 + other_op_income_24	0.1
+finance_income	درآمد مالی	0.7	£m	126
+finance_expense	هزینه‌ی مالی	15.5	£m	126, 135
+finance_expense_24	هزینه‌ی مالی در ۲۰۲۴	20.5	£m	126, 135
+underlying_pbt	سود پیش از مالیات زیربنایی	282.1	£m	29, 163	underlying_op + finance_income - finance_expense	0.1
+underlying_pbt_24	همان در ۲۰۲۴	241.8	£m	29, 163	underlying_op_24 - finance_expense_24	0.1
+underlying_pbt_23	همان در ۲۰۲۳	74.3	£m	29
+underlying_pbt_growth	رشد سود زیربنایی	17	%	29, 32	(underlying_pbt / underlying_pbt_24 - 1) * 100	0.5
+underlying_margin	حاشیه‌ی سود زیربنایی	20.7	%	29, 163	underlying_pbt / underlying_income * 100
+underlying_margin_24	همان در ۲۰۲۴	20.6	%	29, 163	underlying_pbt_24 / underlying_income_24 * 100
+margin_target_low	هدف میان‌مدت حاشیه، کف	13	%	31, 33
+margin_target_high	هدف میان‌مدت حاشیه، سقف	16	%	31, 33
+operating_profit	سود عملیاتی	579.6	£m	126	gross_profit - admin + corp_interest + other_op_income	0.1
+pbt	سود پیش از مالیات	564.8	£m	5, 30, 126	underlying_pbt + excess_interest - benefits	0.1
+pbt_24	سود پیش از مالیات در ۲۰۲۴	481.4	£m	30, 126	underlying_pbt_24 + excess_interest_24 - benefits_24	0.1
+pbt_23	سود پیش از مالیات در ۲۰۲۳	146.5	£m	30
+pbt_margin	حاشیه‌ی سود پیش از مالیات بر درآمد کل	34	%	31	pbt / income * 100	0.5
+excess_share_pbt_est	سهم بهره‌ی مازاد ماندنی از سود پیش از مالیات	50	%	32, 126	retained_excess / pbt * 100	-
+tax	مالیات	148.1	£m	126
+tax_24	مالیات در ۲۰۲۴	126.8	£m	126
+etr_est	نرخ مؤثر مالیات	26.2	%	126	tax / pbt * 100	-
+pat	سود سال	416.7	£m	126	pbt - tax	0.1
+pat_24	سود سال در ۲۰۲۴	354.6	£m	126	pbt_24 - tax_24	0.1
+eps	سود هر سهم، پایه	40.37	p	5, 126
+eps_24	سود هر سهم در ۲۰۲۴	34.20	p	30, 126
+eps_23	سود هر سهم در ۲۰۲۳	11.07	p	30
+eps_growth	رشد سود هر سهم	18	%	5, 30	(eps / eps_24 - 1) * 100	0.5
+# --- People (pp. 3, 32, 135)
+employees_avg	میانگین کارکنان	6,151	FTE	135
+employees_avg_24	میانگین کارکنان در ۲۰۲۴	5,499	FTE	135
+emp_servicing	کارکنان خدمت	3,915	FTE	135
+emp_product	کارکنان توسعه‌ی محصول	1,411	FTE	135
+emp_other	سایر بخش‌ها	534	FTE	135
+emp_marketing	کارکنان بازاریابی	291	FTE	135
+emp_sum	جمع کارکنان	6,151	FTE	135	emp_servicing + emp_product + emp_other + emp_marketing	0.5
+staff_per_emp_est	هزینه‌ی هر نفر	67	£k	134, 135	staff / employees_avg * 1000	-
+income_per_emp_est	درآمد زیربنایی هر نفر	221	£k	135, 163	underlying_income / employees_avg * 1000	-
+active_per_servicing_est	مشتری فعال به ازای هر نفر خدمت	3,985	count	30, 135	active * 1000000 / emp_servicing	-
+marketing_per_new_est	بازاریابی به ازای هر مشتری تازه	9.1	£	31, 134	marketing / new_customers	-
+new_roles_fy26	نقش تازه در FY2026، حدود	700	count	32
+# --- Balance sheet, cash and capital (pp. 5, 33, 127, 148, 162–164)
+customer_accounts	موجودی حساب مشتریان	17,055.7	£m	127, 164
+customer_accounts_24	همان در ۲۰۲۴	13,260.4	£m	164
+balance_growth	رشد موجودی مشتری	29	%	31	(customer_accounts / customer_accounts_24 - 1) * 100	0.5
+holdings	دارایی مشتری نزد Wise، با Assets	21.5	£bn	5, 22
+holdings_growth	رشد دارایی مشتری	33	%	5
+assets_product_est	موجودی در Wise Assets	4.4	£bn	5, 31	holdings - customer_accounts / 1000	-
+assets_interest	موجودی Assets Interest، بیش از	4	£bn	23
+business_deposits	موجودی کسب‌وکارها، بیش از	6.6	£bn	24
+avg_deposit_personal	میانگین موجودی هر مشتری شخصی، حدود	1,000	£	22
+cash	نقد و معادل نقد	13,982.8	£m	127
+cash_24	نقد در ۲۰۲۴	10,479.2	£m	127
+st_investments	سرمایه‌گذاری کوتاه‌مدت	4,654.9	£m	127
+st_investments_24	همان در ۲۰۲۴	4,033.9	£m	127
+liquid	نقد و دارایی بسیار نقدشونده	18,637.5	£m	33, 164	cash + st_investments	0.25
+liquid_24	همان در ۲۰۲۴	14,513.2	£m	33, 164	cash_24 + st_investments_24	0.1
+receivables_corp	مطالبات از مشتری و پردازشگر	209.6	£m	164
+payables_other	تعهدهای انتقال در جریان و سایر بدهی به مشتری	361.2	£m	164
+corporate_cash	نقد شرکتی	1,430.2	£m	33, 164	liquid + receivables_corp - payables_other - customer_accounts	0.1
+corporate_cash_24	نقد شرکتی در ۲۰۲۴	1,061.1	£m	164
+total_assets	کل دارایی‌ها	19,246.2	£m	127
+total_assets_24	کل دارایی‌ها در ۲۰۲۴	15,137.4	£m	127
+total_liabilities	کل بدهی‌ها	17,860.0	£m	127
+equity	حقوق صاحبان سهام	1,386.2	£m	127	total_assets - total_liabilities	0.1
+equity_24	حقوق صاحبان سهام در ۲۰۲۴	979.9	£m	127
+equity_ratio_est	حقوق صاحبان سهام به دارایی	7.2	%	127	equity / total_assets * 100	-
+roe_est	بازده حقوق صاحبان سهام	35.2	%	126, 127	pat / ((equity + equity_24) / 2) * 100	-
+borrowings	وام بانکی، بلندمدت	98.1	£m	127
+borrowings_24	وام بانکی در ۲۰۲۴	198.4	£m	127
+rcf_repaid	بازپرداخت RCF	100.0	£m	164
+eligible_capital	سرمایه‌ی واجد شرایط گروه	1.3	£bn	33
+safeguarding_insurance	بیمه‌ی safeguarding	520	£m	33
+ufcf	جریان نقد آزاد زیربنایی	332.7	£m	163
+ufcf_24	همان در ۲۰۲۴	247.0	£m	163
+ufcf_conversion	تبدیل UFCF به سود زیربنایی	117.9	%	163	ufcf / underlying_pbt * 100
+fcf	جریان نقد آزاد	615.4	£m	163, 164
+fcf_24	جریان نقد آزاد در ۲۰۲۴	486.6	£m	163, 164
+fcf_conversion	تبدیل FCF به سود پیش از مالیات	108.9	%	163	fcf / pbt * 100	0.1
+fcf_conversion_24	همان در ۲۰۲۴	101.1	%	163	fcf_24 / pbt_24 * 100
+share_buy_sbc	خرید سهم برای پوشش SBC	73	£m	33
+share_buy_sbc_24	همان در ۲۰۲۴	68	£m	33
+cfpb_fine_initial	جریمه‌ی اولیه‌ی CFPB	2	$m	33
+
+# --- Sector comparison (vault estimates the hub compares)
+cost_income_est	هزینه‌ی اداری به درآمد کل	46.7	%	126	admin / income * 100	-
+interest_share_est	سهم بهره‌ی موجودی از درآمد کل	36.1	%	126	interest_income / income * 100	-

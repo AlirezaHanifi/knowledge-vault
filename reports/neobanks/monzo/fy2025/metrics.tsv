@@ -1,0 +1,275 @@
+id	label	value	unit	page	formula	tol
+# Monzo Bank Holding Group, Annual Report and Accounts 2025 (year to 31 March 2025). page = printed page = PDF page. £m unless stated; % as a number.
+# FY2024 = the 12 months to 31 March 2024 (unaudited, p. 24), not the audited 13-month period, unless the label says "13 ماه".
+# tol "-" marks the vault's own estimate (shown with ≈): computed, never a mismatch.
+# --- Income statement (p. 24)
+interest_income	درآمد بهره	861.7	£m	24
+interest_income_fy24	درآمد بهره در FY2024	550.0	£m	24
+fee_income	درآمد کارمزد و کمیسیون	329.2	£m	24
+fee_income_fy24	درآمد کارمزد و کمیسیون در FY2024	238.7	£m	24
+other_income	سایر درآمد عملیاتی	44.5	£m	24
+other_income_fy24	سایر درآمد عملیاتی در FY2024	46.2	£m	24
+revenue	درآمد	1,235.4	£m	24	interest_income + fee_income + other_income	0.2
+revenue_fy24	درآمد در FY2024	834.8	£m	24	interest_income_fy24 + fee_income_fy24 + other_income_fy24	0.2
+revenue_growth	رشد درآمد	48	%	4, 24	(revenue / revenue_fy24 - 1) * 100	0.5
+rev_delta	افزایش درآمد	400.6	£m	24	revenue - revenue_fy24	0.1
+boe_contrib	سهم بهره‌ی بانک انگلستان از افزایش درآمد	43	%	24, 26	(int_boe - int_boe_fy24) / rev_delta * 100	0.5
+deposit_contrib	سهم بهره‌ی بانک انگلستان و treasury از افزایش درآمد	60	%	24, 26	(int_boe + int_treasury - int_boe_fy24 - int_treasury_fy24) / rev_delta * 100	0.5
+lending_contrib	سهم بهره‌ی وام از افزایش درآمد	18	%	24, 26	(int_lending - int_lending_fy24) / rev_delta * 100	0.5
+fee_contrib	سهم کارمزد از افزایش درآمد	23	%	24	(fee_income - fee_income_fy24) / rev_delta * 100	0.5
+interest_share	سهم بهره از درآمد	69.8	%	24	interest_income / revenue * 100
+interest_share_fy24	سهم بهره از درآمد در FY2024	65.9	%	24	interest_income_fy24 / revenue_fy24 * 100
+fee_share	سهم کارمزد از درآمد	26.6	%	24	fee_income / revenue * 100
+interest_expense	هزینه‌ی بهره	262.8	£m	24
+interest_expense_fy24	هزینه‌ی بهره در FY2024	136.0	£m	24
+fee_expense	هزینه‌ی کارمزد و کمیسیون	72.0	£m	24
+fee_expense_fy24	هزینه‌ی کارمزد و کمیسیون در FY2024	46.8	£m	24
+credit_loss	هزینه‌ی زیان اعتباری	152.6	£m	24
+credit_loss_fy24	هزینه‌ی زیان اعتباری در FY2024	170.2	£m	24
+cost_of_revenue	بهای تمام‌شده‌ی درآمد	487.4	£m	24	interest_expense + fee_expense + credit_loss	0.2
+cost_of_revenue_fy24	بهای تمام‌شده‌ی درآمد در FY2024	353.0	£m	24	interest_expense_fy24 + fee_expense_fy24 + credit_loss_fy24	0.2
+gross_profit	سود ناخالص	747.9	£m	21, 24	revenue - cost_of_revenue	0.2
+gross_profit_fy24	سود ناخالص در FY2024	481.9	£m	21, 24	revenue_fy24 - cost_of_revenue_fy24	0.2
+gross_profit_growth	رشد سود ناخالص	55	%	21	(gross_profit / gross_profit_fy24 - 1) * 100	0.5
+gross_margin	سود ناخالص به درآمد	60.5	%	24	gross_profit / revenue * 100
+gross_margin_fy24	سود ناخالص به درآمد در FY2024	57.7	%	24	gross_profit_fy24 / revenue_fy24 * 100
+nii	درآمد خالص بهره	598.9	£m	24	interest_income - interest_expense	0.1
+nii_fy24	درآمد خالص بهره در FY2024	414.0	£m	24	interest_income_fy24 - interest_expense_fy24	0.1
+net_revenue	درآمد پس از هزینه‌ی بهره و کارمزد	900.6	£m	24	revenue - interest_expense - fee_expense	0.1
+net_revenue_fy24	درآمد پس از هزینه‌ی بهره و کارمزد در FY2024	652.0	£m	24	revenue_fy24 - interest_expense_fy24 - fee_expense_fy24	0.1
+personnel	هزینه‌ی کارکنان	352.9	£m	24
+personnel_fy24	هزینه‌ی کارکنان در FY2024	241.0	£m	24
+other_opex	سایر هزینه‌ی عملیاتی	334.5	£m	24
+other_opex_fy24	سایر هزینه‌ی عملیاتی در FY2024	226.9	£m	24
+expenses	کل هزینه‌ی عملیاتی	687.4	£m	21, 24	personnel + other_opex	0.1
+expenses_fy24	کل هزینه‌ی عملیاتی در FY2024	467.9	£m	21, 24	personnel_fy24 + other_opex_fy24	0.1
+expenses_growth	رشد هزینه‌ی عملیاتی	47	%	21	(expenses / expenses_fy24 - 1) * 100	0.5
+share_sale_cost	هزینه‌ی فروش ثانویه‌ی سهام کارکنان	53.4	£m	28
+share_sale_noncash	بخش غیرنقدی آن	45.2	£m	28
+adj_personnel	هزینه‌ی کارکنان تعدیل‌شده	299.5	£m	11	personnel - share_sale_cost	0.1
+adj_personnel_growth	رشد هزینه‌ی کارکنان تعدیل‌شده	24	%	11	(adj_personnel / personnel_fy24 - 1) * 100	0.5
+adj_expenses	هزینه‌ی عملیاتی تعدیل‌شده	634.0	£m	11, 24	expenses - share_sale_cost	0.1
+pbt	سود پیش از مالیات	60.5	£m	4, 24	gross_profit - expenses	0.1
+pbt_fy24	سود پیش از مالیات در FY2024	13.9	£m	4, 24	gross_profit_fy24 - expenses_fy24	0.1
+adj_pbt	سود پیش از مالیات تعدیل‌شده	113.9	£m	4, 10	pbt + share_sale_cost	0.1
+adj_pbt_fy24	سود پیش از مالیات تعدیل‌شده در FY2024	13.9	£m	4
+pbt_margin	حاشیه‌ی سود پیش از مالیات	4.9	%	24	pbt / revenue * 100
+adj_pbt_margin	حاشیه‌ی سود پیش از مالیات تعدیل‌شده	9.2	%	4, 24	adj_pbt / revenue * 100
+current_tax	مالیات جاری	13.5	£m	28
+deferred_tax_credit	اعتبار مالیات انتقالی	47.6	£m	28
+tax	مالیات، اعتبار خالص	34.1	£m	24, 28	deferred_tax_credit - current_tax	0.1
+profit	سود خالص	94.6	£m	24	pbt + tax	0.1
+profit_fy24	سود خالص در FY2024	7.2	£m	24
+revenue_13m	درآمد FY2024 سیزده‌ماهه	880.0	£m	24
+pbt_13m	سود پیش از مالیات FY2024 سیزده‌ماهه	15.4	£m	24
+# --- Cost to income (p. 21, 23); the report gives no definition
+cir	نسبت هزینه به درآمد گزارش‌شده، تعدیل‌شده	73	%	21, 23
+cir_fy24	نسبت هزینه به درآمد در FY2024	74	%	21, 23
+cir_est	بازسازی vault: هزینه‌ی تعدیل‌شده و هزینه‌ی کارمزد بر درآمد منهای هزینه‌ی بهره	72.6	%	24	(adj_expenses + fee_expense) / (revenue - interest_expense) * 100	-
+cir_est_fy24	همان بازسازی برای FY2024	73.7	%	24	(expenses_fy24 + fee_expense_fy24) / (revenue_fy24 - interest_expense_fy24) * 100	-
+cir_unadj_est	همان بازسازی بدون تعدیل فروش سهام	78.1	%	24	(expenses + fee_expense) / (revenue - interest_expense) * 100	-
+expenses_to_net_revenue	هزینه‌ی تعدیل‌شده به درآمد پس از بهره و کارمزد	70.4	%	24	adj_expenses / net_revenue * 100	-
+# --- Interest: sources, margin, deposits (pp. 26, 27, 29)
+int_boe	بهره از سپرده نزد بانک انگلستان	418.6	£m	26
+int_boe_fy24	بهره از بانک انگلستان در FY2024	245.3	£m	26
+int_lending	بهره از وام	271.3	£m	11, 26
+int_lending_fy24	بهره از وام در FY2024	198.1	£m	26
+int_treasury	بهره از سبد سرمایه‌گذاری اعتباری و hedge	170.3	£m	26
+int_treasury_fy24	همان در FY2024	104.3	£m	26
+int_other	بهره‌ی باقی‌مانده	1.5	£m	24, 26	interest_income - int_boe - int_lending - int_treasury	0.1
+deposit_revenue	درآمد بهره‌ی ناشی از سپرده، بانک انگلستان و treasury	588.9	£m	10, 26	int_boe + int_treasury	0.1
+nim	NIM	4.09	%	25, 27
+nim_fy24	NIM در FY2024	4.41	%	25, 27
+nim_est	درآمد خالص بهره بر میانگین دارایی بهره‌دار پایان دو سال	3.93	%	24, 29	nii / ((cash + treasury + loans_net + cash_fy24 + treasury_fy24 + loans_net_fy24) / 2) * 100	-
+interest_to_customers	بهره‌ی پرداختی به مشتریان	258.8	£m	26
+interest_to_customers_fy24	بهره‌ی پرداختی به مشتریان در FY2024	132.2	£m	26
+cost_of_deposits_est	بهره‌ی پرداختی بر میانگین سپرده	1.86	%	26, 29	interest_to_customers / ((deposits + deposits_fy24) / 2) * 100	-
+boe_yield_est	بازده سپرده نزد بانک انگلستان بر میانگین نقد	4.49	%	26, 29	int_boe / ((cash + cash_fy24) / 2) * 100	-
+lending_yield_est	بازده وام بر میانگین وام ناخالص	16.7	%	26, 165, 166	int_lending / ((gross_loans + gross_loans_fy24) / 2) * 100	-
+risk_adj_lending_yield_est	بازده وام پس از زیان اعتباری	7.3	%	24, 26, 165, 166	(int_lending - credit_loss) / ((gross_loans + gross_loans_fy24) / 2) * 100	-
+hedge	notional سبد hedge ساختاری	7.3	£bn	26, 30
+hedge_fy24	notional سبد hedge در FY2024	4.8	£bn	26
+hedged_share	سهم سپرده‌ی hedge‌شده	44	%	23, 26, 29	hedge * 1000 / deposits * 100	1
+credit_portfolio_add	سرمایه‌گذاری تازه در سبد اعتباری investment grade	3.2	£bn	30
+base_rate_start	نرخ پایه‌ی بانک انگلستان، آغاز سال	5.25	%	26
+base_rate_end	نرخ پایه‌ی بانک انگلستان، پایان سال	4.50	%	26
+nii_up_100	اثر ۱۰۰+ واحد پایه بر درآمد بهره‌ی سالانه	21.7	£m	155
+nii_up_100_fy24	اثر ۱۰۰+ واحد پایه در FY2024	34.4	£m	155
+nii_down_100	اثر ۱۰۰− واحد پایه بر درآمد بهره‌ی سالانه	-22.1	£m	155
+nii_down_100_fy24	اثر ۱۰۰− واحد پایه در FY2024	-34.4	£m	155
+nii_sens_net_assets	اثر کاهش نرخ به‌صورت درصد خالص دارایی	1.77	%	155
+nii_sens_net_assets_fy24	همان در FY2024	3.98	%	155
+nii_sens_share	اثر ۱۰۰− واحد پایه به درآمد خالص بهره	3.7	%	24, 155	-nii_down_100 / nii * 100	-
+eve_up	اثر ۲۵۰+ واحد پایه بر EVE	-33.0	£m	155
+eve_down	اثر ۲۵۰− واحد پایه بر EVE	29.4	£m	155
+# --- Fees (pp. 26, 27, 25)
+txn_income	درآمد تراکنش	235.0	£m	26
+txn_income_fy24	درآمد تراکنش در FY2024	177.5	£m	26
+sub_income	درآمد اشتراک	75.2	£m	26
+sub_income_fy24	درآمد اشتراک در FY2024	50.2	£m	26
+partner_income	کمیسیون شرکا	19.0	£m	26
+partner_income_fy24	کمیسیون شرکا در FY2024	11.0	£m	26
+fee_lines_sum	جمع سه خط کارمزد	329.2	£m	24, 26	txn_income + sub_income + partner_income	0.1
+partner_abroad	کمیسیون پرداخت خارجی از شرکا	7.4	£m	26
+partner_abroad_fy24	همان در FY2024	5.8	£m	26
+partner_savings	کمیسیون پس‌انداز نزد شرکا	8.7	£m	26
+partner_savings_fy24	همان در FY2024	4.7	£m	26
+partner_savings_balances	موجودی پس‌انداز نزد شرکا	5.0	£bn	26
+txn_expense	هزینه‌ی تراکنش	33.3	£m	27
+txn_expense_fy24	هزینه‌ی تراکنش در FY2024	22.0	£m	27
+sub_expense	هزینه‌ی طرح‌های اشتراک	38.0	£m	27
+sub_expense_fy24	هزینه‌ی طرح‌های اشتراک در FY2024	24.5	£m	27
+net_sub_income	درآمد خالص اشتراک	37.2	£m	25	sub_income - sub_expense	0.1
+net_sub_income_fy24	درآمد خالص اشتراک در FY2024	25.8	£m	25	sub_income_fy24 - sub_expense_fy24	0.15
+net_sub_growth	رشد درآمد خالص اشتراک	44	%	25	(net_sub_income / net_sub_income_fy24 - 1) * 100	0.5
+sub_margin	حاشیه‌ی اشتراک	49.5	%	26, 27	net_sub_income / sub_income * 100	-
+net_txn_income	درآمد خالص تراکنش	201.7	£m	26, 27	txn_income - txn_expense	0.1
+txn_take_rate_est	درآمد تراکنش بر خرج کارت	0.43	%	4, 26	txn_income / (card_spend * 1000) * 100	-
+paying_personal	مشتری شخصی پولی	870	k	26
+paying_total	مشتری پولی، همه	1.0	M	14
+paying_share_wau	سهم مشتری پولی از فعال هفتگی	16	%	14
+# --- Customers and engagement (pp. 4, 10, 14, 22, 26)
+customers	مشتری	12.2	M	4
+customers_fy24	مشتری در FY2024	9.8	M	4
+customers_growth	رشد مشتری	25	%	4	(customers / customers_fy24 - 1) * 100	0.6
+joined	مشتری تازه، شخصی و تجاری	2.4	M	10
+joined_personal	مشتری شخصی تازه	2.2	M	22
+joined_business	کسب‌وکار تازه	205	k	22
+leavers_est	خروجی ضمنی: آغاز + ورودی − پایان	0.0	M	4, 10	customers_fy24 + joined - customers	-
+word_of_mouth	سهم ورودی از توصیه‌ی دهان‌به‌دهان	67	%	4
+weekly_active_share	سهم مشتری فعال هفتگی	56	%	14
+wau_est	فعال هفتگی، از سهم ۵۶٪	6.8	M	4, 14	customers * weekly_active_share / 100	-
+wau_from_subs_est	فعال هفتگی، از سهم مشتری پولی	6.3	M	14	paying_total / paying_share_wau * 100	-
+revenue_per_wau_est	درآمد به ازای هر فعال هفتگی	181	£	4, 14, 24	revenue / wau_est	-
+txn_per_month	تراکنش هر فعال در ماه، بیش از	80	count	14
+products_weekly	محصول هر فعال هفتگی	2.1	count	22
+primary_share	سهم مشتری که Monzo بانک اصلی‌شان است	33	%	10
+nps	NPS	70	pt	4
+arpu_retail	ARPU خرد	187	£	10
+arpu_retail_fy24	ARPU خرد در FY2024	163	£	10
+arpu_retail_growth	رشد ARPU خرد	15	%	10, 14	(arpu_retail / arpu_retail_fy24 - 1) * 100	0.5
+arpu_business	ARPU تجاری	542	£	10, 22
+arpu_business_fy24	ARPU تجاری در FY2024	469	£	10
+arpu_business_growth	رشد ARPU تجاری	16	%	14, 22	(arpu_business / arpu_business_fy24 - 1) * 100	0.5
+card_spend	خرج کارت	55.2	£bn	4, 25
+card_spend_fy24	خرج کارت در FY2024	43.2	£bn	4, 25
+card_spend_growth	رشد خرج کارت	28	%	4	(card_spend / card_spend_fy24 - 1) * 100	0.5
+card_spend_cfo	خرج کارت در گزارش مدیر مالی	57.6	£bn	22
+faster_payments	پرداخت Faster Payments	938	M	28
+faster_payments_fy24	همان در FY2024	765	M	28
+business_customers	مشتری تجاری	625	k	22
+business_paid_share	سهم کسب‌وکار روی طرح Pro یا Team	36	%	22
+business_products	محصول هر کسب‌وکار فعال ماهانه	3.9	count	22
+business_balances	موجودی حساب جاری کسب‌وکارها	2.6	£bn	22
+business_balances_fy24	همان در FY2024	1.6	£bn	22
+business_revenue_share	سهم کسب‌وکار از درآمد	12	%	10, 22
+business_revenue_est	درآمد کسب‌وکار	148	£m	22, 24	revenue * business_revenue_share / 100	-
+invest_customers	مشتری سرمایه‌گذاری	300	k	22, 26
+invest_aum	دارایی تحت مدیریت	400	£m	22, 26
+ia_customers	مشتری Instant Access	2.3	M	10, 22
+# --- Balance sheet (p. 29) and capital (pp. 30, 154)
+cash	نقد و سپرده نزد بانک مرکزی	11,021.8	£m	29
+cash_fy24	نقد در FY2024	7,624.3	£m	29
+treasury	سرمایه‌گذاری treasury	5,381.9	£m	29, 30
+treasury_fy24	سرمایه‌گذاری treasury در FY2024	3,634.4	£m	29
+loans_net	وام خالص	1,602.5	£m	29, 165
+loans_net_fy24	وام خالص در FY2024	1,190.2	£m	29, 166
+dta	دارایی مالیات انتقالی	45.8	£m	29
+other_assets	سایر دارایی‌ها	212.0	£m	29
+other_assets_fy24	سایر دارایی‌ها در FY2024	516.9	£m	29
+total_assets	کل دارایی‌ها	18,263.9	£m	29	cash + treasury + loans_net + dta + other_assets	0.3
+total_assets_fy24	کل دارایی‌ها در FY2024	12,965.8	£m	29	cash_fy24 + treasury_fy24 + loans_net_fy24 + other_assets_fy24	0.3
+deposits	سپرده‌ی مشتریان	16,599.4	£m	29
+deposits_fy24	سپرده‌ی مشتریان در FY2024	11,197.6	£m	29
+deposits_growth	رشد سپرده	48	%	10, 30	(deposits / deposits_fy24 - 1) * 100	0.5
+deposits_current	موجودی حساب جاری	7.7	£bn	22
+deposits_ia	سپرده‌ی Instant Access	8.9	£bn	22, 26
+ia_share	سهم Instant Access از سپرده	54	%	22	deposits_ia * 1000 / deposits * 100	1
+sub_debt	بدهی تبعی	15.4	£m	29
+other_liabilities	سایر بدهی‌ها	436.1	£m	29
+total_liabilities	کل بدهی‌ها	17,050.9	£m	29	deposits + sub_debt + other_liabilities	0.2
+equity	حقوق صاحبان سهام	1,212.9	£m	29	total_assets - total_liabilities	0.2
+equity_fy24	حقوق صاحبان سهام در FY2024	862.1	£m	29
+liquid_share	سهم نقد و treasury از دارایی	89.8	%	29	(cash + treasury) / total_assets * 100
+loans_share	سهم وام از دارایی	8.8	%	23, 29	loans_net / total_assets * 100
+ltd	وام ناخالص به سپرده	11.2	%	29, 165	gross_loans / deposits * 100
+equity_to_assets	حقوق صاحبان سهام به دارایی	6.6	%	29	equity / total_assets * 100
+roe_est	سود خالص بر میانگین حقوق صاحبان سهام	9.1	%	24, 29	profit / ((equity + equity_fy24) / 2) * 100	-
+roe_pbt_est	سود پیش از مالیات تعدیل‌شده بر میانگین حقوق صاحبان سهام	11.0	%	24, 29	adj_pbt / ((equity + equity_fy24) / 2) * 100	-
+deposit_per_customer_est	سپرده به ازای هر مشتری	1,361	£	4, 29	deposits / customers	-
+deposit_retail_avg	میانگین سپرده‌ی هر مشتری خرد	1.2	£k	26
+deposit_retail_avg_fy24	همان در FY2024	1.0	£k	26
+deposit_business_avg	میانگین سپرده‌ی هر کسب‌وکار	4.2	£k	26
+deposit_business_avg_fy24	همان در FY2024	3.8	£k	26
+cet1	نسبت CET1	56	%	21, 30, 154
+cet1_fy24	نسبت CET1 در FY2024	55	%	21, 30
+lcr	LCR	1,226	%	30
+valuation	ارزش‌گذاری در فروش ثانویه	4.5	£bn	28
+# --- Credit (pp. 22, 27, 127, 165, 166)
+gross_loans	وام ناخالص	1,853.7	£m	27, 165	gl_overdraft + gl_loans + gl_flex	0.2
+gross_loans_fy24	وام ناخالص در FY2024	1,394.0	£m	27, 166	gl_overdraft_fy24 + gl_loans_fy24 + gl_flex_fy24	0.2
+gl_overdraft	اضافه‌برداشت	402.9	£m	165
+gl_overdraft_fy24	اضافه‌برداشت در FY2024	319.0	£m	166
+gl_loans	وام شخصی	897.4	£m	165
+gl_loans_fy24	وام شخصی در FY2024	683.7	£m	166
+gl_flex	Flex	553.4	£m	165
+gl_flex_fy24	Flex در FY2024	391.3	£m	166
+gross_loans_growth	رشد وام ناخالص از جدول مرحله‌ها	33	%	165, 166	(gross_loans / gross_loans_fy24 - 1) * 100	0.5
+gross_loans_growth_headline	رشد وام ناخالص در صفحه‌ی نتایج	36	%	22, 25
+ecl	ذخیره‌ی زیان اعتباری، با تعهد استفاده‌نشده	251.2	£m	27, 165
+ecl_fy24	ذخیره در FY2024	204.0	£m	27, 166
+coverage	پوشش ذخیره	13.55	%	27, 165	ecl / gross_loans * 100	0.01
+coverage_fy24	پوشش ذخیره در FY2024	14.63	%	27, 166	ecl_fy24 / gross_loans_fy24 * 100	0.01
+stage1	مرحله‌ی ۱	1,347.6	£m	165
+stage2	مرحله‌ی ۲	397.4	£m	165
+stage3	مرحله‌ی ۳	108.7	£m	165
+stage1_fy24	مرحله‌ی ۱ در FY2024	1,103.3	£m	166
+stage2_fy24	مرحله‌ی ۲ در FY2024	206.2	£m	166
+stage3_fy24	مرحله‌ی ۳ در FY2024	84.6	£m	166
+stage2_share	سهم مرحله‌ی ۲	21.4	%	165	stage2 / gross_loans * 100
+stage2_share_fy24	سهم مرحله‌ی ۲ در FY2024	14.8	%	166	stage2_fy24 / gross_loans_fy24 * 100
+stage3_share	سهم مرحله‌ی ۳	5.9	%	165	stage3 / gross_loans * 100
+stage3_share_fy24	سهم مرحله‌ی ۳ در FY2024	6.1	%	166	stage3_fy24 / gross_loans_fy24 * 100
+arrears	سهم موجودی در معوقات	4.71	%	27
+arrears_fy24	سهم موجودی در معوقات در FY2024	5.98	%	27
+loan_loss_rate	نرخ زیان وام، تحقق‌یافته	7.5	%	22, 25, 27
+loan_loss_rate_fy24	نرخ زیان وام در FY2024	8.9	%	22, 25, 27
+cost_of_risk_est	هزینه‌ی زیان اعتباری بر میانگین وام ناخالص	9.4	%	24, 165, 166	credit_loss / ((gross_loans + gross_loans_fy24) / 2) * 100	-
+cl_overdraft	زیان اعتباری اضافه‌برداشت	58.0	£m	127
+cl_loans	زیان اعتباری وام	44.9	£m	127
+cl_flex	زیان اعتباری Flex	49.4	£m	127
+borrowers	وام‌گیرنده‌ی خرد	2.6	M	30
+borrowers_added	وام‌گیرنده‌ی تازه‌ی خالص، بیش از	1.1	M	30
+borrowers_growth	رشد وام‌گیرنده در بخش درآمد	86	%	26
+flex_customers	مشتری Flex، بیش از	1	M	27, 30
+undrawn	تعهد استفاده‌نشده	2,124.5	£m	165
+undrawn_fy24	تعهد استفاده‌نشده در FY2024	1,461.6	£m	166
+# --- Operating costs and people (pp. 11, 27, 28, 172)
+marketing	بازاریابی	97.4	£m	28
+marketing_fy24	بازاریابی در FY2024	55.0	£m	28
+cust_ops_cost	هزینه‌ی عملیات حساب مشتری	96.2	£m	28
+cust_ops_cost_fy24	همان در FY2024	70.7	£m	28
+fraud_comp	جبران تقلب و اختلاف، داخل عملیات حساب	34.6	£m	28
+fraud_comp_fy24	همان در FY2024	18.8	£m	28
+technology	فناوری	59.3	£m	28
+technology_fy24	فناوری در FY2024	45.5	£m	28
+remaining_opex	سایر هزینه‌ها	81.6	£m	28
+remaining_opex_fy24	سایر هزینه‌ها در FY2024	55.8	£m	28
+opex_lines_sum	جمع چهار خط سایر هزینه‌ی عملیاتی	334.5	£m	24, 28	marketing + cust_ops_cost + technology + remaining_opex	0.1
+marketing_per_joiner_est	بازاریابی به ازای هر مشتری تازه	41	£	10, 28	marketing / joined	-
+fte_custops	میانگین کارکنان عملیات مشتری	2,485	FTE	27, 28
+fte_custops_fy24	همان در FY2024	2,044	FTE	27
+fte_other	میانگین سایر کارکنان	1,336	FTE	28
+fte_other_fy24	همان در FY2024	1,101	FTE	28
+fte	میانگین کل کارکنان	3,821	FTE	172	fte_custops + fte_other	0.5
+fte_us	کارکنان آمریکا	32	FTE	172
+cost_per_fte_est	هزینه‌ی کارکنان تعدیل‌شده به ازای هر نفر	78	£k	11, 172	adj_personnel / fte * 1000	-
+revenue_per_fte_est	درآمد به ازای هر نفر	323	£k	24, 172	revenue / fte * 1000	-
+custops_per_m_est	کارمند عملیات مشتری به ازای هر میلیون مشتری	204	FTE	4, 27	fte_custops / customers	-
+custops_per_m_fy24_est	همان در FY2024	209	FTE	4, 27	fte_custops_fy24 / customers_fy24	-
+cost_per_customer_est	هزینه‌ی تعدیل‌شده به ازای هر مشتری پایان سال	52	£	4, 24	adj_expenses / customers	-
+cost_per_customer_fy24_est	همان در FY2024	48	£	4, 24	expenses_fy24 / customers_fy24	-
+pbt_uk	سود پیش از مالیات بریتانیا	81.9	£m	172
+pbt_us	زیان پیش از مالیات آمریکا	-18.7	£m	172
+pbt_ie	زیان پیش از مالیات ایرلند	-2.7	£m	172
+pbt_by_country	جمع سه کشور	60.5	£m	172	pbt_uk + pbt_us + pbt_ie	0.1

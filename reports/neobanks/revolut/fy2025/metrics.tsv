@@ -1,0 +1,258 @@
+id	label	value	unit	page	formula	tol
+# Revolut Group Holdings Ltd, Annual Report 2025. page = printed page (= PDF page). tol "-" marks a vault estimate.
+# --- Headlines (pp. 4, 7, 9, 10)
+customers	مشتری خرد، پایان ۲۰۲۵	68.3	M	4
+customers_2024	مشتری خرد، پایان ۲۰۲۴	52.5	M	4
+customer_growth	رشد مشتری خرد	30	%	4	(customers / customers_2024 - 1) * 100	1
+business_customers	مشتری تجاری، پایان ۲۰۲۵	767	k	4
+business_customers_2024	مشتری تجاری، پایان ۲۰۲۴	578	k	4
+business_customer_growth	رشد مشتری تجاری	33	%	4	(business_customers / business_customers_2024 - 1) * 100	1
+new_customers	مشتری تازه در ۲۰۲۵	16	M	9	customers - customers_2024	0.3
+retail_volume	حجم تراکنش خرد	986	£bn	4
+retail_volume_2024	حجم تراکنش خرد ۲۰۲۴	589	£bn	4
+retail_volume_growth	رشد حجم تراکنش خرد	67	%	4	(retail_volume / retail_volume_2024 - 1) * 100	1
+business_volume	حجم تراکنش تجاری	277	£bn	4
+business_volume_growth	رشد حجم تراکنش تجاری	56	%	4
+total_volume	حجم کل تراکنش، خرد و تجاری	1.3	£tn	9	(retail_volume + business_volume) / 1000	0.05
+total_volume_growth	رشد حجم کل تراکنش	65	%	9
+primary_growth	رشد مشتریانی که Revolut را بانک اصلی می‌دانند	45	%	9
+valuation	ارزش ضمنی در فروش ثانویه‌ی سهام	75	$bn	7
+risk_staff_growth	رشد کارکنان ریسک و انطباق	42	%	7
+lending_markets	کشورهایی که وام، کارت اعتباری یا BNPL دارند	13		9
+invest_plan	برنامه‌ی سرمایه‌گذاری پنج سال آینده	10	£bn	9
+# --- Income statement, £m (p. 96)
+fee_income	درآمد کارمزدی	3,429.2	£m	96
+interest_income	درآمد بهره	974.2	£m	96
+other_income	سایر درآمد	112.4	£m	96
+revenue	درآمد	4,515.8	£m	96	fee_income + interest_income + other_income	0.2
+fee_expense	هزینه‌ی کارمزد	767.2	£m	96
+interest_expense	هزینه‌ی بهره	83.0	£m	96
+credit_loss_lending	زیان اعتباری محصول‌های وام	61.2	£m	96
+credit_loss_other	زیان اعتباری محصول‌های غیر وام	19.9	£m	96
+other_opex_cos	سایر هزینه‌های عملیاتی در بهای تمام‌شده	66.7	£m	96
+cost_of_sales	بهای تمام‌شده	998.1	£m	96	fee_expense + interest_expense + credit_loss_lending + credit_loss_other + other_opex_cos	0.2
+gross_profit	سود ناخالص	3,517.6	£m	96	revenue - cost_of_sales	0.2
+admin_expenses	هزینه‌ی اداری	1,804.4	£m	96
+pbt	سود پیش از مالیات	1,713.3	£m	96	gross_profit - admin_expenses	0.2
+tax	مالیات بر درآمد	408.6	£m	96
+net_profit	سود خالص	1,304.6	£m	96	pbt - tax	0.2
+fee_income_2024	درآمد کارمزدی ۲۰۲۴	2,216.8	£m	96
+interest_income_2024	درآمد بهره ۲۰۲۴	790.2	£m	96
+other_income_2024	سایر درآمد ۲۰۲۴	83.0	£m	96
+revenue_2024	درآمد ۲۰۲۴	3,090.0	£m	96	fee_income_2024 + interest_income_2024 + other_income_2024	0.2
+cost_of_sales_2024	بهای تمام‌شده ۲۰۲۴	600.9	£m	96
+gross_profit_2024	سود ناخالص ۲۰۲۴	2,489.1	£m	96	revenue_2024 - cost_of_sales_2024	0.2
+admin_expenses_2024	هزینه‌ی اداری ۲۰۲۴	1,400.4	£m	96
+pbt_2024	سود پیش از مالیات ۲۰۲۴	1,088.7	£m	96	gross_profit_2024 - admin_expenses_2024	0.2
+tax_2024	مالیات ۲۰۲۴	298.3	£m	96
+net_profit_2024	سود خالص ۲۰۲۴	790.4	£m	96	pbt_2024 - tax_2024	0.2
+revenue_growth	رشد درآمد	46	%	7	(revenue / revenue_2024 - 1) * 100	1
+gross_profit_growth	رشد سود ناخالص	41	%	96	(gross_profit / gross_profit_2024 - 1) * 100	1
+admin_growth	رشد هزینه‌ی اداری	29	%	96	(admin_expenses / admin_expenses_2024 - 1) * 100	1
+pbt_growth	رشد سود پیش از مالیات	57	%	4	(pbt / pbt_2024 - 1) * 100	1
+net_profit_growth	رشد سود خالص	65	%	96	(net_profit / net_profit_2024 - 1) * 100	1
+gross_margin	حاشیه‌ی ناخالص	78	%	199	gross_profit / revenue * 100	1
+gross_margin_2024	حاشیه‌ی ناخالص ۲۰۲۴	81	%	199	gross_profit_2024 / revenue_2024 * 100	1
+pbt_margin	حاشیه‌ی PBT	37.9	%	199	pbt / revenue * 100
+pbt_margin_2024	حاشیه‌ی PBT ۲۰۲۴	35.2	%	199	pbt_2024 / revenue_2024 * 100
+net_margin	حاشیه‌ی سود خالص	28.9	%	96	net_profit / revenue * 100	-
+tax_rate	نرخ مؤثر مالیات	23.9	%	96	tax / pbt * 100	-
+tax_rate_2024	نرخ مؤثر مالیات ۲۰۲۴	27.4	%	96	tax_2024 / pbt_2024 * 100	-
+uk_tax_rate	نرخ اسمی مالیات بریتانیا	25	%	127
+# --- Revenue mix (pp. 13, 122, 200)
+card_fees	کارمزد کارت	1,003.9	£m	122
+subscriptions	اشتراک	708.5	£m	122
+wealth	ثروت	663.5	£m	122
+fx	تبدیل ارز	605.8	£m	122
+rewards_rev	برنامه‌ی پاداش	192.8	£m	122
+other_fees	سایر کارمزدها	254.8	£m	122
+fee_lines_sum	جمع خطوط کارمزد	3,429.2	£m	122	card_fees + subscriptions + wealth + fx + rewards_rev + other_fees	0.2
+fee_share	سهم درآمد کارمزدی	76	%	13	fee_income / revenue * 100	1
+fee_share_2024	سهم درآمد کارمزدی ۲۰۲۴	71.7	%	13	fee_income_2024 / revenue_2024 * 100	-
+card_share	سهم کارت در درآمد	22.2	%	13	card_fees / revenue * 100
+interest_share	سهم بهره در درآمد	21.6	%	13	interest_income / revenue * 100
+subs_share	سهم اشتراک در درآمد	15.7	%	13	subscriptions / revenue * 100
+wealth_share	سهم ثروت در درآمد	14.7	%	13	wealth / revenue * 100
+fx_share	سهم FX در درآمد	13.4	%	13	fx / revenue * 100
+business_revenue	درآمد مشتریان تجاری	707.7	£m	200
+business_revenue_2024	درآمد مشتریان تجاری ۲۰۲۴	463.1	£m	200
+business_revenue_growth	رشد درآمد مشتریان تجاری	53	%	7	(business_revenue / business_revenue_2024 - 1) * 100	1
+business_share	سهم مشتریان تجاری از درآمد	16	%	200	business_revenue / revenue * 100	1
+lines_over_100m	خط محصول با بیش از ۱۰۰ میلیون پوند درآمد	11		13
+fee_uk	درآمد کارمزدی بریتانیا	840.2	£m	122
+fee_europe	درآمد کارمزدی اروپا بدون بریتانیا	2,436.7	£m	122
+fee_row	درآمد کارمزدی بقیه‌ی جهان	152.3	£m	122
+fee_regions_sum	جمع درآمد کارمزدی مناطق	3,429.2	£m	122	fee_uk + fee_europe + fee_row	0.2
+fee_row_share	سهم بقیه‌ی جهان از درآمد کارمزدی	4.4	%	122	fee_row / fee_income * 100	-
+# --- Per customer and per employee (vault estimates)
+rev_per_customer	درآمد به‌ازای میانگین مشتری خرد	74.8	£	4	revenue / ((customers + customers_2024) / 2)	-
+rev_per_customer_end	درآمد به‌ازای مشتری خرد پایان سال	66.1	£	4	revenue / customers	-
+rev_per_customer_end_2024	درآمد به‌ازای مشتری خرد پایان ۲۰۲۴	58.9	£	4	revenue_2024 / customers_2024	-
+rev_per_retail_volume	درآمد به حجم تراکنش خرد	0.46	%	4	revenue / (retail_volume * 1000) * 100	-
+rev_per_retail_volume_2024	درآمد به حجم تراکنش خرد ۲۰۲۴	0.52	%	4	revenue_2024 / (retail_volume_2024 * 1000) * 100	-
+card_per_volume	کارمزد کارت به حجم تراکنش خرد	0.10	%	122	card_fees / (retail_volume * 1000) * 100	-
+avg_employees	میانگین کارکنان در سال	10,909		126
+avg_employees_2024	میانگین کارکنان ۲۰۲۴	9,932		126
+employees_end	کارکنان پایان سال	12,200		126
+employees_end_2024	کارکنان پایان ۲۰۲۴	10,133		126
+rev_per_employee	درآمد به‌ازای میانگین کارمند	414	£k	126	revenue / avg_employees * 1000	-
+rev_per_employee_2024	درآمد به‌ازای میانگین کارمند ۲۰۲۴	311	£k	126	revenue_2024 / avg_employees_2024 * 1000	-
+# --- RevPoints (pp. 122, 124)
+revpoints_issued	امتیاز RevPoints صادرشده	390	£m	122
+revpoints_redeemed	امتیاز RevPoints مصرف‌شده	233	£m	122
+revpoints_liability	بدهی قرارداد RevPoints، پایان سال	263	£m	122
+revpoints_liability_2024	بدهی قرارداد RevPoints، پایان ۲۰۲۴	100	£m	122
+rewards_cost	هزینه‌ی مصرف پاداش	123.0	£m	124
+rewards_cost_2024	هزینه‌ی مصرف پاداش ۲۰۲۴	19.3	£m	124
+rewards_net	درآمد پاداش منهای هزینه‌ی مصرف پاداش	69.8	£m	124	rewards_rev - rewards_cost	-
+# --- Interest (pp. 123, 124)
+int_cash	بهره‌ی نقد و موجودی نزد بانک‌ها	448.4	£m	123
+int_treasury	بهره‌ی اوراق treasury به بهای تمام‌شده	361.1	£m	123
+int_loans	بهره‌ی وام به مشتریان	151.4	£m	123
+int_other	سایر درآمد بهره، اوراق FVOCI و swap	13.3	£m	123
+int_sum	جمع منبع‌های درآمد بهره	974.2	£m	123	int_cash + int_treasury + int_loans + int_other	0.2
+int_cash_2024	بهره‌ی نقد و موجودی نزد بانک‌ها ۲۰۲۴	526.9	£m	123
+int_treasury_2024	بهره‌ی اوراق treasury ۲۰۲۴	170.5	£m	123
+int_loans_2024	بهره‌ی وام ۲۰۲۴	74.1	£m	123
+int_vaults	بهره‌ی پرداختی به savings vault	72.7	£m	123
+int_vaults_2024	بهره‌ی پرداختی به savings vault در ۲۰۲۴	14.4	£m	123
+nii	درآمد خالص بهره	891.2	£m	123	interest_income - interest_expense	0.2
+nii_2024	درآمد خالص بهره ۲۰۲۴	747.5	£m	123
+fx_swap_yield	بازده خالص swapهای ارزی در سایر درآمد	104.7	£m	124
+fx_swap_share	سهم swap ارزی از سایر درآمد	93	%	124	fx_swap_yield / other_income * 100	-
+nii_up200	اثر ۲۰۰ واحد پایه افزایش نرخ بر NII	471	£m	193
+nii_down200	اثر ۲۰۰ واحد پایه کاهش نرخ بر NII	-467	£m	193
+nii_sens_2024	اثر ۲۰۰ واحد پایه بر NII در ۲۰۲۴	312	£m	193
+eve_up200	اثر ۲۰۰ واحد پایه افزایش نرخ بر EVE	52	£m	193
+eve_down200	اثر ۲۰۰ واحد پایه کاهش نرخ بر EVE	-137	£m	193
+down200_pbt	اثر کاهش ۲۰۰ واحد پایه به PBT	-27	%	193	nii_down200 / pbt * 100	-
+fx_stress	زیان آزمون تنش ارزی ده‌روزه	57.7	£m	193
+fx_stress_2024	زیان آزمون تنش ارزی ده‌روزه ۲۰۲۴	42.2	£m	193
+# --- Costs and APMs (pp. 125, 126, 199, 200)
+staff_costs	هزینه‌ی کارکنان	922.2	£m	125
+marketing	تبلیغات و بازاریابی	528.8	£m	125
+it_costs	IT و ارتباطات	88.9	£m	125
+vat	VAT غیرقابل‌برگشت	57.8	£m	125
+legal	حقوقی و مشاوره	38.8	£m	125
+admin_other	سایر خطوط اداری	167.8	£m	125	admin_expenses - staff_costs - marketing - it_costs - vat - legal	0.2
+staff_costs_2024	هزینه‌ی کارکنان ۲۰۲۴	794.0	£m	125
+marketing_2024	تبلیغات و بازاریابی ۲۰۲۴	359.2	£m	125
+marketing_growth	رشد بودجه‌ی بازاریابی	47	%	14	(marketing / marketing_2024 - 1) * 100	1
+marketing_ratio	بازاریابی به درآمد	11.7	%	125	marketing / revenue * 100	-
+marketing_ratio_2024	بازاریابی به درآمد ۲۰۲۴	11.6	%	125	marketing_2024 / revenue_2024 * 100	-
+sales_staff	هزینه‌ی کارکنان فروش	130.0	£m	200
+sales_staff_2024	هزینه‌ی کارکنان فروش ۲۰۲۴	103.4	£m	200
+admin_ex_sm	هزینه‌ی اداری بدون فروش و بازاریابی	1,145.5	£m	200	admin_expenses - marketing - sales_staff	0.2
+admin_ex_sm_2024	هزینه‌ی اداری بدون فروش و بازاریابی ۲۰۲۴	937.8	£m	200	admin_expenses_2024 - marketing_2024 - sales_staff_2024	0.2
+efficiency_ratio	efficiency ratio	33	%	199	admin_ex_sm / gross_profit * 100	1
+efficiency_ratio_2024	efficiency ratio در ۲۰۲۴	38	%	199	admin_ex_sm_2024 / gross_profit_2024 * 100	1
+cost_income	هزینه‌ی اداری به درآمد	40	%	96	admin_expenses / revenue * 100	-
+salaries	حقوق و دستمزد	577	£m	126
+sbp	پرداخت مبتنی بر سهم	192.8	£m	200
+sbp_staff_share	سهم پرداخت مبتنی بر سهم از هزینه‌ی کارکنان	21	%	126	sbp / staff_costs * 100	-
+rnd	هزینه‌ی تحقیق و توسعه‌ی مستقیم	198	£m	125
+da	استهلاک	18.3	£m	200
+adj_ebitda	Adjusted EBITDA	1,924.4	£m	200	net_profit + tax + da + sbp	0.2
+adj_ebitda_2024	Adjusted EBITDA ۲۰۲۴	1,287	£m	200
+adj_ebitda_margin	Adjusted EBITDA به درآمد	42.6	%	200	adj_ebitda / revenue * 100	-
+adj_ebitda_margin_2024	Adjusted EBITDA به درآمد ۲۰۲۴	41.7	%	200	adj_ebitda_2024 / revenue_2024 * 100	-
+# --- Customer balances (pp. 4, 144, 199, 200)
+bank_accounts	حساب‌های بانکی مشتریان	27,194.3	£m	144
+e_money	e-money در گردش	8,948.6	£m	144
+deposits	سپرده‌ی مشتریان	36,142.9	£m	200	bank_accounts + e_money	0.2
+bank_accounts_2024	حساب‌های بانکی مشتریان ۲۰۲۴	14,847	£m	144
+e_money_2024	e-money در ۲۰۲۴	7,499	£m	144
+deposits_2024	سپرده‌ی مشتریان ۲۰۲۴	22,346.0	£m	144	bank_accounts_2024 + e_money_2024	0.5
+bank_share	سهم حساب بانکی از سپرده	75	%	144	bank_accounts / deposits * 100	1
+bank_share_2024	سهم حساب بانکی از سپرده ۲۰۲۴	66	%	144	bank_accounts_2024 / deposits_2024 * 100	1
+partner_savings	پس‌انداز نزد شرکا و Flexible Cash Funds	14,040	£m	200
+customer_balances	کل موجودی مشتریان	50,182.9	£m	200	deposits + partner_savings	0.2
+customer_balances_2024	کل موجودی مشتریان ۲۰۲۴	30.2	£bn	4
+balances_growth	رشد کل موجودی مشتریان	66	%	4	(customer_balances / 1000 / customer_balances_2024 - 1) * 100	1
+off_bs_share	سهم بیرون از ترازنامه در کل موجودی	28	%	200	partner_savings / customer_balances * 100	-
+balance_per_customer	کل موجودی به‌ازای مشتری خرد	735	£	4	customer_balances / customers	-
+# --- Balance sheet, £m (pp. 97, 131, 132, 144)
+cash	نقد و معادل نقد	21,021.7	£m	97
+treasury	سرمایه‌گذاری‌های treasury	17,614.3	£m	97
+loans_net	وام خالص به مشتریان	2,150.1	£m	97
+commodities	کالا، بیشترش فلزات گران‌بهای مشتریان	739	£m	97
+other_assets	دریافتنی‌ها و سایر دارایی‌ها	1,499	£m	97	total_assets - cash - treasury - loans_net - commodities	0.5
+total_assets	کل دارایی‌ها	43,024.4	£m	97
+cash_2024	نقد و معادل نقد ۲۰۲۴	15,905.6	£m	97
+treasury_2024	سرمایه‌گذاری‌های treasury ۲۰۲۴	7,846.0	£m	97
+loans_net_2024	وام خالص ۲۰۲۴	979.4	£m	97
+total_assets_2024	کل دارایی‌ها ۲۰۲۴	25,846	£m	97
+assets_growth	رشد ترازنامه	66	%	14	(total_assets / total_assets_2024 - 1) * 100	1
+liquid_share	سهم نقد و treasury از دارایی‌ها	90	%	14	(cash + treasury) / total_assets * 100	1
+cust_liabilities	بدهی به مشتریان	36,880	£m	97
+total_liabilities	کل بدهی‌ها	38,131	£m	97
+equity	حقوق صاحبان سهام	4,893.8	£m	97	total_assets - total_liabilities	0.5
+equity_2024	حقوق صاحبان سهام ۲۰۲۴	2,569.3	£m	97
+equity_to_assets	حقوق صاحبان سهام به دارایی	11.4	%	97	equity / total_assets * 100	-
+equity_to_assets_2024	حقوق صاحبان سهام به دارایی ۲۰۲۴	9.9	%	97	equity_2024 / total_assets_2024 * 100	-
+roe	بازده حقوق صاحبان سهام روی میانگین	35.0	%	97	net_profit / ((equity + equity_2024) / 2) * 100	-
+central_bank	نقد نزد بانک‌های مرکزی	13.7	£bn	131
+central_bank_2024	نقد نزد بانک‌های مرکزی ۲۰۲۴	9.0	£bn	131
+reverse_repo	reverse repo	8,587	£m	132
+debt_securities	اوراق بدهی به بهای تمام‌شده	6,918	£m	132
+gov_loans	وام به دولت‌ها	2,007	£m	132
+reverse_repo_2024	reverse repo در ۲۰۲۴	2,282	£m	132
+fvoci_2024	اوراق دولتی FVOCI در ۲۰۲۴	859	£m	132
+fvoci	اوراق دولتی FVOCI	2	£m	132
+# --- Spread on the balance sheet (vault estimates on average balances, pp. 96, 97, 123, 144)
+asset_yield	بازده دارایی‌های بهره‌ده	3.0	%	123	interest_income / ((cash + treasury + loans_net + cash_2024 + treasury_2024 + loans_net_2024) / 2) * 100	-
+nim	حاشیه‌ی خالص بهره	2.7	%	123	nii / ((cash + treasury + loans_net + cash_2024 + treasury_2024 + loans_net_2024) / 2) * 100	-
+deposit_cost	هزینه‌ی بهره‌ی سپرده	0.28	%	123	interest_expense / ((deposits + deposits_2024) / 2) * 100	-
+# --- Liquidity (pp. 101, 190)
+demand_liabilities	بدهی‌های مالی عندالمطالبه	36,888	£m	190
+assets_3m	دارایی‌های مالی عندالمطالبه و تا سه ماه	27,722	£m	190
+fin_assets	کل دارایی‌های مالی	41,883	£m	190
+assets_3m_share	سهم دارایی مالی عندالمطالبه و تا سه ماه	66	%	190	assets_3m / fin_assets * 100	1
+gap_3m	شکاف تجمعی تا سه ماه	-9,718	£m	190
+op_cash	نقد خالص از عملیات	13,418	£m	101
+inv_cash	نقد خالص در سرمایه‌گذاری	-9,429	£m	101
+fin_cash	نقد خالص از تأمین مالی	651	£m	101
+fx_cash	اثر نرخ ارز بر نقد	476	£m	101
+cash_change	تغییر نقد	5,116	£m	101	op_cash + inv_cash + fin_cash + fx_cash	1
+treasury_bought	خرید اوراق treasury	35.1	£bn	101
+treasury_matured	سررسید اوراق treasury	25.7	£bn	101
+# --- Equity bridge (p. 99)
+oci	سایر سود جامع	57	£m	99
+share_moves	جابه‌جایی سهام	648	£m	99
+sbp_equity	پرداخت مبتنی بر سهم و اثر مالیاتی در حقوق صاحبان سهام	316	£m	99
+equity_bridge	حقوق صاحبان سهام پایان سال از پل	4,894	£m	99	equity_2024 + net_profit + oci + share_moves + sbp_equity	2
+profit_share_of_equity_rise	سهم سود خالص از افزایش حقوق صاحبان سهام	56	%	99	net_profit / (equity - equity_2024) * 100	1
+# --- Credit (pp. 96, 123, 140, 175–177, 200)
+consumer_loans	وام مصرفی	1,919	£m	140
+mortgages	وام مسکن	88	£m	140
+credit_cards	کارت اعتباری	235	£m	140
+gross_loans	وام ناخالص به مشتریان	2,242.2	£m	140	consumer_loans + mortgages + credit_cards	0.5
+consumer_loans_2024	وام مصرفی ۲۰۲۴	927	£m	140
+mortgages_2024	وام مسکن ۲۰۲۴	1	£m	140
+credit_cards_2024	کارت اعتباری ۲۰۲۴	93	£m	140
+gross_loans_2024	وام ناخالص ۲۰۲۴	1,021.2	£m	140	consumer_loans_2024 + mortgages_2024 + credit_cards_2024	0.5
+loan_growth	رشد وام ناخالص	120	%	14	(gross_loans / gross_loans_2024 - 1) * 100	1
+personal_loans	وام شخصی بدون وثیقه	1,832	£m	140
+bnpl	BNPL	9	£m	140
+ecl_allowance	ذخیره‌ی زیان اعتباری وام	92.0	£m	140
+ecl_coverage	پوشش ECL روی وام	4.1	%	14	ecl_allowance / gross_loans * 100
+ltd_ratio	نسبت وام به سپرده	6.2	%	200	gross_loans / deposits * 100
+ltd_ratio_2024	نسبت وام به سپرده ۲۰۲۴	4.6	%	200	gross_loans_2024 / deposits_2024 * 100
+loan_yield	بازده وام	9.3	%	123	int_loans / ((gross_loans + gross_loans_2024) / 2) * 100	-
+cost_of_risk	هزینه‌ی ریسک وام	3.8	%	96	credit_loss_lending / ((gross_loans + gross_loans_2024) / 2) * 100	-
+risk_adj_loan_yield	بازده وام پس از ریسک	5.5	%	96	loan_yield - cost_of_risk	-
+stage1_share	سهم مرحله‌ی ۱، وام مصرفی و مسکن	84.4	%	175
+stage2_share	سهم مرحله‌ی ۲، وام مصرفی و مسکن	13.1	%	175
+stage3_share	سهم مرحله‌ی ۳، وام مصرفی و مسکن	2.5	%	175
+stage2_share_2024	سهم مرحله‌ی ۲ در ۲۰۲۴	10.5	%	177
+stage3_share_2024	سهم مرحله‌ی ۳ در ۲۰۲۴	2.1	%	177
+stage3_coverage	پوشش مرحله‌ی ۳	77.3	%	175
+mortgage_ltv	LTV میانگین وام مسکن	55.7	%	175
+mortgage_ltv_2024	LTV میانگین وام مسکن ۲۰۲۴	70.2	%	175
+cc_coverage	پوشش کل کارت اعتباری	5.9	%	176
+cc_coverage_2024	پوشش کل کارت اعتباری ۲۰۲۴	7.1	%	177
+negative_balances	موجودی منفی مشتریان، ناخالص	23	£m	176
+negative_coverage	پوشش موجودی منفی	69	%	176
+# --- Capital (p. 14)
+capital	منابع سرمایه، همه CET1	4.9	£bn	14
+capital_2024	منابع سرمایه ۲۰۲۴	2.6	£bn	14

@@ -189,6 +189,49 @@
     });
   }
 
+  /* ---------- report pages: the map marks the section being read ---------- */
+
+  function reportSpy() {
+    var nav = document.querySelector(".report-nav");
+    if (!nav) return;
+    var links = Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']"));
+    var items = links.map(function (a) {
+      var id = a.getAttribute("href").slice(1);
+      try { id = decodeURIComponent(id); } catch (e) { /* keep it as written */ }
+      return { a: a, el: document.getElementById(id), top: a.parentNode.parentNode.closest("li") || a.parentNode };
+    }).filter(function (x) { return x.el; });
+    if (!items.length) return;
+    var box = nav.querySelector("details") || nav;
+    var current = null, ticking = false;
+    function mark() {
+      ticking = false;
+      var line = Math.min(window.innerHeight * 0.3, 160), hit = items[0];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].el.getBoundingClientRect().top <= line) hit = items[i]; else break;
+      }
+      /* at the very bottom the last heading may never reach the line */
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) hit = items[items.length - 1];
+      if (hit === current) return;
+      if (current) {
+        current.a.removeAttribute("aria-current");
+        if (current.top) current.top.classList.remove("in-view");
+      }
+      current = hit;
+      hit.a.setAttribute("aria-current", "location");
+      if (hit.top) hit.top.classList.add("in-view");
+      /* keep the marked link visible inside the sticky map, without moving the page */
+      if (nav.scrollHeight > nav.clientHeight && box.open !== false) {
+        var r = hit.a.getBoundingClientRect(), n = nav.getBoundingClientRect();
+        if (r.top < n.top + 24 || r.bottom > n.bottom - 24) nav.scrollTop += r.top - n.top - n.height / 3;
+      }
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(mark); }
+    }, { passive: true });
+    window.addEventListener("resize", mark);
+    mark();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     diagrams.init();
     quizzes();
@@ -196,6 +239,17 @@
     var isLesson = document.body.classList.contains("lesson");
     if (isLesson) lesson();
     else { hubs(); diagrams.render(document); }
+    /* a report page's map starts folded on a narrow screen, where it sits above the text */
+    var map = document.querySelector(".report-nav details");
+    if (map && window.matchMedia("(max-width: 900px)").matches) map.removeAttribute("open");
+    reportSpy();
+    /* the metric tree: open or fold every branch at once */
+    Array.prototype.forEach.call(document.querySelectorAll(".mtree [data-mtree]"), function (b) {
+      b.addEventListener("click", function () {
+        var open = b.getAttribute("data-mtree") === "open";
+        Array.prototype.forEach.call(b.closest(".mtree").querySelectorAll("details"), function (d) { d.open = open; });
+      });
+    });
     new MutationObserver(function () {
       all.forEach(sendTheme);
       diagrams.reset(isLesson ? document.querySelector(".slide:not([hidden])") : document);

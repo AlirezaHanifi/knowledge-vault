@@ -10,7 +10,8 @@ generates, with no dependencies beyond the standard library:
   books/<slug>/chapters/NN-*.html   one interactive lesson per chapter note
   books/<slug>/framework.html       a book's own analytical framework, from framework.md (optional)
   books/<slug>/index.html           the book hub (chapters, simulations, labs, glossary)
-  index.html                        the library (every book)
+  reports/<sector>/…/index.html     company pages for financial reports (scripts/reports.py)
+  index.html                        the library (every book, then the report sectors)
 
 Generated files are committed so the site opens straight from disk.
 Never edit them by hand — change the Markdown and rebuild.
@@ -1009,7 +1010,7 @@ def render_library(books: list[Book]) -> str:
     <p class="eyebrow" lang="en">Knowledge Vault</p>
     <h1>{LIB["h1"]}</h1>
     <p class="lede">{LIB["lede"]}</p>
-  </section>{groups}
+  </section>{groups}{reports_library()}
   <p class="footer">{LIB["footer"]}</p>
 </main>"""
     return page(title="Knowledge Vault", description=LIB["desc"], root="", lang="fa",
@@ -1018,9 +1019,22 @@ def render_library(books: list[Book]) -> str:
 
 # ---------------------------------------------------------------- driver
 
+def reports_module():
+    """scripts/reports.py renders the financial reports with this module's Markdown renderer."""
+    sys.modules.setdefault("build", sys.modules[__name__])
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import reports
+    return reports
+
+
+def reports_library() -> str:
+    return reports_module().library_html()
+
+
 def outputs() -> dict[Path, str]:
     books = [Book(p.parent) for p in sorted(BOOKS.glob("*/README.md"))]
     out: dict[Path, str] = {ROOT / "index.html": render_library(books)}
+    out.update(reports_module().outputs())
     for b in books:
         out[b.folder / "index.html"] = render_book(b)
         if b.framework:

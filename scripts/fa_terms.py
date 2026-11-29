@@ -47,7 +47,10 @@ def rules() -> list[tuple[re.Pattern, str, set[str] | None]]:
 
 
 def persian_books() -> list[Path]:
-    return [d for d in sorted((ROOT / "books").iterdir())
+    """Persian books, plus the report sectors and companies (reports/<sector>/<company>/)."""
+    dirs = [*sorted((ROOT / "books").iterdir()), *sorted((ROOT / "reports").glob("*/")),
+            *sorted((ROOT / "reports").glob("*/*/"))]
+    return [d for d in dirs
             if (d / "README.md").exists() and re.search(r"^lang:\s*fa\s*$", (d / "README.md").read_text(encoding="utf-8"), re.M)]
 
 
