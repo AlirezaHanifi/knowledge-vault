@@ -966,14 +966,14 @@ def render_book(book: Book) -> str:
 # The library groups its sources by `kind` in the book front matter: `book` (the default) or `articles`.
 LIB = {
     "h1": "کتاب‌های فنی را با انجام دادن یاد بگیرید",
-    "lede": "هر منبع به مجموعه‌ای از درس تبدیل می‌شود: یادداشت‌های امانت‌دار با ارجاع به صفحه، نمودار، شبیه‌سازی تعاملی و خودسنجی، به‌همراه آزمایش‌های کوچکی که می‌توانید اجرا کنید. همه چیز بدون اینترنت و مستقیم از روی دیسک کار می‌کند.",
+    "lede": "هر کتاب و مجموعه‌ی مقاله به درس‌هایی با یادداشت‌های ارجاع‌دار، نمودار، شبیه‌سازی تعاملی، خودسنجی و آزمایش‌های کوچک اجرایی تبدیل می‌شود، و هر گزارش مالی به صفحه‌ای از متریک‌ها با درخت، تعریف و نمودار. همه چیز بدون اینترنت و مستقیم از روی دیسک کار می‌کند.",
     "groups": {"book": "کتاب‌ها", "articles": "مقالات"},
     "notes": {
         "book": "کتاب‌های فنی، فصل به فصل: هر فصل یک درس با یادداشت‌های ارجاع‌دار، شبیه‌سازی و خودسنجی دارد.",
         "articles": "مجموعه‌های نوشته‌ی وب، نوشته به نوشته: هر نوشته یک درس است و ارجاع‌ها به عنوان بخش‌های خود نوشته‌اند، چون شماره‌ی صفحه ندارند.",
     },
     "units": {"book": "درس", "articles": "نوشته"},
-    "sims": "شبیه‌سازی", "labs": "آزمایش",
+    "sims": "شبیه‌سازی", "labs": "آزمایش", "sources": "منبع", "companies": "شرکت", "jump": "بخش‌های کتابخانه",
     "edition": "ویراست {ed}", "pages": "{n} صفحه", "series": "مجموعه‌ی نوشته‌ها",
     "desc": "درس‌ها، شبیه‌سازی‌ها و آزمایش‌های تعاملی برای کتاب‌ها و مقالات فنی.",
     "footer": "این صفحه با <code>scripts/build.py</code> از Markdown ساخته می‌شود. برای افزودن کتاب یا فصل <a href=\"AGENTS.md\">AGENTS.md</a> را ببینید.",
@@ -991,7 +991,7 @@ def library_card(b: "Book") -> str:
         facts = [LIB["edition"].format(ed=FA_ORDINALS.get(ed, ed)) if ed else "", num(m.get("year") or "", "fa"),
                  m.get("publisher") or "", LIB["pages"].format(n=num(m["pages"], "fa")) if m.get("pages") else ""]
     return (f'<li><a class="card book-card" href="{b.rel}/index.html">'
-            + (f'<img class="cover" src="{b.rel}/{esc(cover)}" alt="" width="120">' if cover else "") +
+            + (f'<span class="cover-frame"><img class="cover" src="{b.rel}/{esc(cover)}" alt="" width="120" loading="lazy"></span>' if cover else "") +
             '<span class="book-info">'
             f'<span class="card-ch" lang="en">{esc(" · ".join(m.get("authors") or []))}</span>'
             f'<span class="card-title" lang="en">{esc(m["title"])}</span>'
@@ -1001,21 +1001,33 @@ def library_card(b: "Book") -> str:
 
 
 def render_library(books: list[Book]) -> str:
-    groups = ""
+    groups = []
     for kind, heading in LIB["groups"].items():
         chosen = [b for b in books if b.kind == kind]
-        if not chosen:
-            continue
-        cards = "".join(library_card(b) for b in chosen)
-        groups += (f'\n  <h2 id="{slugify(heading)}">{heading}</h2>'
-                   f'\n  <p class="section-note">{LIB["notes"][kind]}</p>'
-                   f'\n  <ul class="cards library">{cards}</ul>')
-    body = f"""<main class="page hub" id="main">
-  <section class="hero">
+        if chosen:
+            groups.append({"title": heading, "count": len(chosen), "note": LIB["notes"][kind],
+                           "cards": "".join(library_card(b) for b in chosen)})
+    report_groups = reports_module().library_groups()
+    groups += report_groups
+    tally = ((len(books), LIB["sources"]), (sum(len(b.chapters) for b in books), LIB["units"]["book"]),
+             (sum(len(b.widget_pages()) for b in books), LIB["sims"]), (sum(len(b.labs()) for b in books), LIB["labs"]),
+             (sum(g["count"] for g in report_groups), LIB["companies"]))
+    tally_html = "".join(f'<div><dt>{label}</dt><dd>{num(n, "fa")}</dd></div>' for n, label in tally if n)
+    jump = "".join(f'<a href="#{slugify(g["title"])}">{esc(g["title"])} <b>{num(g["count"], "fa")}</b></a>' for g in groups)
+    shelves = "".join(f"""
+  <section class="shelf" aria-labelledby="{slugify(g["title"])}">
+    <div class="shelf-head"><h2 id="{slugify(g["title"])}">{esc(g["title"])}</h2><span class="shelf-count">{num(g["count"], "fa")}</span></div>
+    <p class="section-note">{g["note"]}</p>
+    <ul class="cards library">{g["cards"]}</ul>
+  </section>""" for g in groups)
+    body = f"""<main class="page hub home" id="main">
+  <section class="home-hero">
     <p class="eyebrow" lang="en">Knowledge Vault</p>
     <h1>{LIB["h1"]}</h1>
     <p class="lede">{LIB["lede"]}</p>
-  </section>{groups}{reports_library()}
+    <dl class="tally">{tally_html}</dl>
+    <nav class="jump" aria-label="{LIB["jump"]}">{jump}</nav>
+  </section>{shelves}
   <p class="footer">{LIB["footer"]}</p>
 </main>"""
     return page(title="Knowledge Vault", description=LIB["desc"], root="", lang="fa",
@@ -1030,10 +1042,6 @@ def reports_module():
     sys.path.insert(0, str(ROOT / "scripts"))
     import reports
     return reports
-
-
-def reports_library() -> str:
-    return reports_module().library_html()
 
 
 def outputs() -> dict[Path, str]:
