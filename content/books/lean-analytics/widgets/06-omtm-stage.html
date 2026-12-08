@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>با تغییر گلوگاه مرحله، OMTM را عوض کنید</title>
+<meta name="description" content="مرحله و metric را عوض کنید تا ببینید چرا OMTM باید مهم‌ترین ریسک فعلی را هدف بگیرد، نه اینکه یک KPI ثابت برای تمام عمر شرکت باشد. شبیه‌سازی فصل ۶ کتاب Lean Analytics.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .stage-scene:has(> .om6) { display:flex; flex-direction:column; justify-content:center; }
+  .om6 { width:100%; }
+  .om6-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+  .om6-card { min-width:0; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface-2); padding:10px 8px; text-align:right; color:var(--ink); font:inherit; }
+  .om6-card.current { border:2px solid var(--accent); background:var(--accent-soft); padding:9px 7px; }
+  .om6-card small,.om6-card span { display:block; }
+  .om6-card .om6-stage { font-size:.8rem; color:var(--ink-2); margin-bottom:5px; }
+  .om6-card strong { font-size:.92rem; display:block; margin-bottom:6px; }
+  .om6-card .om6-q { font-size:.8rem; line-height:1.55; min-height:3.8em; }
+  .om6-card .om6-metric { margin-top:8px; font-size:.8rem; font-weight:700; color:var(--accent); }
+  .om6-verdict { margin:12px 0 0; padding:9px 12px; border-radius:var(--radius-sm); background:var(--surface-2); font-size:.88rem; }
+  .om6-verdict.ok { background:var(--ok-soft); } .om6-verdict.bad { background:var(--bad-soft); }
+  @media(max-width:650px){ .om6-grid{grid-template-columns:1fr 1fr;} .om6-card .om6-q{min-height:0;} }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar"><div class="topbar-inner"><nav class="crumbs" aria-label="مسیر صفحه"><a href="../../../../index.html">کتابخانه</a><span>/</span><a href="../index.html">Lean Analytics</a><span>/</span><a href="../chapters/06-the-discipline-of-one-metric-that-matters.html">فصل ۶</a><span>/</span><span aria-current="page">انتخاب OMTM</span></nav><span data-kit-theme></span></div></header>
+<main class="page">
+<div class="stage-screen">
+<header class="stage-head"><h1>با تغییر گلوگاه مرحله، OMTM را عوض کنید</h1><p class="lede">هر مرحله یک پرسش ریسکی دارد. metric انتخابی را با پرسش همان مرحله مقایسه کنید و ببینید چرا ثبت‌نام یا CLV همیشه پاسخ درست نیستند.</p><p class="source-note">تصویری از OMTM و چهار دلیل استفاده از آن (صص. ۵۵–۶۱). ترتیب پنج مرحله از فصل‌های بعدی کتاب است؛ برچسب‌های خلاصه و انتخاب‌های مقایسه‌ای ساخت vault‌اند. پیاده‌سازی مال خود vault است.</p></header>
+<div class="sim-stage">
+<div class="stage-caption" id="caption"></div>
+<div class="stage-scene"><div class="om6"><div class="om6-grid" id="stages"></div><p class="om6-verdict" id="verdict"></p></div></div>
+<aside class="stage-side"><div class="panel"><p class="panel-title">تصمیم فعلی</p><div class="stats" id="stats"></div></div></aside>
+<div class="stage-bar" id="bar"></div>
+<div class="stage-tweak" id="tweak"><div class="tweak-group" id="stage-control"></div><div class="tweak-group" id="metric-control"></div></div>
+</div></div>
+<section class="stage-more">
+<h2>به چه چیزی دقت کنید</h2><ul class="notice-list"><li>در مرحله‌ی empathy عمداً CLV را انتخاب کنید؛ عدد مالی مهم است، اما هنوز وجود مسئله‌ی دردناک را اثبات نمی‌کند.</li><li>در revenue فقط viral coefficient را انتخاب کنید؛ رشد کاربر بدون margin و payback نمی‌گوید کسب‌وکار می‌تواند ادامه پیدا کند.</li><li>انتخاب یک metric به‌عنوان OMTM، KPIهای دیگر را حذف نمی‌کند؛ آن‌ها برای guardrail و تشخیص علت باقی می‌مانند.</li></ul>
+<h2>فهم خودتان را بسنجید</h2><div id="quiz"></div>
+<h2 class="no-embed">مرتبط</h2><ul class="related no-embed"><li><a href="../chapters/06-the-discipline-of-one-metric-that-matters.html"><small>درس</small>فصل ۶: انضباط One Metric That Matters</a></li></ul>
+<p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم، <kbd>R</kbd> از اول.</p>
+</section></main>
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function(){
+"use strict";
+var DATA=[
+ {name:"empathy",q:"آیا مسئله‌ی واقعی و دردناک وجود دارد؟",m:"evidence مسئله",why:"پیش از ساختن راه‌حل، باید شاهد نیاز واقعی را بفهمید."},
+ {name:"stickiness",q:"آیا کاربر ارزش می‌گیرد و بازمی‌گردد؟",m:"retention در cohort",why:"ثبت‌نام تازه نمی‌تواند جای استفاده‌ی منظم و بازگشت را بگیرد."},
+ {name:"virality",q:"آیا کاربر فعلی انتشار مؤثر می‌سازد؟",m:"coefficient و cycle time",why:"هم تعداد پذیرش و هم سرعت چرخه‌ی دعوت مهم‌اند."},
+ {name:"revenue",q:"آیا درآمد هزینه‌ی جذب را به‌موقع برمی‌گرداند؟",m:"CLV/CAC و payback",why:"CLV بزرگ‌تر از CAC بدون زمان بازگشت و margin کافی نیست."},
+ {name:"scale",q:"آیا رشد خالص در channel تازه سالم است؟",m:"Net Adds و economics",why:"گسترش باید رشد خالص و اقتصاد cohort را کنار هم نشان دهد."}
+];
+var cfg={stage:0,metric:3},tour,stageCtl,metricCtl;
+function fresh(){cfg={stage:0,metric:3};}
+function stat(label,value,kind){return Kit.el("div",{class:"stat"},Kit.el("span",{class:"stat-label"},label),Kit.el("span",{class:"stat-value "+(kind||"")},value));}
+function render(){
+ var mount=Kit.clear(Kit.$("#stages"));
+ DATA.forEach(function(d,i){var b=Kit.el("button",{type:"button",class:"om6-card"+(i===cfg.stage?" current":""),"aria-pressed":String(i===cfg.stage)},Kit.el("span",{class:"om6-stage"},"مرحله‌ی "+(i+1)+(i===cfg.stage?" · اکنون":"")),Kit.el("strong",null,d.name),Kit.el("span",{class:"om6-q"},d.q),Kit.el("span",{class:"om6-metric"},"OMTM پیشنهادی: "+d.m));b.addEventListener("click",function(){cfg.stage=i;render();tour.free("پرسش مرحله عوض شد: "+d.q,"")});mount.appendChild(b);});
+ var d=DATA[cfg.stage],ok=cfg.metric===cfg.stage,v=Kit.$("#verdict");v.className="om6-verdict "+(ok?"ok":"bad");v.textContent=(ok?"✓ هم‌راستا: ":"✗ ناسازگار: ")+d.why+(ok?"":" metric انتخابی «"+DATA[cfg.metric].m+"» مهم‌ترین پرسش این مرحله را پاسخ نمی‌دهد.");
+ var s=Kit.clear(Kit.$("#stats"));s.appendChild(stat("مرحله",d.name));s.appendChild(stat("metric انتخابی",DATA[cfg.metric].m));s.appendChild(stat("نتیجه",ok?"تمرکز درست":"ریسک پوشش‌داده‌نشده",ok?"ok":"bad"));s.appendChild(stat("خط success","پیش از آزمایش بنویسید"));stageCtl.set(cfg.stage);metricCtl.set(cfg.metric);
+}
+stageCtl=Kit.segmented({label:"مرحله",value:0,options:DATA.map(function(d,i){return{value:i,label:d.name};}),onChange:function(v){cfg.stage=v;render();tour.free(DATA[v].q,"")}});
+metricCtl=Kit.segmented({label:"metric برتر",value:3,options:DATA.map(function(d,i){return{value:i,label:d.m};}),onChange:function(v){cfg.metric=v;render();tour.free(v===cfg.stage?"این metric پرسش مرحله را پاسخ می‌دهد.":"این metric گلوگاه مرحله‌ی فعلی را پاسخ نمی‌دهد.",v===cfg.stage?"ok":"bad")}});
+Kit.$("#stage-control").appendChild(stageCtl.element);Kit.$("#metric-control").appendChild(metricCtl.element);
+function scene(stage,metric){return function(){cfg={stage:stage,metric:metric};};}
+tour=Kit.tour({captionMount:Kit.$("#caption"),barMount:Kit.$("#bar"),tweak:Kit.$("#tweak"),reset:fresh,render:render,interval:5500,intro:"پنج مرحله را ببینید. کارت روشن مرحله‌ی فعلی است و کادر پایین می‌گوید metric انتخابی به همان پرسش وصل است یا نه.",end:"مرحله و metric را خودتان عوض کنید؛ سپس یک خط success پیش از آزمایش برایش بنویسید.",steps:[
+ {kind:"bad",run:scene(0,3),say:"در مرحله‌ی empathy انتخاب CLV وسوسه‌انگیز اما زودهنگام است؛ اول باید evidence مسئله‌ی واقعی را پیدا کنیم (ص. ۵۶)."},
+ {kind:"ok",run:scene(0,0),say:"OMTM درست برای empathy شاهد نیاز واقعی است. تمرکز یعنی پاسخ به مهم‌ترین پرسش، نه حذف بقیه‌ی داده‌ها (صص. ۵۵–۵۸)."},
+ {kind:"ok",run:scene(1,1),say:"در stickiness، retention در cohort می‌گوید تغییر محصول واقعاً بازگشت را بهتر کرده یا فقط signup بیشتر شده است (ص. ۵۶)."},
+ {kind:"ok",run:scene(3,3),say:"در revenue، CLV/CAC باید با payback و margin خوانده شود. یک نسبت خوب با بازگشت خیلی دیر هنوز می‌تواند cash را خالی کند (صص. ۵۸–۶۱)."},
+ {kind:"bad",run:scene(4,2),say:"در scale، viral coefficient به‌تنهایی رشد خالص و economics کانال تازه را نشان نمی‌دهد؛ گلوگاه عوض شده و OMTM هم باید عوض شود (ص. ۶۱)."},
+ {kind:"ok",run:scene(4,4),say:"Net Adds و economics برای این سناریو تمرکز مناسب‌تری می‌سازند. پس از انتخاب، خط success باید از قبل روشن باشد تا نتیجه توجیه بعدی پیدا نکند (صص. ۶۰–۶۱)."}
+]});
+Kit.quiz(Kit.$("#quiz"),[
+ {q:"چرا OMTM با مرحله تغییر می‌کند؟",options:["چون metricهای قبلی باید حذف شوند","چون مهم‌ترین ریسک و پرسش تغییر می‌کند","چون benchmark هر ماه عوض می‌شود"],answer:1,explain:"OMTM مهم‌ترین پرسش مرحله‌ی فعلی را پاسخ می‌دهد (صص. ۵۵–۵۸)."},
+ {q:"انتخاب یک OMTM با KPIهای دیگر چه می‌کند؟",options:["همه را حذف می‌کند","فقط KPI مالی را نگه می‌دارد","آن‌ها را برای تشخیص و guardrail نگه می‌دارد"],answer:2,explain:"تمرکز با کمبود instrumentation فرق دارد (صص. ۵۵–۵۷)."}
+]);
+})();
+</script>
+</body></html>

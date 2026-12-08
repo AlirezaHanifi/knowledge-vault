@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بهینه‌سازی را در local maximum عوض کنید</title>
+<meta name="description" content="روز آزمایش و هدف conversion و strategy را تغییر دهید تا diminishing returns و سقف محلی را ببینید و تصمیم بگیرید ادامه‌ی optimization، تغییر OMTM یا تغییر strategy کدام منطقی است. شبیه‌سازی فصل ۲۸ کتاب Lean Analytics.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .stage-scene:has(> .dr28) { display:flex; flex-direction:column; justify-content:center; }
+  .dr28 { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(210px,.55fr); gap:14px; align-items:center; width:100%; }
+  .dr28-chart { width:100%; height:auto; max-height:230px; display:block; }
+  .dr28-legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:5px; font-size:.8rem; color:var(--ink-2); }
+  .dr28-legend b { font-weight:700; } .dr28-legend .curve { color:var(--s1); } .dr28-legend .cap { color:var(--warn); } .dr28-legend .target { color:var(--ok); }
+  .dr28-decision { padding:12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface-2); }
+  .dr28-decision.ok { background:var(--ok-soft); border-color:var(--ok); } .dr28-decision.bad { background:var(--bad-soft); border-color:var(--bad); }
+  .dr28-decision h2 { font-size:1rem; margin:0 0 8px; }
+  .dr28-decision p { margin:0 0 8px; font-size:.86rem; } .dr28-decision p:last-child { margin-bottom:0; }
+  .dr28-formula { margin:8px 0 0; font-size:.8rem; color:var(--ink-2); direction:ltr; text-align:left; }
+  @media(max-width:650px){ .dr28{grid-template-columns:1fr;} .dr28-chart{max-height:205px;} }
+  .sim-stage:has(.stage-tweak:not([hidden])) .dr28 { grid-template-columns:1fr; }
+  .sim-stage:has(.stage-tweak:not([hidden])) .dr28-chart { max-height:180px; }
+  .sim-stage:has(.stage-tweak:not([hidden])) .dr28-decision { padding:8px 10px; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar"><div class="topbar-inner"><nav class="crumbs" aria-label="مسیر صفحه"><a href="../../../../index.html">کتابخانه</a><span>/</span><a href="../index.html">Lean Analytics</a><span>/</span><a href="../chapters/28-what-to-do-when-you-dont-have-a-baseline.html">فصل ۲۸</a><span>/</span><span aria-current="page">بازده نزولی</span></nav><span data-kit-theme></span></div></header>
+<main class="page">
+<div class="stage-screen">
+<header class="stage-head"><h1>بهینه‌سازی را در local maximum عوض کنید</h1><p class="lede">نزدیک‌شدن به سقف تخمینی، دلیل خودکار ادامه‌ی کار نیست. هدف business model را روی نمودار بگذارید و ببینید چه زمانی باید به bottleneck بعدی رفت و چه زمانی همان strategy اصلاً به هدف نمی‌رسد.</p><p class="source-note">شروع حدود ۰٫۳٪، پایان ۸٫۲٪ و سقف trendline حدود ۹٪ (صص. ۳۴۷–۳۴۹). منحنی نمایی میان این نقاط و سقف ۱۴٪ برای strategy تازه مدل vault است، نه داده‌ی خام کتاب یا پیش‌بینی تضمینی؛ تغییر strategy در دنیای واقعی cohort و آزمایش تازه می‌خواهد. پیاده‌سازی مال خود vault است.</p></header>
+<div class="sim-stage">
+<div class="stage-caption" id="caption"></div>
+<div class="stage-scene"><div class="dr28"><div><svg class="dr28-chart" id="chart" role="img" aria-label="منحنی بهبود conversion در سی روز با هدف و سقف"></svg><div class="dr28-legend"><span class="curve">— conversion</span><span class="cap">— سقف strategy</span><span class="target">— هدف مدل</span><span>● روز فعلی</span></div><p class="dr28-formula">conversion = cap − (cap − 0.3) × exp(−(day − 1) / 12.16)</p></div><div class="dr28-decision" id="decision"></div></div></div>
+<aside class="stage-side"><div class="panel"><p class="panel-title">وضعیت آزمایش</p><div class="stats" id="stats"></div></div></aside>
+<div class="stage-bar" id="bar"></div>
+<div class="stage-tweak" id="tweak"><div class="tweak-group" id="day-control"></div><div class="tweak-group" id="target-control"></div><div class="tweak-group" id="strategy-control"></div></div>
+</div></div>
+<section class="stage-more">
+<h2>به چه چیزی دقت کنید</h2><ul class="notice-list"><li>روز را جلو ببرید؛ فاصله‌ی conversion تا سقف هنوز کم می‌شود، ولی بهبود هفت‌روزه کوچک‌تر و کوچک‌تر می‌شود.</li><li>هدف ۷٪ را انتخاب کنید؛ روز سی با ۸٫۲٪ از آن عبور کرده و تیم می‌تواند OMTM را به bottleneck بعدی ببرد.</li><li>هدف ۱۰٪ با سقف ۹٪ دست‌نیافتنی است. strategy فرضی تازه سقف را جابه‌جا می‌کند، ولی عددش پیش‌بینی نیست و باید با experiment تازه اثبات شود.</li></ul>
+<h2>فهم خودتان را بسنجید</h2><div id="quiz"></div>
+<h2 class="no-embed">مرتبط</h2><ul class="related no-embed"><li><a href="../chapters/28-what-to-do-when-you-dont-have-a-baseline.html"><small>درس</small>فصل ۲۸: وقتی baseline ندارید</a></li><li><a href="../lab/28-diminishing-returns/README.md"><small>آزمایش</small>محاسبه‌ی سقف و تصمیم با Python</a></li></ul>
+<p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم، <kbd>R</kbd> از اول.</p>
+</section></main>
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function(){
+"use strict";
+var DEF={day:1,target:7,strategy:"current"},cfg=Object.assign({},DEF),tour,dayCtl,targetCtl,strategyCtl;
+function cap(){return cfg.strategy==="current"?9:14;}
+function conversion(day){var c=cap();return c-(c-.3)*Math.exp(-(day-1)/12.16);}
+function targetDay(){var c=cap();if(cfg.target>=c)return Infinity;if(cfg.target<=.3)return 1;return 1-12.16*Math.log((c-cfg.target)/(c-.3));}
+function stat(label,value,kind){return Kit.el("div",{class:"stat"},Kit.el("span",{class:"stat-label"},label),Kit.el("span",{class:"stat-value "+(kind||"")},value));}
+function message(){var now=conversion(cfg.day),td=targetDay();return"نرخ conversion روز "+cfg.day+"="+now.toFixed(1)+"٪ و سقف="+cap()+"٪؛ "+(now>=cfg.target?"هدف پاس شده و می‌توانید به bottleneck بعدی بروید.":td===Infinity?"با این strategy هدف دست‌نیافتنی است.":"عبور مدل از هدف حدود روز "+Math.ceil(td)+" است.");}
+function render(){
+ var c=cap(),now=conversion(cfg.day),curve=[],capLine=[],targetLine=[];for(var d=1;d<=30;d++){curve.push([d,conversion(d)]);capLine.push([d,c]);targetLine.push([d,cfg.target]);}
+ Kit.lineChart(Kit.$("#chart"),{width:600,height:230,xMin:1,xMax:30,yMax:15,xTicks:5,yTicks:5,xLabel:"روز آزمایش",yLabel:"conversion",xFormat:function(v){return String(Math.round(v));},yFormat:function(v){return v.toFixed(0)+"٪";},series:[{points:curve,cls:"s1"},{points:capLine,cls:"warn"},{points:targetLine,cls:"ok"},{points:[[cfg.day,now]],cls:"bad",dots:true}],marks:[{x:cfg.day,label:"روز "+cfg.day}],legend:false});
+ var box=Kit.clear(Kit.$("#decision")),td=targetDay(),kind=now>=cfg.target?"ok":td===Infinity?"bad":"";box.className="dr28-decision "+kind;
+ if(now>=cfg.target){box.appendChild(Kit.el("h2",null,"✓ به bottleneck بعدی بروید"));box.appendChild(Kit.el("p",null,"هدف "+cfg.target+"٪ پاس شده است؛ ادامه تا سقف "+c+"٪ لزوماً بهترین استفاده از زمان نیست."));}
+ else if(td===Infinity){box.appendChild(Kit.el("h2",null,"✗ strategy را عوض کنید"));box.appendChild(Kit.el("p",null,"هدف "+cfg.target+"٪ بالاتر از سقف "+c+"٪ است؛ بهبودهای جزئی همین مسیر هرگز به آن نمی‌رسند."));}
+ else{box.appendChild(Kit.el("h2",null,"ادامه، با چشم‌پوشی از بازده"));box.appendChild(Kit.el("p",null,"این strategy می‌تواند به هدف برسد؛ مدل عبور را حدود روز "+Math.ceil(td)+" تخمین می‌زند."));box.appendChild(Kit.el("p",null,"هزینه‌ی experiment بعدی را با بهبود باقی‌مانده و bottleneckهای دیگر مقایسه کنید."));}
+ var s=Kit.clear(Kit.$("#stats"));s.appendChild(stat("conversion فعلی",now.toFixed(1)+"٪",now>=cfg.target?"ok":""));s.appendChild(stat("هدف مدل",cfg.target.toFixed(1)+"٪"));s.appendChild(stat("سقف فرضی",c+"٪",cfg.target>c?"bad":""));s.appendChild(stat("بهبود ۷ روز",Math.max(0,now-conversion(Math.max(1,cfg.day-7))).toFixed(2)+" نقطه"));
+ dayCtl.set(cfg.day);targetCtl.set(cfg.target);strategyCtl.set(cfg.strategy);
+}
+dayCtl=Kit.slider({label:"روز آزمایش",min:1,max:30,step:1,value:1,unit:"",onInput:function(v){cfg.day=v;render();tour.free(message(),conversion(v)>=cfg.target?"ok":targetDay()===Infinity?"bad":"");}});
+targetCtl=Kit.slider({label:"نرخ conversion لازم برای مدل",min:3,max:13,step:.5,value:7,format:function(v){return v.toFixed(1)+"٪";},onInput:function(v){cfg.target=v;render();tour.free(message(),conversion(cfg.day)>=v?"ok":targetDay()===Infinity?"bad":"");}});
+strategyCtl=Kit.segmented({label:"strategy",value:"current",options:[{value:"current",label:"فعلی · سقف ۹٪"},{value:"new",label:"فرضی تازه · سقف ۱۴٪"}],onChange:function(v){cfg.strategy=v;render();tour.free(message()+" این سقف تازه فرض vault است و به آزمایش تازه نیاز دارد.","warn");}});
+Kit.$("#day-control").appendChild(dayCtl.element);Kit.$("#target-control").appendChild(targetCtl.element);Kit.$("#strategy-control").appendChild(strategyCtl.element);
+function scene(day,target,strategy){return function(){cfg={day:day,target:target,strategy:strategy};};}
+tour=Kit.tour({captionMount:Kit.$("#caption"),barMount:Kit.$("#bar"),tweak:Kit.$("#tweak"),reset:function(){cfg=Object.assign({},DEF);},render:render,interval:5300,intro:"منحنی فقط دو نقطه‌ی آغاز و پایان و سقف حدود ۹٪ مثال کتاب را به یک مدل قابل تغییر تبدیل می‌کند؛ نقاط میانی داده‌ی خام کتاب نیستند.",end:"روز و هدف و strategy را عوض کنید و برای هر حالت یک تصمیم بگیرید: ادامه، تغییر OMTM یا تغییر strategy.",steps:[
+ {kind:"warn",run:scene(1,7,"current"),say:"شروع مثال حدود ۰٫۳٪ است: چهار signup از بیش از ۱۲۰۰ visitor. baseline داخلی از همین نتیجه‌های خود محصول ساخته می‌شود (صص. ۳۴۷–۳۴۸)."},
+ {kind:"warn",run:scene(15,7,"current"),say:function(){return"در روز پانزده مدل به "+conversion(15).toFixed(1)+"٪ می‌رسد و هنوز زیر هدف ۷٪ است. ادامه منطقی است، ولی شیب بهبود در حال کم‌شدن است (ص. ۳۴۷).";}},
+ {kind:"ok",run:scene(30,7,"current"),say:"پایان ماه ۸٫۲٪ از ۱۴۶۲ visitor است. اگر مدل به ۷٪ نیاز دارد، گیت پاس شده و رفتن به visitor بیشتر یا bottleneck بعدی می‌تواند از ادامه تا ۹٪ بهتر باشد (صص. ۳۴۸–۳۴۹)."},
+ {kind:"bad",run:scene(30,10,"current"),say:"با هدف ۱۰٪ همان نتیجه‌ی ۸٫۲٪ کافی نیست. مهم‌تر، سقف تخمینی ۹٪ زیر هدف است؛ پس بهینه‌سازی جزئی همین strategy پاسخ نمی‌دهد (ص. ۳۴۹)."},
+ {kind:"ok",run:scene(30,10,"new"),say:function(){return"strategy فرضی تازه سقف را به ۱۴٪ جابه‌جا می‌کند و مدل در روز سی "+conversion(30).toFixed(1)+"٪ می‌شود. این عدد صرفاً سناریوی vault است؛ تغییر channel یا proposition باید cohort تازه بسازد (صص. ۳۴۸–۳۴۹).";}},
+ {kind:"warn",run:scene(22,7,"new"),say:function(){return"حتی روی منحنی تازه، روز بیست‌ودو حدود "+conversion(22).toFixed(1)+"٪ و بالای هدف ۷٪ است. رسیدن به هدف، نه مصرف‌کردن همه‌ی فاصله تا سقف، معیار تصمیم بعدی است (ص. ۳۴۹).";}}
+]});
+Kit.quiz(Kit.$("#quiz"),[
+ {q:"نرخ conversion به ۸٫۲٪ رسیده و هدف مدل ۷٪ است؛ سقف تخمینی ۹٪ است. کدام تصمیم می‌تواند منطقی باشد؟",options:["ادامه تا ۹٪ همیشه الزامی است","رفتن به bottleneck بعدی","پایین‌آوردن هدف به ۵٪"],answer:1,explain:"پس از عبور از گیت، هزینه‌ی فرصت بهبود باقی‌مانده ممکن است تغییر OMTM را توجیه کند (ص. ۳۴۹)."},
+ {q:"اگر هدف ۱۰٪ و سقف strategy فعلی ۹٪ باشد چه باید کرد؟",options:["فقط experimentهای کوچک همان مسیر را زیاد کرد","باید channel یا proposition یا راه‌حل را تغییر داد","هدف را مخفی کرد"],answer:1,explain:"تغییر بزرگ‌تر برای جابه‌جایی سقف لازم است (صص. ۳۴۸–۳۴۹)."},
+ {q:"سقف ۹٪ در مثال کتاب چه چیزی نیست؟",options:["تخمین local maximum در شرایط فعلی","نشانه‌ی diminishing returns","حد مطلق و همیشگی"],answer:2,explain:"تغییر acquisition strategy می‌تواند شرایط و منحنی را عوض کند (صص. ۳۴۸–۳۴۹)."}
+]);
+})();
+</script>
+</body></html>

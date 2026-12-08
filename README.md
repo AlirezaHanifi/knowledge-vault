@@ -18,6 +18,7 @@ Technical books turned into interactive lessons, and companies' financial report
 | [The Manager's Path](content/books/the-managers-path/README.md) | Camille Fournier |
 | [Engineering Leadership: The Hard Parts](content/books/engineering-leadership-the-hard-parts/README.md) | Juan Pablo Buriticá, James Turnbull |
 | [Machine Learning Platform Engineering](content/books/machine-learning-platform-engineering/README.md) | Benjamin Tan Wei Hao, Shanoop Padmanabhan, Varun Mallya |
+| [Lean Analytics](content/books/lean-analytics/README.md) | Alistair Croll, Benjamin Yoskovitz |
 
 ## Articles
 

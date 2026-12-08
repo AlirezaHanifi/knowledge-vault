@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رشد ظاهری را با cohort باز کنید</title>
+<meta name="description" content="دو نرخ acquisition و retention را تغییر دهید تا ببینید چرا رشد total active می‌تواند بدون بهبود بازگشت کاربران اتفاق بیفتد؛ نمای aggregate را با جدول cohort مقایسه کنید. شبیه‌سازی فصل ۱۶ کتاب Lean Analytics.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .stage-scene:has(> .co16) { display:flex; flex-direction:column; justify-content:center; }
+  .co16 { width:100%; }
+  .co16-view { min-width:0; }
+  .co16-title { margin:0 0 8px; font-size:.9rem; color:var(--ink-2); }
+  .co16-bars { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:end; min-height:210px; }
+  .co16-month { display:grid; grid-template-rows:150px auto auto; gap:4px; text-align:center; min-width:0; }
+  .co16-column { align-self:end; width:min(76px,70%); margin:auto; min-height:4px; border-radius:5px 5px 0 0; background:var(--s1); border:1px solid var(--s1); }
+  .co16-month:nth-child(2) .co16-column { background:var(--s3); border-color:var(--s3); }
+  .co16-month:nth-child(3) .co16-column { background:var(--s4); border-color:var(--s4); }
+  .co16-value { font-weight:700; font-size:1rem; }
+  .co16-label { color:var(--ink-2); font-size:.84rem; }
+  .co16-table { width:100%; border-collapse:collapse; font-size:.86rem; }
+  .co16-table th,.co16-table td { padding:9px 8px; border-bottom:1px solid var(--line); text-align:center; }
+  .co16-table th { color:var(--ink-2); font-size:.8rem; }
+  .co16-table th:first-child { text-align:right; }
+  .co16-cell { min-width:86px; background:var(--accent-soft); }
+  .co16-cell strong,.co16-cell span { display:block; }
+  .co16-cell span { font-size:.8rem; color:var(--ink-2); }
+  .co16-empty { color:var(--ink-3); background:var(--surface-2); }
+  .co16-verdict { margin:10px 0 0; padding:8px 12px; border-radius:var(--radius-sm); background:var(--surface-2); font-size:.88rem; }
+  .co16-verdict.ok { background:var(--ok-soft); } .co16-verdict.warn { background:var(--warn-soft); }
+  @media(max-width:520px){ .co16-table th,.co16-table td{padding:6px 3px;} .co16-cell{min-width:0;} .co16-bars{gap:5px;} }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar"><div class="topbar-inner"><nav class="crumbs" aria-label="مسیر صفحه"><a href="../../../../index.html">کتابخانه</a><span>/</span><a href="../index.html">Lean Analytics</a><span>/</span><a href="../chapters/16-stage-two-stickiness.html">فصل ۱۶</a><span>/</span><span aria-current="page">تحلیل cohort</span></nav><span data-kit-theme></span></div></header>
+<main class="page">
+<div class="stage-screen">
+<header class="stage-head"><h1>رشد ظاهری را با cohort باز کنید</h1><p class="lede">ورود کاربر تازه و بازگشت کاربر قبلی دو سازوکار متفاوت‌اند. acquisition را بدون تغییر retention بالا ببرید، بعد نمای aggregate را با cohort عوض کنید تا منبع رشد آشکار شود.</p><p class="source-note">مقایسه‌ی cohortهای ورودی برای سنجش retention (صص. ۲۰۳–۲۰۴). اندازه‌های cohort و نرخ‌های ماهانه‌ی این مدل ساخت vault‌اند؛ همه‌ی cohortها در هر ماه اندازه‌ی یکسان دارند و بهبود retention به‌صورت نقطه‌ی درصدی به ماه‌های ۱ و ۲ افزوده می‌شود. پیاده‌سازی مال خود vault است.</p></header>
+<div class="sim-stage">
+<div class="stage-caption" id="caption"></div>
+<div class="stage-scene"><div class="co16"><div class="co16-view" id="aggregate"><p class="co16-title">نمای aggregate: کاربر فعال در پایان هر ماه</p><div class="co16-bars" id="bars"></div></div><div class="co16-view" id="cohorts"><p class="co16-title">نمای cohort: تعداد باقی‌مانده و درصد نسبت به ورود همان cohort</p><div class="table-wrap"><table class="co16-table" id="cohort-table"></table></div></div><p class="co16-verdict" id="verdict"></p></div></div>
+<aside class="stage-side"><div class="panel"><p class="panel-title">عددهای ماه سوم</p><div class="stats" id="stats"></div></div></aside>
+<div class="stage-bar" id="bar"></div>
+<div class="stage-tweak" id="tweak"><div class="tweak-group" id="acq-control"></div><div class="tweak-group" id="ret-control"></div><div class="tweak-group" id="view-control"></div></div>
+</div></div>
+<section class="stage-more">
+<h2>به چه چیزی دقت کنید</h2><ul class="notice-list"><li>تعداد acquisition را از ۱۰۰ به ۵۰۰ برسانید؛ total active پنج برابر می‌شود، ولی درصدهای ماه ۱ و ماه ۲ هیچ تغییری نمی‌کنند.</li><li>بهبود retention را بدون افزایش acquisition بالا ببرید؛ این بار رشد total active با باقی‌ماندن سهم بیشتری از هر cohort همراه است.</li><li>در جدول، هر سطر ساعت ورود خودش را دارد. جمع‌کردن سنین مختلف کاربر در یک عدد، اثر تغییر محصول را پنهان می‌کند.</li></ul>
+<h2>فهم خودتان را بسنجید</h2><div id="quiz"></div>
+<h2 class="no-embed">مرتبط</h2><ul class="related no-embed"><li><a href="../chapters/16-stage-two-stickiness.html"><small>درس</small>فصل ۱۶: مرحله‌ی stickiness</a></li></ul>
+<p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم، <kbd>R</kbd> از اول.</p>
+</section></main>
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function(){
+"use strict";
+var DEF={acq:100,lift:0,view:"aggregate"},cfg=Object.assign({},DEF),tour,acqCtl,retCtl,viewCtl;
+function rates(){return[1,Math.min(.95,.4+cfg.lift/100),Math.min(.95,.25+cfg.lift/100)];}
+function activeByMonth(){var r=rates();return[cfg.acq,cfg.acq*(1+r[1]),cfg.acq*(1+r[1]+r[2])];}
+function stat(label,value,kind){return Kit.el("div",{class:"stat"},Kit.el("span",{class:"stat-label"},label),Kit.el("span",{class:"stat-value "+(kind||"")},value));}
+function note(){var r=rates();return"acquisition="+cfg.acq+" و retention ماه ۱="+Kit.pct(r[1],0)+"؛ برای تشخیص علت رشد، نمای "+(cfg.view==="aggregate"?"aggregate":"cohort")+" را ببینید.";}
+function render(){
+ var r=rates(),a=activeByMonth(),max=Math.max.apply(null,a);
+ Kit.$("#aggregate").hidden=cfg.view!=="aggregate";Kit.$("#cohorts").hidden=cfg.view!=="cohorts";
+ var bars=Kit.clear(Kit.$("#bars"));
+ a.forEach(function(v,i){bars.appendChild(Kit.el("div",{class:"co16-month"},Kit.el("div",{class:"co16-column",style:"height:"+Math.max(4,v/max*150)+"px","aria-hidden":"true"}),Kit.el("div",{class:"co16-value"},Math.round(v)+" کاربر"),Kit.el("div",{class:"co16-label"},"ماه "+(i+1))));});
+ var t=Kit.clear(Kit.$("#cohort-table"));
+ t.appendChild(Kit.el("thead",null,Kit.el("tr",null,["cohort ورودی","ماه ۰","ماه ۱","ماه ۲"].map(function(h){return Kit.el("th",{scope:"col"},h);}))));
+ var body=Kit.el("tbody");
+ for(var c=0;c<3;c++){var tr=Kit.el("tr",null,Kit.el("th",{scope:"row"},"ماه "+(c+1)+" · "+cfg.acq+" ورودی"));for(var age=0;age<3;age++){if(age>2-c)tr.appendChild(Kit.el("td",{class:"co16-empty"},"—"));else{var count=Math.round(cfg.acq*r[age]);tr.appendChild(Kit.el("td",{class:"co16-cell"},Kit.el("strong",null,count+" کاربر"),Kit.el("span",null,Kit.pct(r[age],0))));}}body.appendChild(tr);}t.appendChild(body);
+ var v=Kit.$("#verdict");v.className="co16-verdict "+(cfg.lift?"ok":"warn");v.textContent=cfg.lift?"✓ سهم باقی‌مانده‌ی هر cohort بالا رفته است؛ رشد فقط از ورودی تازه نیست.":"! نرخ retention هنوز ثابت است؛ هر رشد total active در این حالت فقط از acquisition بیشتر می‌آید.";
+ var s=Kit.clear(Kit.$("#stats"));s.appendChild(stat("total active",Math.round(a[2])));s.appendChild(stat("retention ماه ۱",Kit.pct(r[1],0),cfg.lift?"ok":""));s.appendChild(stat("retention ماه ۲",Kit.pct(r[2],0),cfg.lift?"ok":""));s.appendChild(stat("ورودی این ماه",cfg.acq));
+ acqCtl.set(cfg.acq);retCtl.set(cfg.lift);viewCtl.set(cfg.view);
+}
+acqCtl=Kit.slider({label:"ورودی تازه در هر ماه",min:100,max:500,step:50,value:100,unit:" کاربر",onInput:function(v){cfg.acq=v;render();tour.free(note(),"warn");}});
+retCtl=Kit.slider({label:"افزایش retention ماه‌های ۱ و ۲",min:0,max:30,step:5,value:0,unit:" نقطه‌ی درصدی",onInput:function(v){cfg.lift=v;render();tour.free(note(),v?"ok":"warn");}});
+viewCtl=Kit.segmented({label:"نوع نما",value:"aggregate",options:[{value:"aggregate",label:"aggregate"},{value:"cohort",label:"cohort"}],onChange:function(v){cfg.view=v;render();tour.free(v==="cohort"?"حالا درصد باقی‌مانده‌ی هر cohort را مستقیم مقایسه کنید.":"این نما جمع را نشان می‌دهد؛ علت رشد هنوز پنهان است.",v==="cohort"?"ok":"warn");}});
+Kit.$("#acq-control").appendChild(acqCtl.element);Kit.$("#ret-control").appendChild(retCtl.element);Kit.$("#view-control").appendChild(viewCtl.element);
+function scene(acq,lift,view){return function(){cfg={acq:acq,lift:lift,view:view};};}
+tour=Kit.tour({captionMount:Kit.$("#caption"),barMount:Kit.$("#bar"),tweak:Kit.$("#tweak"),reset:function(){cfg=Object.assign({},DEF);},render:render,interval:5200,intro:"سه cohort ماهانه را دنبال کنید. هر ماه تعداد ثابتی کاربر وارد می‌شود و نرخ بازگشت مستقل از اندازه‌ی ورودی است.",end:"هر یک از acquisition و retention را جدا تغییر دهید و پیش از قضاوت درباره‌ی stickiness به نمای cohort بروید.",steps:[
+ {kind:"warn",run:scene(100,0,"aggregate"),say:"با ۱۰۰ ورودی در ماه، total active ماه سوم به ۱۶۵ می‌رسد. این عدد به‌تنهایی نمی‌گوید کاربران کدام cohort بازگشته‌اند (صص. ۲۰۳–۲۰۴)."},
+ {kind:"ok",run:scene(100,0,"cohort"),say:"جدول cohort علت را باز می‌کند: از هر ۱۰۰ ورودی، ۴۰ نفر در ماه ۱ و ۲۵ نفر در ماه ۲ می‌مانند. retention مستقل از تعداد signup خوانده می‌شود (ص. ۲۰۳)."},
+ {kind:"bad",run:scene(500,0,"aggregate"),say:"ورودی پنج برابر شده و total active به ۸۲۵ رسیده است. اگر فقط همین نمودار را ببینیم، رشد را به‌اشتباه بهبه‌بود محصول نسبت می‌دهیم (ص. ۲۰۴)."},
+ {kind:"bad",run:scene(500,0,"cohort"),say:"نمای cohort تصویر را اصلاح می‌کند: با وجود ۵۰۰ ورودی، همان ۴۰٪ و ۲۵٪ می‌مانند. acquisition رشد ساخته، نه بهبود retention (صص. ۲۰۳–۲۰۴)."},
+ {kind:"ok",run:scene(100,20,"cohort"),say:"حالا acquisition به ۱۰۰ برگشته و retention بیست نقطه بالا رفته است: ۶۰٪ در ماه ۱ و ۴۵٪ در ماه ۲. این تغییر واقعاً در رفتار بازگشت دیده می‌شود (ص. ۲۰۳)."},
+ {kind:"ok",run:scene(100,20,"aggregate"),say:"تعداد total active اکنون ۲۰۵ است؛ کمتر از ۸۲۵ سناریوی acquisition، ولی با retention قوی‌تر. برای گیت stickiness کیفیت بازگشت پیش از حجم ورودی می‌آید (ص. ۲۰۴)."}
+]});
+Kit.quiz(Kit.$("#quiz"),[
+ {q:"تعداد total active دو برابر شده ولی retention همه‌ی cohortها ثابت است. علت محتمل چیست؟",options:["بهبود stickiness","افزایش acquisition","کاهش churn در هر cohort"],answer:1,explain:"وقتی نرخ باقی‌ماندن ثابت است، ورودی بیشتر می‌تواند جمع فعال را بدون بهبود retention بالا ببرد (صص. ۲۰۳–۲۰۴)."},
+ {q:"کدام نما اثر تغییر محصول بر بازگشت کاربران را شفاف‌تر نشان می‌دهد؟",options:["جمع کاربران همه‌ی سنین","ثبت‌نام خام ماهانه","درصد باقی‌مانده‌ی هر cohort بر اساس سن"],answer:2,explain:"تحلیل cohort زمان ورود را ثابت نگه می‌دارد تا retention قابل مقایسه شود (ص. ۲۰۳)."}
+]);
+})();
+</script>
+</body></html>

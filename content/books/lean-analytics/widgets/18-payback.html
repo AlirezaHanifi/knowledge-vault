@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چه زمانی CAC برمی‌گردد؟</title>
+<meta name="description" content="درآمد ماهانه و CAC و طول عمر و margin را تغییر دهید تا CLV و payback را بسازید و ببینید چرا CLV بزرگ‌تر از CAC بدون بازگشت به‌موقع کافی نیست. شبیه‌سازی فصل ۱۸ کتاب Lean Analytics.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .stage-scene:has(> .pb18) { display:flex; flex-direction:column; justify-content:center; }
+  .pb18 { width:100%; }
+  .pb18-chart { width:100%; height:auto; max-height:225px; display:block; }
+  .pb18-grid { stroke:var(--line); stroke-width:1; }
+  .pb18-zero { stroke:var(--line-strong); stroke-width:2; }
+  .pb18-neg { fill:var(--bad); } .pb18-pos { fill:var(--ok); }
+  .pb18-mark { stroke:var(--accent); stroke-width:2; stroke-dasharray:5 4; }
+  .pb18-text { fill:var(--ink-2); font:12px var(--font); }
+  .pb18-verdict { margin:8px 0 0; padding:8px 12px; border-radius:var(--radius-sm); font-size:.88rem; background:var(--surface-2); }
+  .pb18-verdict.ok { background:var(--ok-soft); } .pb18-verdict.bad { background:var(--bad-soft); }
+  .pb18-legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px; color:var(--ink-2); font-size:.82rem; }
+  .pb18-key { display:inline-block; width:12px; height:12px; margin-inline-end:4px; vertical-align:-2px; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar"><div class="topbar-inner"><nav class="crumbs" aria-label="مسیر صفحه"><a href="../../../../index.html">کتابخانه</a><span>/</span><a href="../index.html">Lean Analytics</a><span>/</span><a href="../chapters/18-stage-four-revenue.html">فصل ۱۸</a><span>/</span><span aria-current="page">بازگشت CAC</span></nav><span data-kit-theme></span></div></header>
+<main class="page">
+<div class="stage-screen">
+<header class="stage-head"><h1>چه زمانی CAC برمی‌گردد؟</h1><p class="lede">هزینه‌ی جذب در روز صفر پرداخت می‌شود و contribution ماه‌به‌ماه برمی‌گردد. منحنی تجمعی را ببینید: حتی CLV مثبت ممکن است پیش از پایان طول عمر مشتری پول را برنگرداند.</p><p class="source-note">مثال CLV حدود ۲۷ دلار، درآمد ماهانه ۲٫۴۵، CAC برابر ۱۴ و breakeven در ۵٫۷ ماه (ص. ۲۵۳). کنترل margin و نمودار تجمعی ساخت vault‌اند؛ margin برابر ۱۰۰٪ مثال کتاب را بازتولید می‌کند و درآمد پس از lifetime متوقف می‌شود. پیاده‌سازی مال خود vault است.</p></header>
+<div class="sim-stage">
+<div class="stage-caption" id="caption"></div>
+<div class="stage-scene"><div class="pb18"><svg class="pb18-chart" id="chart" viewBox="0 0 580 225" role="img" aria-label="نمودار وجه تجمعی از منفی CAC تا بازگشت هزینه"></svg><div class="pb18-legend"><span><i class="pb18-key pb18-neg"></i>هنوز در زیان</span><span><i class="pb18-key pb18-pos"></i>هزینه بازگشته</span><span>درآمد پس از lifetime متوقف می‌شود</span></div><p class="pb18-verdict" id="verdict"></p></div></div>
+<aside class="stage-side"><div class="panel"><p class="panel-title">اقتصاد یک مشتری</p><div class="stats" id="stats"></div></div></aside>
+<div class="stage-bar" id="bar"></div>
+<div class="stage-tweak" id="tweak"><div class="tweak-group" id="revenue-control"></div><div class="tweak-group" id="cac-control"></div><div class="tweak-group" id="life-control"></div><div class="tweak-group" id="margin-control"></div></div>
+</div></div>
+<section class="stage-more">
+<h2>به چه چیزی دقت کنید</h2><ul class="notice-list"><li>در حالت پیش‌فرض، contribution ماهانه همان ۲٫۴۵ دلار است؛ ۱۴ تقسیم بر ۲٫۴۵، payback حدود ۵٫۷ ماه می‌سازد.</li><li>حاشیه‌ی margin را نصف کنید؛ هم CLV کمتر می‌شود و هم payback دو برابر. نگاه به revenue ناخالص این اثر را پنهان می‌کند.</li><li>اگر payback از lifetime بگذرد، میله‌ها تا پایان عمر منفی می‌مانند. چنین مشتری‌ای CAC را هرگز کامل برنمی‌گرداند.</li></ul>
+<h2>فهم خودتان را بسنجید</h2><div id="quiz"></div>
+<h2 class="no-embed">مرتبط</h2><ul class="related no-embed"><li><a href="../chapters/18-stage-four-revenue.html"><small>درس</small>فصل ۱۸: مرحله‌ی revenue</a></li></ul>
+<p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم، <kbd>R</kbd> از اول.</p>
+</section></main>
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function(){
+"use strict";
+var DEF={monthly:2.45,cac:14,life:11,margin:100},cfg=Object.assign({},DEF),tour,revCtl,cacCtl,lifeCtl,marginCtl;
+function money(n){return"$"+n.toFixed(2);}
+function model(){var contribution=cfg.monthly*cfg.margin/100,clv=contribution*cfg.life,payback=cfg.cac/contribution;return{contribution:contribution,clv:clv,payback:payback,returned:payback<=cfg.life,end:clv-cfg.cac};}
+function stat(label,value,kind){return Kit.el("div",{class:"stat"},Kit.el("span",{class:"stat-label"},label),Kit.el("span",{class:"stat-value "+(kind||"")},value));}
+function message(){var m=model();return"payback="+m.payback.toFixed(1)+" ماه و CLV="+money(m.clv)+(m.returned?"؛ CAC پیش از پایان lifetime برمی‌گردد.":"؛ CAC در طول عمر مشتری بازنگشت.");}
+function text(x,y,value,anchor){return Kit.svg("text",{class:"pb18-text",x:x,y:y,"text-anchor":anchor||"start"},value);}
+function render(){
+ var m=model(),n=Math.max(12,Math.ceil(Math.min(36,Math.max(cfg.life,m.payback+1)))),vals=[];
+ for(var i=0;i<=n;i++)vals.push(-cfg.cac+m.contribution*Math.min(i,cfg.life));
+ var lo=-cfg.cac*1.2,hi=Math.max(cfg.cac*.4,Math.max.apply(null,vals)*1.12),W=580,H=225,L=48,R=12,T=20,B=30;
+ function X(v){return L+(v/n)*(W-L-R);}function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B);}
+ var svg=Kit.clear(Kit.$("#chart"));svg.setAttribute("viewBox","0 0 "+W+" "+H);
+ [lo,0,hi].forEach(function(v){svg.appendChild(Kit.svg("line",{class:v===0?"pb18-zero":"pb18-grid",x1:L,x2:W-R,y1:Y(v),y2:Y(v)}));svg.appendChild(text(L-6,Y(v)+4,money(v),"end"));});
+ vals.forEach(function(v,i){var bw=Math.max(3,(W-L-R)/n*.62),x=X(i)-bw/2,y=Math.min(Y(0),Y(v)),h=Math.max(1,Math.abs(Y(v)-Y(0)));var bar=Kit.svg("rect",{class:v>=0?"pb18-pos":"pb18-neg",x:x,y:y,width:bw,height:h,rx:1});bar.appendChild(Kit.svg("title",null,"ماه "+i+": "+money(v)));svg.appendChild(bar);});
+ svg.appendChild(Kit.svg("line",{class:"pb18-zero",x1:L,x2:W-R,y1:Y(0),y2:Y(0)}));
+ [0,Math.round(n/2),n].forEach(function(v){svg.appendChild(text(X(v),H-8,"ماه "+v,"middle"));});
+ if(m.returned&&m.payback<=n){var x=X(m.payback);svg.appendChild(Kit.svg("line",{class:"pb18-mark",x1:x,x2:x,y1:T,y2:Y(0)}));svg.appendChild(text(Math.min(W-48,Math.max(48,x)),T-5,"بازگشت "+m.payback.toFixed(1),"middle"));}
+ var verdict=Kit.$("#verdict");verdict.className="pb18-verdict "+(m.returned?"ok":"bad");verdict.textContent=m.returned?"✓ CAC در ماه "+m.payback.toFixed(1)+" برمی‌گردد؛ تا پایان lifetime سود تجمعی "+money(m.end)+" می‌ماند.":"✗ در طول عمر مشتری بازنگشت؛ پایان lifetime هنوز "+money(Math.abs(m.end))+" از CAC برگشته نیست.";
+ var s=Kit.clear(Kit.$("#stats"));s.appendChild(stat("contribution ماهانه",money(m.contribution)));s.appendChild(stat("CLV",money(m.clv),m.clv>=cfg.cac?"ok":"bad"));s.appendChild(stat("CLV / CAC",(m.clv/cfg.cac).toFixed(2)+"×",m.clv>=cfg.cac?"ok":"bad"));s.appendChild(stat("payback",m.payback.toFixed(1)+" ماه",m.returned?"ok":"bad"));
+ revCtl.set(cfg.monthly);cacCtl.set(cfg.cac);lifeCtl.set(cfg.life);marginCtl.set(cfg.margin);
+}
+revCtl=Kit.slider({label:"درآمد ماهانه‌ی هر مشتری",min:1,max:20,step:.05,value:2.45,format:money,onInput:function(v){cfg.monthly=v;render();tour.free(message(),model().returned?"ok":"bad");}});
+cacCtl=Kit.slider({label:"هزینه‌ی CAC در روز صفر",min:1,max:100,step:1,value:14,format:money,onInput:function(v){cfg.cac=v;render();tour.free(message(),model().returned?"ok":"bad");}});
+lifeCtl=Kit.slider({label:"طول عمر مشتری",min:1,max:36,step:1,value:11,unit:" ماه",onInput:function(v){cfg.life=v;render();tour.free(message(),model().returned?"ok":"bad");}});
+marginCtl=Kit.slider({label:"margin",min:20,max:100,step:5,value:100,format:function(v){return Kit.pct(v/100,0);},onInput:function(v){cfg.margin=v;render();tour.free(message(),model().returned?"ok":"bad");}});
+Kit.$("#revenue-control").appendChild(revCtl.element);Kit.$("#cac-control").appendChild(cacCtl.element);Kit.$("#life-control").appendChild(lifeCtl.element);Kit.$("#margin-control").appendChild(marginCtl.element);
+function scene(r,c,l,g){return function(){cfg={monthly:r,cac:c,life:l,margin:g};};}
+tour=Kit.tour({captionMount:Kit.$("#caption"),barMount:Kit.$("#bar"),tweak:Kit.$("#tweak"),reset:function(){cfg=Object.assign({},DEF);},render:render,interval:5400,intro:"میله‌ی صفر منفی CAC است. هر ماه contribution به وجه تجمعی اضافه می‌شود و عبور از خط صفر یعنی customer breakeven.",end:"هر چهار اهرم را تغییر دهید؛ علاوه بر CLV/CAC ببینید هزینه واقعاً پیش از پایان lifetime برمی‌گردد یا نه.",steps:[
+ {kind:"ok",run:scene(2.45,14,11,100),say:"مثال کتاب: درآمد ماهانه ۲٫۴۵ و CAC برابر ۱۴، payback حدود ۵٫۷ ماه می‌سازد. CLV مدل ۲۶٫۹۵ یعنی حدود ۲۷ دلار است (ص. ۲۵۳)."},
+ {kind:"bad",run:scene(2.45,14,11,50),say:"با margin پنجاه‌درصد، contribution به ۱٫۲۲۵ می‌رسد و payback به ۱۱٫۴ ماه می‌رود؛ کمی بعد از lifetime یازده‌ماهه. CAC کامل برنمی‌گردد."},
+ {kind:"ok",run:scene(2.45,14,24,50),say:"اگر همان economics با lifetime بیست‌وچهارماهه همراه شود، payback همان ۱۱٫۴ است ولی حالا پیش از پایان رابطه می‌رسد. زمان بازگشت باید کنار lifetime خوانده شود."},
+ {kind:"bad",run:scene(2.45,60,11,100),say:"CAC شصت‌دلاری payback را به ۲۴٫۵ ماه می‌برد، درحالی‌که مشتری فقط ۱۱ ماه می‌ماند. رشد با این اقتصاد پیش از بازگشت هر مشتری به cash بیشتری نیاز دارد (صص. ۲۴۶–۲۴۷)."},
+ {kind:"ok",run:scene(10,30,18,80),say:"با درآمد ده‌دلاری، margin هشتاد‌درصد و CAC سی‌دلاری، contribution ماهانه هشت و payback حدود ۳٫۸ ماه است. CLV به ۱۴۴ دلار می‌رسد؛ سرعت و اندازه‌ی بازگشت هر دو روشن‌اند."}
+]});
+Kit.quiz(Kit.$("#quiz"),[
+ {q:"با CAC دوازده‌دلاری و contribution ماهانه سه‌دلاری، payback چند ماه است؟",options:["۳ ماه","۴ ماه","۳۶ ماه"],answer:1,explain:"CAC تقسیم بر contribution ماهانه برابر چهار ماه است (ص. ۲۵۳)."},
+ {q:"اگر payback از lifetime بیشتر باشد چه اتفاقی می‌افتد؟",options:["همیشه CLV بیشتر از CAC است","هزینه‌ی CAC در طول رابطه کامل برنمی‌گردد","حاشیه‌ی margin خودکار زیاد می‌شود"],answer:1,explain:"درآمد پس از خروج مشتری متوقف می‌شود، پس وجه تجمعی پیش از breakeven قطع می‌شود."},
+ {q:"چرا CLV بزرگ‌تر از CAC به‌تنهایی کافی نیست؟",options:["چون revenue اهمیتی ندارد","چون تأخیر payback نیاز به cash می‌سازد و هزینه‌های دیگر باقی می‌مانند","چون CAC نباید سنجیده شود"],answer:1,explain:"کتاب زمان بازگشت و cash flow و باقی‌ماندن بخشی از درآمد برای هزینه‌های دیگر را لازم می‌داند (صص. ۲۴۶–۲۴۷)."}
+]);
+})();
+</script>
+</body></html>

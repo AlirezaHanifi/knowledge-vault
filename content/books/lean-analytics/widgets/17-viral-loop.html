@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چرخه‌ی viral loop را با cycle time بشتابانید</title>
+<meta name="description" content="سه متغیر invitation rate و acceptance rate و cycle time را تغییر دهید تا viral coefficient و رشد بیست‌روزه را بسازید؛ مثال David Skok را با ۲۰٬۴۷۰ و ۲۰٬۹۷۱٬۵۱۰ کاربر بازتولید کنید. شبیه‌سازی فصل ۱۷ کتاب Lean Analytics.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .stage-scene:has(> .vl17) { display:flex; flex-direction:column; justify-content:center; }
+  .vl17 { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(190px,.65fr); gap:14px; align-items:center; width:100%; }
+  .vl17-chart { width:100%; height:auto; max-height:235px; min-width:0; }
+  .vl17-formula { margin:6px 0 0; padding:7px 10px; border-radius:var(--radius-sm); background:var(--surface-2); font-size:.88rem; text-align:center; }
+  .vl17-gens { max-height:220px; overflow:auto; }
+  .vl17-table { width:100%; border-collapse:collapse; font-size:.8rem; }
+  .vl17-table th,.vl17-table td { padding:5px 4px; border-bottom:1px solid var(--line); text-align:center; white-space:nowrap; }
+  .vl17-table th { color:var(--ink-2); }
+  .vl17-note { margin:8px 0 0; font-size:.84rem; color:var(--ink-2); }
+  .vl17-note.ok { color:var(--ok); } .vl17-note.warn { color:var(--warn); }
+  @media(max-width:650px){ .vl17{grid-template-columns:1fr;} .vl17-gens{max-height:150px;} .vl17-chart{max-height:210px;} }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar"><div class="topbar-inner"><nav class="crumbs" aria-label="مسیر صفحه"><a href="../../../../index.html">کتابخانه</a><span>/</span><a href="../index.html">Lean Analytics</a><span>/</span><a href="../chapters/17-stage-three-virality.html">فصل ۱۷</a><span>/</span><span aria-current="page">viral loop</span></nav><span data-kit-theme></span></div></header>
+<main class="page">
+<div class="stage-screen">
+<header class="stage-head"><h1>چرخه‌ی viral loop را با cycle time بشتابانید</h1><p class="lede">coefficient می‌گوید هر نسل چند کاربر می‌سازد؛ cycle time می‌گوید این نسل‌ها چه‌قدر زود پشت سر هم می‌آیند. برای دیدن اثر مرکب، coefficient را ثابت نگه دارید و فقط زمان چرخه را نصف کنید.</p><p class="source-note">فرمول coefficient و مثال ۰٫۲۵ (ص. ۲۳۰) و مثال David Skok با ۲۰ روز و coefficient برابر ۲ (ص. ۲۳۱). شروع با ۱۰ کاربر برای بازتولید عددهای Skok، نبود saturation و churn و ثابت‌ماندن نرخ‌ها در همه‌ی نسل‌ها ساده‌سازی vault است. پیاده‌سازی مال خود vault است.</p></header>
+<div class="sim-stage">
+<div class="stage-caption" id="caption"></div>
+<div class="stage-scene"><div class="vl17"><div><svg class="vl17-chart" id="chart" role="img" aria-label="نمودار جمع کاربران تا روز بیست"></svg><p class="vl17-formula" id="formula"></p></div><div><div class="vl17-gens"><table class="vl17-table" id="generations"></table></div><p class="vl17-note" id="model-note"></p></div></div></div>
+<aside class="stage-side"><div class="panel"><p class="panel-title">خروجی مدل</p><div class="stats" id="stats"></div></div></aside>
+<div class="stage-bar" id="bar"></div>
+<div class="stage-tweak" id="tweak"><div class="tweak-group" id="invite-control"></div><div class="tweak-group" id="accept-control"></div><div class="tweak-group" id="cycle-control"></div></div>
+</div></div>
+<section class="stage-more">
+<h2>به چه چیزی دقت کنید</h2><ul class="notice-list"><li>با invites برابر ۱۰ و acceptance برابر ۲۰٪، coefficient دو می‌شود. cycle دو روزه در روز بیست ۲۰٬۴۷۰ کاربر می‌سازد.</li><li>همین coefficient با cycle یک‌روزه ۲۰٬۹۷۱٬۵۱۰ کاربر می‌سازد؛ ده نسل بیشتر در همان بیست روز، نه coefficient بزرگ‌تر.</li><li>ضریب زیر ۱ رشد را صفر نمی‌کند، اما بدون acquisition تازه به سقف متناهی می‌رسد. این مدل saturation و churn واقعی را هم ندارد.</li></ul>
+<h2>فهم خودتان را بسنجید</h2><div id="quiz"></div>
+<h2 class="no-embed">مرتبط</h2><ul class="related no-embed"><li><a href="../chapters/17-stage-three-virality.html"><small>درس</small>فصل ۱۷: مرحله‌ی virality</a></li><li><a href="../lab/17-viral-cycle-time/README.md"><small>آزمایش</small>بازتولید عددهای viral با Python</a></li></ul>
+<p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم، <kbd>R</kbd> از اول.</p>
+</section></main>
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function(){
+"use strict";
+var DEF={invites:2.5,accept:10,cycle:2},cfg=Object.assign({},DEF),tour,invCtl,accCtl,cycleCtl;
+function model(){var k=cfg.invites*cfg.accept/100,g=Math.floor(20/cfg.cycle),points=[[0,10]],rows=[{gen:0,day:0,added:10,total:10}],total=10;for(var n=1;n<=g;n++){var added=10*Math.pow(k,n);total+=added;points.push([n*cfg.cycle,total]);rows.push({gen:n,day:n*cfg.cycle,added:added,total:total});}return{k:k,g:g,total:total,points:points,rows:rows};}
+function num(n){if(n<100&&Math.abs(n-Math.round(n))>.01)return n.toFixed(1);return Math.round(n).toLocaleString("en-US");}
+function compact(n){if(n>=1000000000000)return(n/1000000000000).toFixed(1)+"T";if(n>=1000000000)return(n/1000000000).toFixed(1)+"B";if(n>=1000000)return(n/1000000).toFixed(1)+"M";if(n>=1000)return(n/1000).toFixed(1)+"K";return num(n);}
+function stat(label,value,kind){return Kit.el("div",{class:"stat"},Kit.el("span",{class:"stat-label"},label),Kit.el("span",{class:"stat-value "+(kind||"")},value));}
+function message(){var m=model();return"coefficient="+m.k.toFixed(2)+" و "+m.g+" نسل در بیست روز؛ جمع کاربران="+num(m.total)+".";}
+function render(){
+ var m=model();
+ Kit.lineChart(Kit.$("#chart"),{width:580,height:235,xMin:0,xMax:20,yMax:Math.max(11,m.total),xTicks:4,yTicks:4,xLabel:"روز",yLabel:"جمع کاربران",xFormat:function(v){return String(v);},yFormat:compact,series:[{points:m.points,cls:m.k>1?"ok":m.k<1?"s1":"warn",dots:m.g<=10}],legend:false});
+ Kit.$("#formula").textContent="k = "+cfg.invites+" × "+Kit.pct(cfg.accept/100,0)+" = "+m.k.toFixed(2)+" · نسل‌ها = floor(20 / "+cfg.cycle+") = "+m.g;
+ var selected=[];[0,1,2,3,Math.max(0,m.g-1),m.g].forEach(function(n){if(n<=m.g&&selected.indexOf(n)<0)selected.push(n);});
+ var t=Kit.clear(Kit.$("#generations"));t.appendChild(Kit.el("thead",null,Kit.el("tr",null,["نسل","روز","ورودی","جمع"].map(function(h){return Kit.el("th",{scope:"col"},h);}))));var body=Kit.el("tbody");selected.forEach(function(n){var r=m.rows[n];body.appendChild(Kit.el("tr",null,Kit.el("td",null,String(n)),Kit.el("td",null,String(r.day)),Kit.el("td",null,n?num(r.added):"اولیه"),Kit.el("td",null,num(r.total))));});t.appendChild(body);
+ var note=Kit.$("#model-note");note.className="vl17-note "+(m.k>1?"ok":m.k<1?"warn":"");note.textContent=m.k>1?"✓ هر نسل بزرگ‌تر از قبلی است؛ در دنیای واقعی saturation این رشد را محدود می‌کند.":m.k<1?"! هر نسل کوچک‌تر است؛ سقف بی‌نهایت‌نسل بدون acquisition تازه="+num(10/(1-m.k))+".":"! هر نسل دقیقاً ۱۰ کاربر می‌آورد؛ رشد جمع خطی است، نه نمایی.";
+ var s=Kit.clear(Kit.$("#stats"));s.appendChild(stat("viral coefficient",m.k.toFixed(2),m.k>1?"ok":""));s.appendChild(stat("cycle time",cfg.cycle+" روز"));s.appendChild(stat("نسل در ۲۰ روز",m.g));s.appendChild(stat("جمع کاربران",num(m.total),m.k>1?"ok":""));
+ invCtl.set(cfg.invites);accCtl.set(cfg.accept);cycleCtl.set(cfg.cycle);
+}
+invCtl=Kit.slider({label:"دعوت به ازای هر کاربر",min:1,max:10,step:.5,value:2.5,onInput:function(v){cfg.invites=v;render();tour.free(message(),model().k>1?"ok":"warn");}});
+accCtl=Kit.slider({label:"acceptance rate",min:5,max:50,step:5,value:10,format:function(v){return Kit.pct(v/100,0);},onInput:function(v){cfg.accept=v;render();tour.free(message(),model().k>1?"ok":"warn");}});
+cycleCtl=Kit.slider({label:"cycle time",min:1,max:7,step:1,value:2,unit:" روز",onInput:function(v){cfg.cycle=v;render();tour.free(message(),model().k>1?"ok":"warn");}});
+Kit.$("#invite-control").appendChild(invCtl.element);Kit.$("#accept-control").appendChild(accCtl.element);Kit.$("#cycle-control").appendChild(cycleCtl.element);
+function scene(i,a,c){return function(){cfg={invites:i,accept:a,cycle:c};};}
+tour=Kit.tour({captionMount:Kit.$("#caption"),barMount:Kit.$("#bar"),tweak:Kit.$("#tweak"),reset:function(){cfg=Object.assign({},DEF);},render:render,interval:5600,intro:"مدل با ۱۰ کاربر شروع می‌کند. هر نسل پس از یک cycle، به اندازه‌ی k برابر نسل قبلی کاربر تازه می‌آورد.",end:"سه کنترل را عوض کنید؛ اثر coefficient و تعداد نسل را جدا ببینید و عدد نهایی را بدون saturation تعمیم ندهید.",steps:[
+ {kind:"warn",run:scene(2.5,10,2),say:"مثال کتاب: ۲٫۵ دعوت و ۱۰٪ پذیرش، coefficient برابر ۰٫۲۵ می‌سازد. هر کاربر به‌طور میانگین یک‌چهارم کاربر تازه می‌آورد (ص. ۲۳۰)."},
+ {kind:"warn",run:scene(4,20,1),say:"با coefficient برابر ۰٫۸، نسل‌ها کوچک‌تر می‌شوند و جمع به حدود ۵۰ می‌رسد. coefficient زیر ۱ هم ارزش دارد، ولی به‌تنهایی رشد self-sustaining نمی‌سازد (صص. ۲۳۰–۲۳۲)."},
+ {kind:"ok",run:scene(10,20,2),say:"برای مثال Skok، coefficient را دو می‌کنیم. با cycle دو روزه تا روز بیست ده نسل کامل می‌آید و جمع هندسی دقیقاً ۲۰٬۴۷۰ کاربر است (ص. ۲۳۱)."},
+ {kind:"ok",run:scene(10,20,1),say:"coefficient همان دو است؛ فقط cycle یک روز شده. حالا بیست نسل داریم و جمع به ۲۰٬۹۷۱٬۵۱۰ می‌رسد: اثر بزرگ از نسل‌های بیشتر می‌آید (ص. ۲۳۱)."},
+ {kind:"warn",run:scene(5,20,1),say:"در coefficient برابر یک، هر نسل ۱۰ کاربر می‌آورد و جمع بیست‌روزه ۲۱۰ است. برداشتن شرط بزرگ‌تر از یک، رشد نمایی را حذف می‌کند (صص. ۲۳۰–۲۳۱)."},
+ {kind:"bad",run:scene(10,50,2),say:"این مدل با coefficient پنج عدد بسیار بزرگی می‌سازد، ولی بازار محدود و شبکه‌های هم‌پوشان و churn را ندارد. رشد نمایی پایدار را از چنین extrapolationای نتیجه نگیرید (صص. ۲۳۰–۲۳۲)."}
+]});
+Kit.quiz(Kit.$("#quiz"),[
+ {q:"دو loop coefficient یکسان دارند؛ کدام در یک ماه نسل‌های بیشتری می‌سازد؟",options:["چرخه با cycle time کوتاه‌تر","چرخه با cycle time بلندتر","طول cycle time اثری ندارد"],answer:0,explain:"چرخه‌ی کوتاه‌تر در همان بازه نسل‌های بیشتری ممکن می‌کند (ص. ۲۳۱)."},
+ {q:"اگر invitation rate برابر ۴ و acceptance برابر ۲۰٪ است؛ coefficient چند است؟",options:["۰٫۲","۰٫۸","۸"],answer:1,explain:"کافی است ۴ در ۰٫۲ ضرب شود؛ نتیجه ۰٫۸ کاربر تازه به ازای هر کاربر است (ص. ۲۳۰)."},
+ {q:"چرا خروجی coefficient بالای ۱ در این مدل پیش‌بینی واقعی بلندمدت نیست؟",options:["چون دعوت‌ها هرگز پذیرفته نمی‌شوند","چون saturation و churn و هم‌پوشانی شبکه حذف شده‌اند","چون نسل‌ها همیشه ثابت‌اند"],answer:1,explain:"کتاب coefficient بالای ۱ پایدار را بسیار نادر می‌داند (صص. ۲۳۰–۲۳۲)."}
+]);
+})();
+</script>
+</body></html>
