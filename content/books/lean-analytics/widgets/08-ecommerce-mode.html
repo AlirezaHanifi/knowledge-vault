@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حالت فروشگاه از روی خرید دوباره</title>
+<meta name="description" content="نرخ خرید دوباره‌ی سالانه یا نودروزه را تغییر دهید و ببینید فروشگاه در حالت acquisition، hybrid یا loyalty می‌نشیند و این حالت چه استراتژی‌ای می‌خواهد. شبیه‌سازی فصل ۸ کتاب Lean Analytics.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .stage-scene:has(> .em8) { display: flex; flex-direction: column; justify-content: center; }
+  .em8 { display: grid; gap: 10px; min-width: 0; }
+  .em8-title { font-size: .86rem; color: var(--ink-2); margin: 0 0 4px; }
+  .em8-grid { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; max-width: 560px; }
+  .em8-p { aspect-ratio: 1; border: 1.5px solid var(--line-strong); border-radius: 3px; display: grid; place-items: center; font-size: .72rem; line-height: 1; color: transparent; }
+  .em8-p.em8-back { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
+  .em8-scale { position: relative; height: 54px; margin: 0 4px; }
+  .em8-band { position: absolute; top: 0; height: 30px; display: grid; place-items: center; font-size: .8rem; border-inline-start: 1px solid var(--surface); color: var(--ink); }
+  .em8-band.em8-acq { background: var(--warn-soft); }
+  .em8-band.em8-hyb { background: var(--surface-2); }
+  .em8-band.em8-loy { background: var(--ok-soft); }
+  .em8-band.em8-on { outline: 2px solid var(--ink); outline-offset: -2px; font-weight: 700; }
+  .em8-range { position: absolute; top: -4px; height: 38px; border: 2px dashed var(--ink-2); border-radius: 4px; pointer-events: none; }
+  .em8-mark { position: absolute; top: -6px; width: 3px; height: 42px; background: var(--ink); transform: translateX(50%); }
+  .em8-ticks { position: absolute; top: 34px; inset-inline: 0; height: 18px; font-size: .8rem; color: var(--ink-3); }
+  .em8-ticks span { position: absolute; transform: translateX(50%); }
+  .em8-card { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 8px 12px; background: var(--surface); }
+  .em8-card h2 { margin: 0 0 4px; font-size: 1rem; }
+  .em8-card p { margin: 0; font-size: .88rem; color: var(--ink-2); }
+  .em8-ctl { font-size: .84rem; color: var(--ink-2); }
+  .sim-stage:has(.stage-tweak:not([hidden])) .em8-grid { max-width: 400px; }
+  @media (min-width: 640px) {
+    .sim-stage:has(.stage-tweak:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "caption" "side" "scene" "tweak" "bar"; }
+    .stage-tweak { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
+  }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">Lean Analytics</a><span aria-hidden="true">/</span>
+      <a href="../chapters/08-model-one-e-commerce.html">فصل ۸</a><span aria-hidden="true">/</span>
+      <span aria-current="page">حالت e-commerce</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>حالت فروشگاه از روی خرید دوباره</h1>
+      <p class="lede">از هر صد خریدار پارسال، چند نفر امسال دوباره می‌خرند؟ همین یک نسبت فروشگاه را در حالت acquisition، hybrid یا loyalty می‌نشاند و نشان می‌دهد پول marketing کجا برود.</p>
+      <p class="source-note">برای صص. ۷۲–۷۴، الگوی Kevin Hillstrom: مرزهای ۴۰ و ۶۰٪ سالانه، ۱۵ و ۳۰٪ نودروزه، نوسان ۲۷ تا ۳۳٪ و نمونه‌ها از کتاب‌اند. صد خریدار نمایشی‌اند و مرز مشترک ۱۵ و ۳۰٪ در نرخ نودروزه را vault در hybrid گذاشته است؛ پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="em8">
+          <div>
+            <p class="em8-title" id="grid-title"></p>
+            <div class="em8-grid" id="grid" role="img"></div>
+          </div>
+          <div>
+            <p class="em8-title" id="scale-title"></p>
+            <div class="em8-scale" id="scale"></div>
+          </div>
+          <div class="em8-card" id="card" aria-live="polite"></div>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">فروشگاه</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group" id="window-control"><span class="em8-ctl">پنجره‌ی اندازه‌گیری:</span></div>
+        <div class="tweak-group" id="rate-control"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>هیچ حالتی بد نیست.</strong> فروشگاه ۲۵٪ اگر جذب مشتری ارزان و قابل‌اتکا داشته باشد موفق است؛ خطا این است که مدیر حالت خودش را نداند (ص. ۷۴).</li>
+      <li><strong>نوسان معمول کوچک است.</strong> کادر خط‌چین ده درصد بالا و پایین نرخ سالانه را نشان می‌دهد؛ ۳۰٪ با بهترین تلاش هم بین ۲۷ و ۳۳٪ می‌ماند و از acquisition بیرون نمی‌رود (ص. ۷۴).</li>
+      <li><strong>نرخ نودروزه زودتر خبر می‌دهد.</strong> فروشگاهی که هنوز یک سال ندارد، با مرزهای ۱۵ و ۳۰٪ حالتش را حدس می‌زند (صص. ۷۳–۷۴).</li>
+      <li><strong>مخرج را درست بگیرید.</strong> نرخ کتاب سهم خریداران پارسال است، نه سهم مشتری قدیمی از خریداران امسال؛ فروشگاهی که مشتری تازه زیاد می‌گیرد با تعریف دوم کم‌وفاتر به نظر می‌رسد.</li>
+    </ul>
+
+    <h2>فهمتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/08-model-one-e-commerce.html"><small>درس</small>فصل ۸: مدل یک: e-commerce</a></li>
+      <li><a href="../lab/08-repurchase-mode/README.md"><small>آزمایش</small>حالت e-commerce از روی نرخ خرید دوباره</a></li>
+      <li><a href="16-cohort-retention.html"><small>شبیه‌سازی</small>cohort و retention</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var el = Kit.el, d = Kit.digits, state, tour;
+  // Thresholds and examples from pp. 73-74.
+  var WIN = {
+    annual: { max: 100, cut: [40, 60], label: "سالانه", ticks: [0, 20, 40, 60, 80, 100],
+      title: "نرخ خرید دوباره‌ی سالانه: سهم خریداران پارسال که امسال هم می‌خرند",
+      mode: function (r) { return r < 40 ? "acq" : r < 60 ? "hyb" : "loy"; } },
+    d90: { max: 50, cut: [15, 30], label: "نودروزه", ticks: [0, 10, 15, 20, 30, 40, 50],
+      title: "نرخ خرید دوباره‌ی نودروزه: نشانه‌ی زودهنگام پیش از گذشتن یک سال",
+      mode: function (r) { return r < 15 ? "acq" : r <= 30 ? "hyb" : "loy"; } }
+  };
+  var MODES = {
+    acq: { name: "acquisition", fa: "حالت acquisition", say: "تمرکز روی جذب مشتری تازه با هزینه‌ی کم و تشویق خریداران به معرفی دیگران؛ loyalty program سرمایه‌گذاری بلندمدت خوبی نیست. Hillstrom می‌گوید ۷۰٪ فروشگاه‌های بالغ اینجایند؛ نمونه: تجهیزات غواصی و صخره‌نوردی (ص. ۷۳)." },
+    hyb: { name: "hybrid", fa: "حالت hybrid", say: "رشد از ترکیب مشتری تازه و بازگشتی؛ هم acquisition و هم افزایش تعداد خرید مهم است و مشتری میانگین ۲ تا ۲٫۵ بار در سال می‌خرد. نمونه: Zappos (ص. ۷۳)." },
+    loy: { name: "loyalty", fa: "حالت loyalty", say: "تشویق مشتری وفادار به خرید بیشتر؛ loyalty program فقط با چنین درگیری‌ای جواب می‌دهد. فقط ۱۰٪ فروشگاه‌های بالغ به این حالت می‌رسند؛ نمونه: Amazon (ص. ۷۳)." }
+  };
+  // A fixed shuffle so repurchasers look scattered, not stacked in one corner.
+  var ORDER = (function () { var r = Kit.rng(8), a = []; for (var i = 0; i < 100; i++) a.push(i); for (i = 99; i > 0; i--) { var j = r.int(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; })();
+
+  function fresh(win, rate) { state = { win: win, rate: rate }; }
+  function modeNow() { return WIN[state.win].mode(state.rate); }
+  function pos(v) { return Math.min(100, 100 * v / WIN[state.win].max); }
+
+  function render() {
+    var w = WIN[state.win], back = state.win === "annual" ? state.rate : Math.min(100, state.rate);
+    document.getElementById("grid-title").textContent = d(state.win === "annual"
+      ? "صد خریدار پارسال؛ ✓ یعنی امسال دوباره خریده است (" + back + " نفر)"
+      : "صد خریدار تازه؛ ✓ یعنی تا نود روز دوباره خریده است (" + back + " نفر)");
+    var grid = Kit.clear(document.getElementById("grid")), set = {};
+    ORDER.slice(0, back).forEach(function (k) { set[k] = 1; });
+    for (var i = 0; i < 100; i++) grid.appendChild(el("span", { class: "em8-p" + (set[i] ? " em8-back" : ""), "aria-hidden": "true" }, set[i] ? "✓" : ""));
+    grid.setAttribute("aria-label", d(back + " نفر از ۱۰۰ نفر دوباره خریده‌اند"));
+    document.getElementById("scale-title").textContent = w.title;
+    var scale = Kit.clear(document.getElementById("scale")), m = modeNow(), edges = [0, w.cut[0], w.cut[1], w.max];
+    ["acq", "hyb", "loy"].forEach(function (k, n) {
+      scale.appendChild(el("div", { class: "em8-band em8-" + k + (k === m ? " em8-on" : ""), style: "inset-inline-start:" + pos(edges[n]) + "%;width:" + (pos(edges[n + 1]) - pos(edges[n])) + "%" }, MODES[k].name));
+    });
+    if (state.win === "annual") {
+      var lo = state.rate * 0.9, hi = Math.min(w.max, state.rate * 1.1);
+      scale.appendChild(el("div", { class: "em8-range", style: "inset-inline-start:" + pos(lo) + "%;width:" + Math.max(0.5, pos(hi) - pos(lo)) + "%" }));
+    }
+    scale.appendChild(el("div", { class: "em8-mark", style: "inset-inline-start:calc(" + pos(state.rate) + "% - 1.5px)" }));
+    scale.appendChild(el("div", { class: "em8-ticks" }, w.ticks.map(function (t) { return el("span", { style: "inset-inline-start:" + pos(t) + "%" }, d(t + "٪")); })));
+    var mm = MODES[m];
+    document.getElementById("card").replaceChildren(el("h2", null, d(mm.fa + " · نرخ " + WIN[state.win].label + " " + state.rate + "٪")), el("p", null, d(mm.say)));
+    var st = Kit.clear(document.getElementById("stats"));
+    var lohi = state.win === "annual" ? d(Math.round(state.rate * 0.9) + "–" + Math.round(Math.min(100, state.rate * 1.1)) + "٪") : "–";
+    [["پنجره", w.label, ""], ["نرخ خرید دوباره", d(state.rate + "٪"), ""], ["حالت", mm.name, m === "loy" ? "ok" : m === "acq" ? "warn" : ""], ["نوسان معمول", lohi, ""]].forEach(function (s) {
+      st.appendChild(el("div", { class: "stat" }, el("span", { class: "stat-label" }, s[0]), el("span", { class: "stat-value " + s[2] }, s[1])));
+    });
+    win.set(state.win); rate.set(state.rate);
+  }
+  function freeSay() { return d("نرخ " + WIN[state.win].label + " " + state.rate + "٪: " + MODES[modeNow()].fa + "."); }
+
+  /* ---------- the drawer ---------- */
+  var win = Kit.segmented({ label: "پنجره‌ی اندازه‌گیری", value: "annual", options: [
+    { value: "annual", label: "سالانه" }, { value: "d90", label: "نودروزه" }
+  ], onChange: function (v) { state.win = v; state.rate = Math.min(state.rate, WIN[v].max); render(); tour.free(freeSay(), ""); } });
+  document.getElementById("window-control").appendChild(win.element);
+  var rate = Kit.slider({ label: "نرخ خرید دوباره", min: 0, max: 100, step: 1, value: 25, format: function (v) { return d(v + "٪"); },
+    onInput: function (v) { state.rate = Math.min(v, WIN[state.win].max); render(); tour.free(freeSay(), ""); } });
+  document.getElementById("rate-control").appendChild(rate.element);
+
+  /* ---------- the scenario ---------- */
+  function scene(w, r) { return function () { fresh(w, r); }; }
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: scene("annual", 25), render: render, interval: 6000,
+    intro: "هر مربع یک خریدار است و ✓ یعنی دوباره خریده. نوار زیر سه حالت کتاب را نشان می‌دهد و خط سیاه نرخ فعلی است.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و نرخ سالانه را روی ۳۸٪ بگذارید: نوسان معمول از مرز ۴۰٪ رد می‌شود.",
+    steps: [
+      { kind: "warn", run: scene("annual", 25), say: "فقط ۲۵ نفر از ۱۰۰ خریدار پارسال امسال برمی‌گردند: حالت acquisition. Hillstrom مشتریانی با همین نرخ دارد که موفق‌اند، چون همه‌ی marketing را روی جذب ارزان و قابل‌اتکا گذاشته‌اند (ص. ۷۴)." },
+      { kind: "ok", run: scene("annual", 50), say: "نرخ ۵۰٪ بین ۴۰ و ۶۰ است: حالت hybrid، مثل Zappos. رشد از ترکیب مشتری تازه و بازگشتی می‌آید و افزایش تعداد خرید هم اهرم است (ص. ۷۳)." },
+      { kind: "ok", run: scene("annual", 65), say: "از ۶۰٪ به بالا حالت loyalty است، مثل Amazon. loyalty program فقط اینجا ارزش دارد و به گفته‌ی Hillstrom فقط ۱۰٪ فروشگاه‌های بالغ به آن می‌رسند (ص. ۷۳)." },
+      { kind: "warn", run: scene("annual", 30), say: "به گفته‌ی Hillstrom نرخ سالانه به‌سختی بیش از ده درصد جابه‌جا می‌شود: ۳۰٪ بین ۲۷ و ۳۳٪ می‌ماند. کادر خط‌چین تمامش در acquisition است؛ تلاش برای وفادارکردن چنین مشتری‌ای معمولاً بی‌حاصل است (ص. ۷۴)." },
+      { kind: "ok", run: scene("d90", 20), say: "فروشگاه تازه یک سال صبر نمی‌کند: نرخ نودروزه‌ی ۲۰٪ بین ۱۵ و ۳۰ است و حالت hybrid را پیش‌بینی می‌کند (صص. ۷۳–۷۴)." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "نرخ خرید دوباره‌ی سالانه طبق کتاب چه چیزی را اندازه می‌گیرد؟", options: ["سهم خریداران امسال که مشتری قدیمی‌اند", "سهم خریداران پارسال که امسال هم می‌خرند", "تعداد خرید هر مشتری در سال"], answer: 1, explain: "Hillstrom می‌پرسد چه درصدی از کسانی که پارسال از شما خریده‌اند امسال هم می‌خرند (ص. ۷۳)." },
+    { q: "فروشگاهی با نرخ سالانه‌ی ۳۰٪ بهتر است روی چه سرمایه‌گذاری کند؟", options: ["loyalty program", "جذب مشتری تازه با هزینه‌ی کم و referral", "خرید خارج فصل مشتریان قدیمی"], answer: 1, explain: "زیر ۴۰٪ حالت acquisition است و loyalty program سرمایه‌گذاری بلندمدت خوبی نیست؛ نرخ هم به‌سختی بیش از ده درصد جابه‌جا می‌شود (صص. ۷۳–۷۴)." },
+    { q: "فروشگاهی که شش ماه عمر دارد حالتش را از کجا بفهمد؟", options: ["از نرخ نودروزه با مرزهای ۱۵ و ۳۰٪", "باید یک سال صبر کند", "از نرخ conversion"], answer: 0, explain: "کتاب می‌گوید پیش از گذشتن یک سال، نرخ نودروزه حس حالت را می‌دهد: ۱ تا ۱۵٪ acquisition، ۱۵ تا ۳۰٪ hybrid و بالای ۳۰٪ loyalty (صص. ۷۳–۷۴)." }
+  ]);
+})();
+</script>
+</body>
+</html>
