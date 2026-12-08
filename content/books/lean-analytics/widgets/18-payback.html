@@ -44,7 +44,7 @@
 (function(){
 "use strict";
 var DEF={monthly:2.45,cac:14,life:11,margin:100},cfg=Object.assign({},DEF),tour,revCtl,cacCtl,lifeCtl,marginCtl;
-function money(n){return"$"+n.toFixed(2);}
+function money(n){return(n<0?"-$":"$")+Math.abs(n).toFixed(2);}
 function model(){var contribution=cfg.monthly*cfg.margin/100,clv=contribution*cfg.life,payback=cfg.cac/contribution;return{contribution:contribution,clv:clv,payback:payback,returned:payback<=cfg.life,end:clv-cfg.cac};}
 function stat(label,value,kind){return Kit.el("div",{class:"stat"},Kit.el("span",{class:"stat-label"},label),Kit.el("span",{class:"stat-value "+(kind||"")},value));}
 function message(){var m=model();return"payback="+m.payback.toFixed(1)+" ماه و CLV="+money(m.clv)+(m.returned?"؛ CAC پیش از پایان lifetime برمی‌گردد.":"؛ CAC در طول عمر مشتری بازنگشت.");}
@@ -52,7 +52,7 @@ function text(x,y,value,anchor){return Kit.svg("text",{class:"pb18-text",x:x,y:y
 function render(){
  var m=model(),n=Math.max(12,Math.ceil(Math.min(36,Math.max(cfg.life,m.payback+1)))),vals=[];
  for(var i=0;i<=n;i++)vals.push(-cfg.cac+m.contribution*Math.min(i,cfg.life));
- var lo=-cfg.cac*1.2,hi=Math.max(cfg.cac*.4,Math.max.apply(null,vals)*1.12),W=580,H=225,L=48,R=12,T=20,B=30;
+ var hi=Math.max(cfg.cac*.4,Math.max.apply(null,vals)*1.12),lo=-Math.max(cfg.cac*1.2,hi*.12),W=580,H=225,L=48,R=12,T=20,B=30;
  function X(v){return L+(v/n)*(W-L-R);}function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B);}
  var svg=Kit.clear(Kit.$("#chart"));svg.setAttribute("viewBox","0 0 "+W+" "+H);
  [lo,0,hi].forEach(function(v){svg.appendChild(Kit.svg("line",{class:v===0?"pb18-zero":"pb18-grid",x1:L,x2:W-R,y1:Y(v),y2:Y(v)}));svg.appendChild(text(L-6,Y(v)+4,money(v),"end"));});
