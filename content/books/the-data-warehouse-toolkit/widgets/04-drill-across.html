@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ترکیب سه fact table با drill across</title>
+<meta name="description" content="سه fact table سفارش باز، موجودی و فروش را جدا کوئری بزنید، پاسخ‌ها را روی برچسب conformed محصول با full outer join کنار هم بگذارید و ببینید برچسب ناهمسان یا inner join گزارش را چطور می‌شکند. برای فصل ۴ کتاب Kimball Toolkit.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .stage-scene:has(> .da-wrap) { display: flex; flex-direction: column; justify-content: center; }
+  .da-wrap { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .da-passes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .da-pass { border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 7px; background: var(--surface); min-width: 0; }
+  .da-pass.da-off { opacity: .45; border-style: dashed; }
+  .da-pass h2 { font-size: .86rem; margin: 0 0 3px; color: var(--accent); }
+  .da-pass p { font-size: .8rem; color: var(--ink-3); margin: 0 0 3px; }
+  .da-wrap table { font-size: .8rem; width: 100%; }
+  .da-wrap table.data td, .da-wrap table.data th { padding: 2px 6px; line-height: 1.3; white-space: nowrap; }
+  .da-wrap .mono { font-family: var(--mono); }
+  .da-name { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+  .da-num { text-align: left; font-variant-numeric: tabular-nums; }
+  .da-link { font-size: .82rem; color: var(--ink-3); text-align: center; }
+  .da-link strong { color: var(--ink); }
+  .da-report { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 6px 8px; background: var(--surface); min-width: 0; }
+  .da-report h2 { font-size: .9rem; margin: 0 0 4px; }
+  .da-report .da-empty { font-size: .84rem; color: var(--ink-3); padding: 10px 4px; text-align: center; }
+  .da-gap { color: var(--warn); font-weight: 700; }
+  .da-ctl { font-size: .84rem; color: var(--ink-2); }
+  .da-tag-ok { color: var(--ok); font-weight: 700; }
+  .da-tag-bad { color: var(--warn); font-weight: 700; }
+  .sim-stage:has(.stage-tweak:not([hidden])) .da-pass p, .sim-stage:has(.stage-tweak:not([hidden])) .da-link { display: none; }
+  @media (max-width: 760px) { .da-passes { grid-template-columns: 1fr; } }
+  @media (min-width: 640px) {
+    .sim-stage:has(.stage-tweak:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "caption" "side" "scene" "tweak" "bar"; }
+    .stage-tweak { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
+  }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">Kimball Toolkit</a><span aria-hidden="true">/</span>
+      <a href="../chapters/04-inventory.html">فصل ۴</a><span aria-hidden="true">/</span>
+      <span aria-current="page">ترکیب factها</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>ترکیب سه fact table با drill across</h1>
+      <p class="lede">هر fact table جدا کوئری می‌شود و پاسخ‌ها روی برچسب conformed محصول با full outer join کنار هم می‌نشینند. اگر برچسب‌ها یکسان نباشند یا join داخلی باشد، گزارش بی‌صدا می‌شکند.</p>
+      <p class="source-note">برای صص. ۱۳۰–۱۳۱ و شکل ۴-۱۲: سه محصول و عددهایشان از همان شکل‌اند. برچسب‌های حروف بزرگ و محصول Fluffy Rye با فروش ۱۵۰ ساخت vault‌اند؛ پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="da-wrap">
+          <div class="da-passes" id="passes"></div>
+          <div class="da-link" id="link"></div>
+          <section class="da-report" aria-label="گزارش ترکیبی">
+            <h2>گزارش drill across</h2>
+            <div id="report"></div>
+          </section>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">گزارش</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group" id="conform-control"><span class="da-ctl">برچسب محصول در Inventory:</span></div>
+        <div class="tweak-group" id="join-control"><span class="da-ctl">ترکیب پاسخ‌ها:</span></div>
+        <div class="tweak-group" id="extra-control"><span class="da-ctl">محصولی که فقط فروش دارد:</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>هیچ fact به fact دیگر join نمی‌شود.</strong> هر کوئری فقط یک fact table را با dimension خودش تا سطح product description جمع می‌زند؛ ترکیب روی پاسخ‌های کوچک انجام می‌شود.</li>
+      <li><strong>یکسانی برچسب شرط کار است.</strong> «Baked Well Sourdough» و «BAKED WELL SOURDOUGH» برای join دو مقدار متفاوت‌اند؛ گزارش به‌جای سه ردیف، شش ردیف نیمه‌خالی می‌دهد.</li>
+      <li><strong>ترکیب با full outer join چیزی را دور نمی‌ریزد.</strong> محصولی که فقط در یک pass هست با خانه‌ی خالی می‌ماند؛ inner join آن را حذف و جمع ستون را کم می‌کند.</li>
+      <li><strong>نسبت‌های بین factها بعد از ترکیب ساخته می‌شوند.</strong> مثلاً موجودی به فروش را باید در لایه‌ی BI و پس از drill across حساب کرد.</li>
+    </ul>
+
+    <h2>فهمتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/04-inventory.html"><small>درس</small>فصل ۴: موجودی</a></li>
+      <li><a href="04-fact-types.html"><small>شبیه‌سازی</small>سه روایت از یک جریان موجودی</a></li>
+      <li><a href="../lab/08-fact-to-fact-join/README.md"><small>آزمایش</small>ترکیب دو fact: join هم‌زمان یا drill across</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var el = Kit.el, d = Kit.digits, state, tour;
+  // Figure 4-12 (ص. ۱۳۱): product description, open orders, inventory and sales quantities.
+  var PRODUCTS = [
+    { name: "Baked Well Sourdough", orders: 1201, inv: 935, sales: 1042 },
+    { name: "Fluffy Light Sliced White", orders: 1472, inv: 801, sales: 922 },
+    { name: "Fluffy Sliced Whole Wheat", orders: 846, inv: 513, sales: 368 }
+  ];
+  var EXTRA = { name: "Fluffy Rye", sales: 150 }; // the vault's: a product with sales only
+  var PASSES = [
+    { key: "orders", title: "کوئری ۱: Open Orders", note: "سفارش باز، جمع روی محصول" },
+    { key: "inv", title: "کوئری ۲: Inventory", note: "مانده‌ی موجودی، جمع روی محصول" },
+    { key: "sales", title: "کوئری ۳: Sales", note: "فروش، جمع روی محصول" }
+  ];
+  var LABEL = { orders: "Open Orders", inv: "Inventory", sales: "Sales" };
+
+  function fresh(passes, merged, conform, join, extra) {
+    state = { passes: passes, merged: merged, conform: conform, join: join, extra: extra };
+  }
+  function answer(key) {
+    var out = PRODUCTS.map(function (p) {
+      return { name: key === "inv" && !state.conform ? p.name.toUpperCase() : p.name, qty: p[key] };
+    });
+    if (key === "sales" && state.extra) out.push({ name: EXTRA.name, qty: EXTRA.sales });
+    return out;
+  }
+  function merge() {
+    var sets = {}, names = [];
+    PASSES.forEach(function (p) {
+      sets[p.key] = {};
+      answer(p.key).forEach(function (r) { sets[p.key][r.name] = r.qty; if (names.indexOf(r.name) < 0) names.push(r.name); });
+    });
+    names.sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : a < b ? 1 : -1; });
+    var rows = names.map(function (n) { return { name: n, orders: sets.orders[n], inv: sets.inv[n], sales: sets.sales[n] }; });
+    if (state.join === "inner") rows = rows.filter(function (r) { return r.orders !== undefined && r.inv !== undefined && r.sales !== undefined; });
+    return rows;
+  }
+  function trueSales() { return PRODUCTS.reduce(function (a, p) { return a + p.sales; }, 0) + (state.extra ? EXTRA.sales : 0); }
+  function nameCell(n) { return el("td", null, el("span", { class: "da-name mono", lang: "en", title: n }, n)); }
+  function numCell(v) { return v === undefined ? el("td", { class: "da-num da-gap", "aria-label": "خالی" }, "—") : el("td", { class: "da-num" }, v.toLocaleString("en-US")); }
+
+  function render() {
+    var passes = Kit.clear(document.getElementById("passes"));
+    PASSES.forEach(function (p, i) {
+      var on = i < state.passes;
+      passes.appendChild(el("section", { class: "da-pass" + (on ? "" : " da-off") },
+        el("h2", null, p.title), el("p", null, p.note),
+        on ? el("table", { class: "data" },
+          el("thead", null, el("tr", null, el("th", null, "Product"), el("th", { class: "da-num" }, "Qty"))),
+          el("tbody", null, answer(p.key).map(function (r) { return el("tr", null, nameCell(r.name), numCell(r.qty)); })))
+          : el("p", null, "هنوز اجرا نشده")));
+    });
+    document.getElementById("link").replaceChildren(state.merged
+      ? el("span", null, "سه پاسخ با ", el("strong", null, state.join === "full" ? "full outer join" : "inner join"), " روی ", el("strong", null, "product description"), " ترکیب می‌شوند ↓")
+      : el("span", null, "هنوز پاسخی ترکیب نشده است"));
+    var report = Kit.clear(document.getElementById("report")), rows = state.merged ? merge() : [];
+    if (!state.merged) report.appendChild(el("div", { class: "da-empty" }, "گزارش پس از اجرای هر سه کوئری ساخته می‌شود."));
+    else if (!rows.length) report.appendChild(el("div", { class: "da-empty" }, "هیچ ردیفی نماند: با inner join هیچ برچسبی در هر سه پاسخ مشترک نیست."));
+    else report.appendChild(el("table", { class: "data" },
+      el("thead", null, el("tr", null, el("th", null, "Product Description"), el("th", { class: "da-num" }, "Open Orders Qty"), el("th", { class: "da-num" }, "Inventory Qty"), el("th", { class: "da-num" }, "Sales Qty"), el("th", null, "ردیف"))),
+      el("tbody", null, rows.map(function (r) {
+        var full = r.orders !== undefined && r.inv !== undefined && r.sales !== undefined;
+        return el("tr", null, nameCell(r.name), numCell(r.orders), numCell(r.inv), numCell(r.sales),
+          el("td", { class: full ? "da-tag-ok" : "da-tag-bad" }, full ? "✓ کامل" : "✗ ناقص"));
+      }))));
+    var gaps = 0, complete = 0, sales = 0;
+    rows.forEach(function (r) {
+      var miss = ["orders", "inv", "sales"].filter(function (k) { return r[k] === undefined; }).length;
+      gaps += miss; if (!miss) complete++; sales += r.sales || 0;
+    });
+    var st = Kit.clear(document.getElementById("stats"));
+    [["کوئری اجراشده", state.passes, ""], ["ردیف گزارش", state.merged ? rows.length : "–", ""], ["ردیف کامل", state.merged ? complete : "–", state.merged && complete === rows.length && rows.length ? "ok" : ""],
+     ["خانه‌ی خالی", state.merged ? gaps : "–", gaps ? "bad" : ""], ["جمع Sales گزارش", state.merged ? sales.toLocaleString("en-US") : "–", state.merged && sales !== trueSales() ? "bad" : ""], ["جمع Sales واقعی", trueSales().toLocaleString("en-US"), ""]].forEach(function (s) {
+      st.appendChild(el("div", { class: "stat" }, el("span", { class: "stat-label" }, s[0]), el("span", { class: "stat-value " + s[2] }, d(String(s[1])))));
+    });
+    conform.set(state.conform ? "yes" : "no"); join.set(state.join); extra.set(state.extra ? "yes" : "no");
+  }
+  function summary() {
+    var rows = merge(), gaps = 0;
+    rows.forEach(function (r) { ["orders", "inv", "sales"].forEach(function (k) { if (r[k] === undefined) gaps++; }); });
+    return d(rows.length + " ردیف و " + gaps + " خانه‌ی خالی در گزارش.");
+  }
+
+  /* ---------- the drawer ---------- */
+  var conform = Kit.segmented({ label: "برچسب محصول در dimension موجودی", value: "yes", options: [
+    { value: "yes", label: "conformed" }, { value: "no", label: "حروف بزرگ" }
+  ], onChange: function (v) { state.conform = v === "yes"; state.passes = 3; state.merged = true; render(); tour.free(summary(), v === "yes" ? "ok" : "warn"); } });
+  document.getElementById("conform-control").appendChild(conform.element);
+  var join = Kit.segmented({ label: "نوع join پاسخ‌ها", value: "full", options: [
+    { value: "full", label: "full outer" }, { value: "inner", label: "inner" }
+  ], onChange: function (v) { state.join = v; state.passes = 3; state.merged = true; render(); tour.free(summary(), v === "full" ? "ok" : "warn"); } });
+  document.getElementById("join-control").appendChild(join.element);
+  var extra = Kit.segmented({ label: "محصولی که فقط فروش دارد", value: "no", options: [
+    { value: "no", label: "نباشد" }, { value: "yes", label: "Fluffy Rye باشد" }
+  ], onChange: function (v) { state.extra = v === "yes"; state.passes = 3; state.merged = true; render(); tour.free(summary(), ""); } });
+  document.getElementById("extra-control").appendChild(extra.element);
+
+  /* ---------- the scenario ---------- */
+  function scene(passes, merged, conformed, joinType, withExtra) { return function () { fresh(passes, merged, conformed, joinType, withExtra); }; }
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: scene(0, false, true, "full", false), render: render, interval: 6000,
+    intro: "سه کارت بالا سه کوئری جدا روی سه fact table‌اند و جدول پایین ترکیب پاسخ‌هاست. ستون آخر نشان می‌دهد هر ردیف هر سه عدد را دارد یا نه.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و برچسب حروف بزرگ را با inner join ترکیب کنید: گزارش کاملاً خالی می‌شود.",
+    steps: [
+      { kind: "ok", run: scene(1, false, true, "full", false), say: "کوئری اول فقط fact سفارش باز را با dimension محصول تا سطح product description جمع می‌زند. هیچ fact table دیگری در این کوئری نیست (صص. ۱۳۰–۱۳۱)." },
+      { kind: "ok", run: scene(3, false, true, "full", false), say: "سه کوئری جدا، سه پاسخ سه‌ردیفی: هر فرایند با grain خودش کوئری می‌شود. فروشنده‌ها این را multipass، multi-select یا stitch query می‌نامند (ص. ۱۳۱)." },
+      { kind: "ok", run: scene(3, true, true, "full", false), say: function () { return "ترکیب با full outer join روی product description همان شکل ۴-۱۲ را می‌سازد: " + summary() + " این کار فقط وقتی ساده است که مقدار برچسب‌ها یکسان باشد (ص. ۱۳۱)."; } },
+      { kind: "bad", run: scene(3, true, false, "full", false), say: function () { return "این بار dimension موجودی برچسب‌ها را با حروف بزرگ نگه می‌دارد: " + summary() + " کتاب می‌گوید «July» و «JULY» conformed نیستند (ص. ۱۳۱)."; } },
+      { kind: "warn", run: scene(3, true, true, "inner", true), say: function () { return d("محصول Fluffy Rye فقط در Sales هست و inner join آن را حذف می‌کند؛ جمع Sales گزارش 2,332 است در حالی که واقعی 2,482 است. full outer join ردیف‌هایی را که فقط در یک پاسخ‌اند نگه می‌دارد (ص. ۱۳۱)."); } }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "در drill across، کدام چیز join می‌شود؟", options: ["ردیف‌های دو fact table مستقیماً به هم", "پاسخ‌های جداگانه‌ی هر fact، روی یک attribute مشترک dimension", "dimensionها به هم، بدون fact"], answer: 1, explain: "هر مدل dimensional جدا کوئری می‌شود و نتیجه‌ها روی attribute مشترکی مانند product name با outer join ترکیب می‌شوند (صص. ۱۳۰–۱۳۱)." },
+    { q: "چرا full outer join و نه inner join؟", options: ["سریع‌تر است", "ردیفی که فقط در یکی از پاسخ‌ها هست هم در گزارش می‌ماند", "تکرار ردیف‌ها را حذف می‌کند"], answer: 1, explain: "کتاب می‌گوید full outer join همه‌ی ردیف‌ها را نگه می‌دارد، حتی اگر فقط در یک مجموعه‌ی نتیجه ظاهر شوند (ص. ۱۳۱)." },
+    { q: "اگر Month در یک dimension «July» و در دیگری «JULY» باشد چه می‌شود؟", options: ["هیچ؛ SQL حروف را یکسان می‌گیرد", "attributeها conformed نیستند و ردیف‌ها در گزارش جدا می‌افتند", "فقط ترتیب ردیف‌ها عوض می‌شود"], answer: 1, explain: "هر conformed dimension باید نام ستون، تعریف و مقدار یکسان داشته باشد؛ «July» و «JULY» conformed نیستند (ص. ۱۳۱)." }
+  ]);
+})();
+</script>
+</body>
+</html>

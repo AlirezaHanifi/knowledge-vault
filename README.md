@@ -11,6 +11,7 @@ Technical books turned into interactive lessons, and companies' financial report
 | [Designing Data-Intensive Applications, 2nd Edition](content/books/designing-data-intensive-applications/README.md) | Martin Kleppmann, Chris Riccomini |
 | [Data Engineering Design Patterns](content/books/data-engineering-design-patterns/README.md) | Bartosz Konieczny |
 | [Data-Oriented Programming](content/books/data-oriented-programming/README.md) | Yehonathan Sharvit |
+| [The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling, 3rd Edition](content/books/the-data-warehouse-toolkit/README.md) | Ralph Kimball, Margy Ross |
 | [Database Internals](content/books/database-internals/README.md) | Alex Petrov |
 | [Think Distributed Systems](content/books/think-distributed-systems/README.md) | Dominik Tornow |
 | [The Pragmatic Programmer](content/books/the-pragmatic-programmer/README.md) | David Thomas, Andrew Hunt |
