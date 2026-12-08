@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سه روایت از یک جریان موجودی</title>
+<meta name="description" content="چهار روز از یک lot موجودی را دنبال کنید و ببینید transaction فقط رویداد را، periodic snapshot وضعیت هر روز را و accumulating snapshot همان ردیف lot را چگونه ثبت و به‌روز می‌کند. برای فصل ۴ کتاب Kimball Toolkit.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .ft-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
+  .ft-model { border: 1px solid var(--line); border-radius: var(--radius); padding: 7px; min-width: 0; background: var(--surface); }
+  .ft-model.focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .ft-model h2 { font-size: .92rem; margin: 0 0 2px; color: var(--accent); }
+  .ft-grain { min-height: 2.8em; font-size: .8rem; color: var(--ink-3); margin: 0 0 5px; line-height: 1.4; }
+  .ft-model table { font-size: .8rem; }
+  .ft-model td, .ft-model th { padding: 3px 5px; white-space: nowrap; }
+  .ft-model .mono { font-family: var(--mono); direction: ltr; }
+  .ft-empty { font-size: .84rem; color: var(--ink-3); padding: 12px 4px; text-align: center; }
+  .ft-verdict { margin-top: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; font-size: .8rem; }
+  .ft-verdict div { border-inline-start: 3px solid var(--line-strong); padding-inline-start: 7px; }
+  @media (max-width: 760px) { .ft-grid, .ft-verdict { grid-template-columns: 1fr; } .ft-grain { min-height: 0; } }
+  @media (min-width: 640px) {
+    .sim-stage:has(.stage-tweak:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "caption" "side" "scene" "tweak" "bar"; }
+    .stage-tweak { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
+  }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">Kimball Toolkit</a><span aria-hidden="true">/</span>
+      <a href="../chapters/04-inventory.html">فصل ۴</a><span aria-hidden="true">/</span>
+      <span aria-current="page">سه نوع fact</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>سه روایت از یک جریان موجودی</h1>
+      <p class="lede">یک lot در چهار روز دریافت، اصلاح و ارسال می‌شود. هر سه fact از یک واقعیت تغذیه می‌شوند، اما grain و زمان‌بندی و update متفاوتی دارند.</p>
+      <p class="source-note">برای صص. ۱۱۳–۱۲۲ و شکل ۴-۷: رفتار سه مدل از خود کتاب است. Lot و روزها و مقدارها داده‌ی آزمایشی خود vault‌اند؛ روز سوم عمداً بدون رویداد است و پیاده‌سازی مال vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="ft-grid" id="models"></div>
+        <div class="ft-verdict">
+          <div><strong>Transaction:</strong> چه اتفاقی و دقیقاً چه وقت افتاد؟</div>
+          <div><strong>Periodic:</strong> وضعیت در پایان هر دوره چه بود، حتی اگر هیچ رویدادی نبود؟</div>
+          <div><strong>Accumulating:</strong> این lot اکنون به کدام milestone رسیده و lag آن چقدر است؟</div>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">ردیفهای ساخته‌شده</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group" id="day-control"></div>
+        <div class="tweak-group" id="focus-control"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>سکوت هم در snapshot ردیف دارد.</strong> روز سوم هیچ transaction تازه‌ای نیست، اما periodic برای روند روزانه ردیف ۹۵ می‌سازد.</li>
+      <li><strong>جدول accumulating ردیف تازه برای هر milestone نمی‌سازد.</strong> همان Lot-17 به‌روز می‌شود و تاریخ‌های قبلی باقی می‌مانند؛ در پایان lag دریافت تا ارسال ۳ روز است.</li>
+      <li><strong>مانده روی زمان جمع نمی‌شود.</strong> چهار مانده‌ی ۱۰۰ و ۹۵ و ۹۵ و ۱۵، جمع ۳۰۵ نمی‌خواهند؛ میانگین زمانی آن‌ها ۷۶٫۲۵ است.</li>
+      <li><strong>مدل‌ها مکمل‌اند.</strong> جزئیات رویداد و روند مانده و bottleneck یک pipeline سه پرسش متفاوت‌اند و معمولاً شایستند که کنار هم منتشر شوند.</li>
+    </ul>
+
+    <h2>فهمتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/04-inventory.html"><small>درس</small>فصل ۴: موجودی</a></li>
+      <li><a href="03-grain.html"><small>شبیه‌سازی</small>اعلام grain</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var el = Kit.el, d = Kit.digits, state, tour;
+  var EVENTS = [
+    { day: 1, type: "دریافت", delta: 100, balance: 100 },
+    { day: 2, type: "اصلاح کیفیت", delta: -5, balance: 95 },
+    { day: 4, type: "ارسال", delta: -80, balance: 15 }
+  ];
+  var NAMES = { transaction: "Transaction fact", periodic: "Periodic snapshot", accumulating: "Accumulating snapshot" };
+  var GRAINS = {
+    transaction: "یک ردیف برای هر رویداد تغییر موجودی",
+    periodic: "یک ردیف برای Lot-17 در پایان هر روز",
+    accumulating: "یک ردیف برای کل چرخه‌ی Lot-17"
+  };
+  function reset() { state = { day: 0, focus: "all" }; }
+  function scene(day, focus) { return function () { state = { day: day, focus: focus || "all" }; }; }
+  function visibleEvents() { return EVENTS.filter(function (e) { return e.day <= state.day; }); }
+  function balanceAt(day) {
+    var b = 0; EVENTS.forEach(function (e) { if (e.day <= day) b = e.balance; }); return b;
+  }
+  function table(headers, rows) {
+    return el("table", { class: "data" }, el("thead", null, el("tr", null, headers.map(function (h) { return el("th", null, h); }))),
+      el("tbody", null, rows.map(function (r) { return el("tr", null, r.map(function (v) { return el("td", { class: typeof v === "number" ? "mono" : "" }, typeof v === "number" ? d(v) : v); })); })));
+  }
+  function render() {
+    var events = visibleEvents(), models = Kit.clear(document.getElementById("models"));
+    var snapshots = []; for (var day = 1; day <= state.day; day++) snapshots.push({ day: day, balance: balanceAt(day) });
+    var bodies = {
+      transaction: events.length ? table(["روز", "رویداد", "اثر"], events.map(function (e) { return [e.day, e.type, e.delta]; })) : el("div", { class: "ft-empty" }, "هنوز رویدادی رخ نداده؛ هیچ ردیفی نیست."),
+      periodic: snapshots.length ? table(["روز", "مانده"], snapshots.map(function (s) { return [s.day, s.balance]; })) : el("div", { class: "ft-empty" }, "هنوز snapshot ساخته نشده است."),
+      accumulating: state.day ? table(["Lot", "دریافت", "کیفیت", "ارسال", "مانده"], [["Lot-17", state.day >= 1 ? "روز ۱" : "—", state.day >= 2 ? "روز ۲" : "—", state.day >= 4 ? "روز ۴" : "—", balanceAt(state.day)]]) : el("div", { class: "ft-empty" }, "هنوز lot وارد pipeline نشده است.")
+    };
+    Object.keys(NAMES).forEach(function (k) {
+      models.appendChild(el("section", { class: "ft-model" + (state.focus === k ? " focus" : "") }, el("h2", null, NAMES[k]), el("p", { class: "ft-grain" }, GRAINS[k]), bodies[k]));
+    });
+    var current = balanceAt(state.day), average = snapshots.length ? snapshots.reduce(function (a, s) { return a + s.balance; }, 0) / snapshots.length : 0;
+    var stats = Kit.clear(document.getElementById("stats"));
+    [["روز جاری", state.day, ""], ["Transaction", events.length, ""], ["Periodic", snapshots.length, ""], ["Accumulating", state.day ? 1 : 0, ""], ["مانده‌ی جاری", current, "ok"], ["میانگین روزها", snapshots.length ? average.toFixed(2) : "–", ""]].forEach(function (s) {
+      stats.appendChild(el("div", { class: "stat" }, el("span", { class: "stat-label" }, s[0]), el("span", { class: "stat-value " + s[2] }, d(String(s[1])))));
+    });
+    daySlider.set(state.day); focus.set(state.focus);
+  }
+
+  var daySlider = Kit.slider({ label: "روز شبیه‌سازی", min: 0, max: 4, step: 1, value: 0, onInput: function (v) {
+    state.day = v; render(); var tx = visibleEvents().length;
+    tour.free(d("روز " + v + ": " + tx + " transaction، " + v + " periodic snapshot و " + (v ? "۱" : "۰") + " ردیف accumulating."), "free");
+  } });
+  document.getElementById("day-control").appendChild(daySlider.element);
+  var focus = Kit.segmented({ label: "کدام مدل را برجسته کنیم؟", value: "all", options: [
+    { value: "all", label: "هر سه" }, { value: "transaction", label: "Transaction" }, { value: "periodic", label: "Periodic" }, { value: "accumulating", label: "Accumulating" }
+  ], onChange: function (v) { state.focus = v; render(); tour.free(v === "all" ? "هر سه مدل با وزن یکسان نمایش داده می‌شوند." : GRAINS[v] + ".", "free"); } });
+  document.getElementById("focus-control").appendChild(focus.element);
+
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: reset, render: render, interval: 5200,
+    intro: "هر ستون یک fact table با grain خودش است. با جلو رفتن روز، تعداد ردیفها و update را مقایسه کنید.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و روی روز سوم توقف کنید: سکوت منبع فقط در transaction خالی است.",
+    steps: [
+      { kind: "ok", run: scene(1, "transaction"), say: "روز ۱، دریافت ۱۰۰ عدد: هر سه مدل شکل می‌گیرند. Transaction رویداد، periodic مانده‌ی پایان روز و accumulating آغاز Lot-17 را ثبت می‌کند (صص. ۱۱۳–۱۱۹)." },
+      { kind: "warn", run: scene(2, "accumulating"), say: "روز ۲، اصلاح کیفیت ۵ عدد: transaction ردیف دوم و periodic snapshot دوم می‌گیرد؛ accumulating همان یک ردیف را با milestone کیفیت به‌روز می‌کند (صص. ۱۱۶–۱۲۲)." },
+      { kind: "ok", run: scene(3, "periodic"), say: "روز ۳ هیچ رویدادی نیست: transaction همان ۲ ردیف می‌ماند، اما periodic ردیف سوم با مانده‌ی ۹۵ می‌سازد. Snapshot dense و transaction sparse است (صص. ۱۱۳–۱۱۶)." },
+      { kind: "ok", run: scene(4, "accumulating"), say: function () { return d("روز ۴ ارسال ۸۰ عدد، مانده را به ۱۵ می‌رساند. Accumulating هنوز ۱ ردیف دارد و lag دریافت تا ارسال ۳ روز است؛ transaction حالا ۳ و periodic چهار ردیف دارد (صص. ۱۱۸–۱۲۲)."); } },
+      { kind: "warn", run: scene(4, "periodic"), say: function () { return d("چهار مانده ۱۰۰ و ۹۵ و ۹۵ و ۱۵ را جمع نکنید. میانگین زمانی ۷۶٫۲۵ است؛ balance روی product و store additive و روی date غیرadditive است (صص. ۱۱۴–۱۱۵)."); } }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "چرا روز بدون رویداد در periodic ردیف دارد ولی در transaction نه؟", options: ["جدول periodic خراب است", "در grain periodic وضعیت منظم هر دوره و grain transaction فقط وقوع رویداد است", "جدول transaction نمی‌تواند صفر ذخیره کند"], answer: 1, explain: "جدول snapshot معمولاً dense و transaction sparse است؛ حتی out-of-stock در snapshot ردیف دارد (صص. ۱۱۳–۱۱۶ و ۱۲۰)." },
+    { q: "کدام مدل برای lag milestoneهای یک lot، همان ردیف را update می‌کند؟", options: ["Transaction", "Periodic snapshot", "Accumulating snapshot"], answer: 2, explain: "جدول accumulating یک ردیف برای نمونه‌ی workflow دارد و تاریخ و lag هر milestone را در همان ردیف کامل می‌کند (صص. ۱۱۸ و ۱۲۱–۱۲۲)." },
+    { q: "میانگین مانده‌ی چهار روز چقدر است؟", options: ["۳۰۵", "۷۶٫۲۵", "۱۵"], answer: 1, explain: "مجموع چهار مانده ۳۰۵ است و بر تعداد دوره‌ها، یعنی ۴، تقسیم می‌شود؛ مانده روی زمان additive نیست (صص. ۱۱۴–۱۱۵)." }
+  ]);
+})();
+</script>
+</body>
+</html>

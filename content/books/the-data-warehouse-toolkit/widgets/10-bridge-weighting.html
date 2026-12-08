@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حساب مشترک و weighting factor در bridge</title>
+<meta name="description" content="موجودی سه حساب خانوار Smith را از راه bridge حساب به مشتری بین John و Mary تقسیم کنید و گزارش weighted را با impact report و وزن‌هایی که جمعشان ۱ نیست مقایسه کنید. برای فصل ۱۰ کتاب Kimball Toolkit.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .stage-scene:has(> .bw-wrap) { display: flex; flex-direction: column; justify-content: center; }
+  .bw-wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; align-items: start; min-width: 0; }
+  .bw-box { border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 8px; background: var(--surface); min-width: 0; }
+  .bw-box.bw-focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .bw-box h2 { font-size: .9rem; margin: 0 0 2px; color: var(--accent); }
+  .bw-grain { font-size: .8rem; color: var(--ink-3); margin: 0 0 4px; }
+  .bw-wrap table.data { font-size: .82rem; }
+  .bw-wrap table.data td, .bw-wrap table.data th { padding: 3px 6px; line-height: 1.3; white-space: nowrap; }
+  .bw-num { text-align: left; font-variant-numeric: tabular-nums; }
+  .bw-joint td { background: var(--accent-soft); }
+  .bw-sum td { font-weight: 700; border-top: 2px solid var(--line-strong); }
+  .bw-bad { color: var(--bad); font-weight: 700; }
+  .bw-ok { color: var(--ok); font-weight: 700; }
+  .bw-bars { margin-top: 8px; display: grid; gap: 5px; }
+  .bw-bar-row { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 6px; align-items: center; font-size: .82rem; }
+  .bw-track { position: relative; height: 22px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2, var(--surface)); overflow: hidden; display: flex; }
+  .bw-own { background: var(--accent); }
+  .bw-share { background: repeating-linear-gradient(45deg, var(--warn) 0 5px, transparent 5px 9px); border-inline-start: 1px solid var(--warn); }
+  .bw-limit { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); }
+  .bw-legend { font-size: .8rem; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+  .bw-key { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-inline-end: 4px; border: 1px solid var(--line); }
+  .bw-verdict { margin-top: 6px; font-size: .84rem; }
+  .bw-ctl { font-size: .84rem; color: var(--ink-2); }
+  .sim-stage:has(.stage-tweak:not([hidden])) .bw-grain { display: none; }
+  @media (max-width: 860px) { .bw-wrap { grid-template-columns: 1fr; } }
+  @media (min-width: 640px) {
+    .sim-stage:has(.stage-tweak:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "caption" "side" "scene" "tweak" "bar"; }
+    .stage-tweak { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
+  }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">Kimball Toolkit</a><span aria-hidden="true">/</span>
+      <a href="../chapters/10-financial-services.html">فصل ۱۰</a><span aria-hidden="true">/</span>
+      <span aria-current="page">وزن در bridge</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>حساب مشترک و weighting factor در bridge</h1>
+      <p class="lede">مشتری را نمی‌شود کلید fact حساب کرد، چون یک حساب مشترک دو صاحب دارد. Bridge حساب به مشتری با وزن‌هایی که جمعشان ۱ است، موجودی را بی‌آنکه total عوض شود بین صاحبان تقسیم می‌کند.</p>
+      <p class="source-note">برای صص. ۲۸۶–۲۸۸ و شکل ۱۰-۴: خانوار John و Mary Smith و حساب‌های جاری John، پس‌انداز Mary و جاری مشترک از کتاب‌اند. موجودی‌ها و وزن ۰٫۷ ساخت vault‌اند و از کارت و وام مسکن خانوار صرف‌نظر شده؛ پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="bw-wrap">
+          <section class="bw-box" id="box-fact">
+            <h2>Monthly Account Snapshot</h2>
+            <p class="bw-grain">یک ردیف برای هر حساب در هر ماه</p>
+            <div id="fact"></div>
+          </section>
+          <section class="bw-box" id="box-bridge">
+            <h2>Account-to-Customer Bridge</h2>
+            <p class="bw-grain">یک ردیف برای هر صاحب هر حساب، با وزن</p>
+            <div id="bridge"></div>
+          </section>
+          <section class="bw-box" id="box-report">
+            <h2 id="report-title">گزارش به تفکیک مشتری</h2>
+            <p class="bw-grain" id="report-note"></p>
+            <div id="report"></div>
+            <div class="bw-bars" id="bars"></div>
+            <div class="bw-legend"><span><i class="bw-key bw-own"></i>حساب‌های خود مشتری</span><span><i class="bw-key bw-share"></i>سهم از حساب مشترک</span><span><i class="bw-key" style="background: var(--ink)"></i>کل موجودی واقعی خانوار</span></div>
+            <div class="bw-verdict" id="verdict" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">جمع‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group" id="mode-control"><span class="bw-ctl">نوع گزارش:</span></div>
+        <div class="tweak-group" id="john-control"></div>
+        <div class="tweak-group" id="mary-control"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>مشتری در grain حساب جا نمی‌شود.</strong> حساب مشترک دو صاحب دارد؛ کلید مشتری در fact یا ستون مشتری در account dimension grain را می‌شکند و جای آن bridge است (ص. ۲۸۷).</li>
+      <li><strong>تا جمع وزن هر حساب ۱ است، total درست می‌ماند.</strong> وزن ۰٫۵ و ۰٫۵ یا ۰٫۷ و ۰٫۳ فقط سهم‌ها را جابه‌جا می‌کند؛ جمع هر دو گزارش همان ۱۰٬۰۰۰ است.</li>
+      <li><strong>گزارش impact عمداً بیش می‌شمارد.</strong> بدون وزن، کل حساب مشترک به هر دو صاحب نسبت داده می‌شود؛ برای پرسشی مثل «موجودی همه‌ی مشتریان با این ویژگی» درست است، ولی جمعش total نیست (ص. ۲۸۸).</li>
+      <li><strong>وزن غلط بی‌صدا عدد می‌سازد.</strong> با وزن ۰٫۷ برای هر دو صاحب، گزارش weighted هم بیش‌شماری دارد، بی‌آنکه خطایی دیده شود؛ قید «جمع وزن هر حساب = ۱» را در ETL آزمون کنید.</li>
+    </ul>
+
+    <h2>فهمتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/10-financial-services.html"><small>درس</small>فصل ۱۰: خدمات مالی</a></li>
+      <li><a href="04-drill-across.html"><small>شبیه‌سازی</small>ترکیب سه fact table با drill across</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var el = Kit.el, d = Kit.digits, state, tour;
+  // Accounts of the Smith household (ص. ۲۸۶); balances are the vault's.
+  var ACCOUNTS = [
+    { id: "CHK-J", name: "جاری John", balance: 2000, holders: ["John"] },
+    { id: "SAV-M", name: "پس‌انداز Mary", balance: 5000, holders: ["Mary"] },
+    { id: "CHK-JM", name: "جاری مشترک", balance: 3000, holders: ["John", "Mary"] }
+  ];
+  var CUSTOMERS = ["John", "Mary"];
+  var TOTAL = ACCOUNTS.reduce(function (a, x) { return a + x.balance; }, 0);
+  var FA = { John: "John", Mary: "Mary" };
+
+  function fresh(stage, mode, wJ, wM) { state = { stage: stage, mode: mode, wJ: wJ, wM: wM }; }
+  function weight(acc, cust) {
+    if (acc.holders.length === 1) return acc.holders[0] === cust ? 1 : 0;
+    return cust === "John" ? state.wJ : state.wM;
+  }
+  function report() {
+    return CUSTOMERS.map(function (c) {
+      var own = 0, share = 0;
+      ACCOUNTS.forEach(function (a) {
+        if (a.holders.indexOf(c) < 0) return;
+        var w = state.mode === "impact" ? 1 : weight(a, c);
+        if (a.holders.length === 1) own += a.balance * w; else share += a.balance * w;
+      });
+      return { cust: c, own: Math.round(own), share: Math.round(share), total: Math.round(own) + Math.round(share) };
+    });
+  }
+  function money(v) { return Math.round(v).toLocaleString("en-US"); }
+  function w1(v) { return v.toFixed(1); }
+
+  function render() {
+    var focus = { 1: "box-fact", 2: "box-bridge", 3: "box-report" }[Math.min(state.stage, 3)];
+    ["box-fact", "box-bridge", "box-report"].forEach(function (id) { document.getElementById(id).classList.toggle("bw-focus", id === focus); });
+    Kit.clear(document.getElementById("fact")).appendChild(el("table", { class: "data" },
+      el("thead", null, el("tr", null, el("th", null, "حساب"), el("th", { class: "bw-num" }, "موجودی"))),
+      el("tbody", null, ACCOUNTS.map(function (a) { return el("tr", { class: a.holders.length > 1 ? "bw-joint" : "" }, el("td", null, a.name), el("td", { class: "bw-num" }, money(a.balance))); }),
+        el("tr", { class: "bw-sum" }, el("td", null, "جمع"), el("td", { class: "bw-num" }, money(TOTAL))))));
+    var bridge = Kit.clear(document.getElementById("bridge"));
+    if (state.stage < 2) bridge.appendChild(el("p", { class: "bw-grain" }, "هنوز bridge ساخته نشده: fact فقط کلید حساب دارد."));
+    else {
+      var rows = [];
+      ACCOUNTS.forEach(function (a) { a.holders.forEach(function (c) { rows.push({ a: a, c: c, w: weight(a, c) }); }); });
+      var jointSum = state.wJ + state.wM, okSum = Math.abs(jointSum - 1) < 1e-9;
+      bridge.appendChild(el("table", { class: "data" },
+        el("thead", null, el("tr", null, el("th", null, "حساب"), el("th", null, "مشتری"), el("th", { class: "bw-num" }, "وزن"))),
+        el("tbody", null, rows.map(function (r) { return el("tr", { class: r.a.holders.length > 1 ? "bw-joint" : "" }, el("td", null, r.a.name), el("td", null, FA[r.c]), el("td", { class: "bw-num" }, w1(r.w))); }),
+          el("tr", { class: "bw-sum" }, el("td", { colspan: "2" }, "جمع وزن حساب مشترک"), el("td", { class: "bw-num " + (okSum ? "bw-ok" : "bw-bad") }, (okSum ? "✓ " : "✗ ") + w1(jointSum))))));
+    }
+    var rep = state.stage >= 3 ? report() : null, sum = rep ? rep.reduce(function (a, r) { return a + r.total; }, 0) : 0;
+    document.getElementById("report-title").textContent = state.stage < 3 ? "گزارش به تفکیک مشتری" : state.mode === "impact" ? "گزارش impact: بدون وزن" : "گزارش correctly weighted";
+    document.getElementById("report-note").textContent = state.stage < 3 ? "" : state.mode === "impact" ? "هر صاحب کل حساب مشترک را می‌گیرد" : "موجودی × وزن، سپس جمع روی مشتری";
+    var tbl = Kit.clear(document.getElementById("report")), bars = Kit.clear(document.getElementById("bars")), verdict = document.getElementById("verdict");
+    if (!rep) { tbl.appendChild(el("p", { class: "bw-grain" }, "گزارش پس از ساختن bridge اجرا می‌شود.")); verdict.textContent = ""; }
+    else {
+      tbl.appendChild(el("table", { class: "data" },
+        el("thead", null, el("tr", null, el("th", null, "مشتری"), el("th", { class: "bw-num" }, "حساب خود"), el("th", { class: "bw-num" }, "سهم مشترک"), el("th", { class: "bw-num" }, "جمع"))),
+        el("tbody", null, rep.map(function (r) { return el("tr", null, el("td", null, FA[r.cust]), el("td", { class: "bw-num" }, money(r.own)), el("td", { class: "bw-num" }, money(r.share)), el("td", { class: "bw-num" }, money(r.total))); }),
+          el("tr", { class: "bw-sum" }, el("td", { colspan: "3" }, "جمع گزارش"), el("td", { class: "bw-num " + (sum === TOTAL ? "bw-ok" : "bw-bad") }, money(sum))))));
+      var scale = Math.max(TOTAL, sum, 1);
+      rep.forEach(function (r) {
+        bars.appendChild(el("div", { class: "bw-bar-row" }, el("span", null, FA[r.cust]),
+          el("div", { class: "bw-track", role: "img", "aria-label": d(FA[r.cust] + ": " + money(r.own) + " از حساب خود و " + money(r.share) + " از حساب مشترک") },
+            el("div", { class: "bw-own", style: "width:" + (100 * r.own / scale) + "%" }),
+            el("div", { class: "bw-share", style: "width:" + (100 * r.share / scale) + "%" }))));
+      });
+      var stack = el("div", { class: "bw-track", role: "img", "aria-label": d("جمع گزارش " + money(sum) + " در برابر کل واقعی " + money(TOTAL)) });
+      rep.forEach(function (r) { stack.appendChild(el("div", { class: "bw-own", style: "width:" + (100 * r.own / scale) + "%;border-inline-end:1px solid var(--surface)" })); stack.appendChild(el("div", { class: "bw-share", style: "width:" + (100 * r.share / scale) + "%" })); });
+      stack.appendChild(el("i", { class: "bw-limit", style: "inset-inline-start:calc(" + (100 * TOTAL / scale) + "% - 1px)", "aria-hidden": "true" }));
+      bars.appendChild(el("div", { class: "bw-bar-row" }, el("span", null, "جمع"), stack));
+      verdict.replaceChildren(sum === TOTAL
+        ? el("span", { class: "bw-ok" }, d("✓ جمع گزارش با کل موجودی حساب‌ها، " + money(TOTAL) + "، برابر است."))
+        : el("span", { class: "bw-bad" }, d("✗ جمع گزارش " + money(sum - TOTAL) + " بیشتر از کل موجودی حساب‌هاست" + (state.mode === "impact" ? "؛ این بیش‌شماری در impact report انتظار می‌رود." : "؛ وزن‌ها جمعشان ۱ نیست."))));
+    }
+    var st = Kit.clear(document.getElementById("stats"));
+    [["کل موجودی حساب‌ها", money(TOTAL), ""], ["جمع گزارش", rep ? money(sum) : "–", rep ? (sum === TOTAL ? "ok" : "bad") : ""], ["بیش‌شماری", rep ? money(sum - TOTAL) : "–", rep && sum !== TOTAL ? "bad" : ""],
+     ["وزن John", state.stage >= 2 ? w1(state.wJ) : "–", ""], ["وزن Mary", state.stage >= 2 ? w1(state.wM) : "–", ""]].forEach(function (s) {
+      st.appendChild(el("div", { class: "stat" }, el("span", { class: "stat-label" }, s[0]), el("span", { class: "stat-value " + s[2] }, d(String(s[1])))));
+    });
+    mode.set(state.mode); john.set(state.wJ); mary.set(state.wM);
+  }
+  function freeSay() {
+    var rep = report(), sum = rep.reduce(function (a, r) { return a + r.total; }, 0);
+    return d((state.mode === "impact" ? "گزارش impact" : "گزارش weighted") + ": John " + money(rep[0].total) + " و Mary " + money(rep[1].total) + "؛ جمع " + money(sum) + " در برابر " + money(TOTAL) + ".");
+  }
+  function kindNow() { var rep = report(); return rep[0].total + rep[1].total === TOTAL ? "ok" : "warn"; }
+
+  /* ---------- the drawer ---------- */
+  var mode = Kit.segmented({ label: "نوع گزارش", value: "weighted", options: [
+    { value: "weighted", label: "با وزن" }, { value: "impact", label: "impact، بدون وزن" }
+  ], onChange: function (v) { state.mode = v; state.stage = 3; render(); tour.free(freeSay(), kindNow()); } });
+  document.getElementById("mode-control").appendChild(mode.element);
+  var john = Kit.slider({ label: "وزن John در حساب مشترک", min: 0, max: 1, step: 0.1, value: 0.5, format: function (v) { return d(Number(v).toFixed(1)); },
+    onInput: function (v) { state.wJ = Math.round(v * 10) / 10; state.stage = 3; render(); tour.free(freeSay(), kindNow()); } });
+  document.getElementById("john-control").appendChild(john.element);
+  var mary = Kit.slider({ label: "وزن Mary در حساب مشترک", min: 0, max: 1, step: 0.1, value: 0.5, format: function (v) { return d(Number(v).toFixed(1)); },
+    onInput: function (v) { state.wM = Math.round(v * 10) / 10; state.stage = 3; render(); tour.free(freeSay(), kindNow()); } });
+  document.getElementById("mary-control").appendChild(mary.element);
+
+  /* ---------- the scenario ---------- */
+  function scene(stage, m, wJ, wM) { return function () { fresh(stage, m, wJ, wM); }; }
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: scene(1, "weighted", 0.5, 0.5), render: render, interval: 6500,
+    intro: "از راست به چپ: fact ماهانه‌ی حساب، bridge حساب به مشتری و گزارش به تفکیک مشتری. میله‌ی هاشورخورده سهم هر نفر از حساب مشترک است و خط تیره کل موجودی واقعی.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و وزن John را ۰٫۸ و Mary را ۰٫۲ بگذارید: total ثابت می‌ماند؛ حالا Mary را هم ۰٫۸ کنید.",
+    steps: [
+      { kind: "ok", run: scene(1, "weighted", 0.5, 0.5), say: "خانوار Smith سه حساب دارد و fact در grain «حساب در ماه» است. حساب جاری مشترک دو صاحب دارد، پس نه fact و نه account dimension نمی‌توانند یک کلید مشتری بگیرند (صص. ۲۸۶–۲۸۷)." },
+      { kind: "ok", run: scene(2, "weighted", 0.5, 0.5), say: "جدول bridge برای حساب مشترک دو ردیف دارد، یکی برای هر صاحب، و وزن‌ها طوری‌اند که جمعشان دقیقاً ۱ باشد (ص. ۲۸۸)." },
+      { kind: "ok", run: scene(3, "weighted", 0.5, 0.5), say: function () { return freeSay() + " کتاب این را گزارش correctly weighted می‌نامد: grand total همان total درست است (ص. ۲۸۸)."; } },
+      { kind: "ok", run: scene(3, "weighted", 0.7, 0.3), say: function () { return "وزن ۰٫۷ و ۰٫۳ سهم‌ها را جابه‌جا می‌کند، اما جمع وزن هنوز ۱ است: " + freeSay() + " تخصیص فقط تقسیم است، نه ساختن موجودی تازه (ص. ۲۸۸)."; } },
+      { kind: "warn", run: scene(3, "impact", 0.5, 0.5), say: function () { return "حالا بدون وزن: " + freeSay() + d(" هر دو صاحب کل 3,000 حساب مشترک را می‌گیرند. کتاب این را impact report می‌نامد و کاربران می‌دانند ممکن است بیش بشمارد (ص. ۲۸۸)."); } }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "چرا کلید مشتری را مستقیم در fact ماهانه‌ی حساب نمی‌گذاریم؟", options: ["چون حجم جدول زیاد می‌شود", "چون یک حساب می‌تواند چند صاحب داشته باشد و grain «یک ردیف برای هر حساب در ماه» می‌شکند", "چون مشتری SCD نوع ۲ است"], answer: 1, explain: "مشتری dimension چندمقداری حساب است؛ گذاشتن آن در fact یا در account dimension grain را نقض می‌کند و bridge لازم است (ص. ۲۸۷)." },
+    { q: "جمع weighting factorهای یک حساب باید چقدر باشد؟", options: ["دقیقاً ۱", "برابر تعداد صاحبان", "هر عددی، چون فقط نسبت مهم است"], answer: 0, explain: "وزن‌ها طوری تعیین می‌شوند که جمعشان دقیقاً ۱٫۰۰ باشد تا grand total گزارش weighted درست بماند (ص. ۲۸۸)." },
+    { q: "جمع impact report از total واقعی بیشتر است. این خطاست؟", options: ["بله، همیشه", "نه؛ impact report عمداً وزن را اعمال نمی‌کند و برای پرسش‌هایی مثل موجودی همه‌ی افراد با یک ویژگی است", "فقط اگر وزن‌ها اشتباه باشند"], answer: 1, explain: "کتاب می‌گوید کاربران می‌دانند impact analysis ممکن است بیش بشمارد، چون fact به هر دو صاحب نسبت داده می‌شود (ص. ۲۸۸)." }
+  ]);
+})();
+</script>
+</body>
+</html>

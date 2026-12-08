@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>یک تغییر، هشت قرارداد تاریخ در SCD</title>
+<meta name="description" content="تغییر department محصول از Education به Strategy را با SCD نوع صفر تا هفت اجرا کنید و ببینید فروش ژانویه ۵۰۰ دلاری و فوریه ۱۰۰ دلاری در هر قرارداد چگونه گزارش می‌شود. برای فصل ۵ کتاب Kimball Toolkit.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .sc-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 9px; align-items: start; }
+  .sc-box { min-width: 0; }
+  .sc-box .panel-title { margin-bottom: 4px; }
+  .sc-box table { font-size: .8rem; }
+  .sc-box td, .sc-box th { padding: 3px 6px; white-space: nowrap; }
+  .sc-box .mono { font-family: var(--mono); direction: ltr; }
+  .sc-why { grid-column: 1 / -1; font-size: .84rem; border-inline-start: 4px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius-sm); padding: 6px 9px; }
+  .sc-change { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; font-size: .84rem; }
+  .sc-chip { border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 8px; background: var(--surface-2); }
+  .sc-arrow { color: var(--accent); font-weight: 700; }
+  .sc-total { margin-top: 5px; font-size: .8rem; color: var(--ink-3); }
+  @media (max-width: 760px) { .sc-grid { grid-template-columns: 1fr; } .sc-why { grid-column: auto; } }
+  @media (min-width: 640px) {
+    .sim-stage:has(.stage-tweak:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "caption" "side" "scene" "tweak" "bar"; }
+    .stage-tweak { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
+    .sc-type .segmented { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">Kimball Toolkit</a><span aria-hidden="true">/</span>
+      <a href="../chapters/05-procurement.html">فصل ۵</a><span aria-hidden="true">/</span>
+      <span aria-current="page">انواع صفر تا هفت SCD</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>یک تغییر، هشت قرارداد تاریخ در SCD</h1>
+      <p class="lede">ویژگی department محصول از Education به Strategy می‌رود. نوع SCD را عوض کنید و ببینید چرا همان دو فروش، گزارش یکسانی نمی‌سازند.</p>
+      <p class="source-note">برای صص. ۱۴۸–۱۶۴ و شکل ۵-۱۷: مثال Education و Strategy و فروش ۵۰۰ و ۱۰۰ دلاری از خود کتاب است. برای نوع ۴ و ۵، پروفایل درآمد مشتری و کلیدهای کوتاه، داده‌ی آزمایشی خود vault‌اند؛ پیاده‌سازی مال vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="sc-change" id="change"></div>
+        <div class="sc-grid">
+          <section class="sc-box" id="dimension"></section>
+          <section class="sc-box" id="report"></section>
+          <div class="sc-why" id="why"></div>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">قرارداد انتخابی</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group sc-type" id="type-control"></div>
+        <div class="tweak-group" id="view-control"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>مجموع همیشه ۶۰۰ دلار است، گروه‌بندی نه.</strong> نوع ۱ همه را به Strategy می‌برد؛ نوع ۲ فروش ژانویه را در Education و فوریه را در Strategy نگه می‌دارد.</li>
+      <li><strong>نوع ۳ تاریخ کامل نیست.</strong> دو ستون prior و current، دو گروه‌بندی جایگزین برای یک تغییر قابل‌پیش‌بینی می‌سازند، نه زنجیره‌ی نامحدود نسخه‌ها.</li>
+      <li><strong>جدول mini-dimension پروفایل لحظه‌ی رویداد را در fact ثبت می‌کند.</strong> نوع ۵ یک outrigger جاری اضافه می‌کند تا نمای as-is هم بدون از دست دادن تاریخ ممکن شود.</li>
+      <li><strong>نوع hybrid دو زبان گزارش می‌خواهد.</strong> در نوع ۶ و ۷ بین as-was و as-is جابه‌جا شوید؛ نوع ۷ این کار را با surrogate و durable key در fact انجام می‌دهد.</li>
+    </ul>
+
+    <h2>فهمتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/05-procurement.html"><small>درس</small>فصل ۵: تدارکات</a></li>
+      <li><a href="04-fact-types.html"><small>شبیه‌سازی</small>سه نوع fact table</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var el = Kit.el, d = Kit.digits, state, tour;
+  var P_HEADERS = ["Surrogate", "Historic", "Current", "Prior"];
+  var P_ROWS = {
+    original: [["12345", "Education", "Education", "—"]],
+    current: [["12345", "Education", "Strategy", "—"]],
+    type1: [["12345", "Strategy", "Strategy", "—"]],
+    type2: [["12345", "Education", "Education", "—"], ["25984", "Strategy", "Strategy", "—"]],
+    type3: [["12345", "Strategy", "Strategy", "Education"]],
+    type6: [["12345", "Education", "Strategy", "—"], ["25984", "Strategy", "Strategy", "—"]]
+  };
+  var SPLIT = { Education: 500, Strategy: 100 }, CURRENT = { Strategy: 600 }, ORIGINAL = { Education: 600 };
+  var C_HEADERS = ["Customer", "Profile key", "Income band", "Current profile"];
+  var C_HIST = [["C-17", "D1", "کم", "—"], ["C-17", "D2", "زیاد", "—"]];
+  var C_CURRENT = [["C-17", "D2", "زیاد", "D2"]];
+  var C_SPLIT = { "کم": 500, "زیاد": 100 }, C_NOW = { "زیاد": 600 };
+  var META = {
+    0: { name: "نوع ۰: حفظ مقدار اولیه", scenario: "product", headers: P_HEADERS, rows: P_ROWS.original, reports: { default: ORIGINAL }, default: "default", views: [{ value: "default", label: "مقدار original" }], history: "Original", two: "نه", why: "مقدار اولیه هرگز overwrite نمی‌شود؛ هر دو فروش با Education گروه‌بندی می‌شوند و durable key نیز type 0 است (صص. ۱۴۸–۱۴۹)." },
+    1: { name: "نوع ۱: بازنویسی", scenario: "product", headers: P_HEADERS, rows: P_ROWS.type1, reports: { default: CURRENT }, default: "default", views: [{ value: "default", label: "گزارش پس از overwrite" }], history: "نه", two: "نه", why: "همان ردیف ۱۲۳۴۵ به Strategy بازنویسی می‌شود و فروش ژانویه نیز اکنون زیر Strategy دیده می‌شود؛ سادگی، تاریخ را حذف کرده است (صص. ۱۴۹–۱۵۰)." },
+    2: { name: "نوع ۲: افزودن ردیف تازه", scenario: "product", headers: P_HEADERS, rows: P_ROWS.type2, reports: { default: SPLIT }, default: "default", views: [{ value: "default", label: "زمینه‌ی زمان رویداد" }], history: "کامل", two: "نه", why: "فروش ژانویه به surrogate ۱۲۳۴۵ و فوریه به ۲۵۹۸۴ وصل است. Fact قدیمی rekey نمی‌شود و تاریخ به دو نسخه partition می‌شود (صص. ۱۵۰–۱۵۳)." },
+    3: { name: "نوع ۳: افزودن ویژگی تازه", scenario: "product", headers: P_HEADERS, rows: P_ROWS.type3, reports: { current: CURRENT, prior: ORIGINAL }, default: "current", views: [{ value: "current", label: "Current" }, { value: "prior", label: "Prior" }], history: "فقط prior", two: "بله", why: "یک ردیف، current و prior را هم‌زمان دارد. همه‌ی ۶۰۰ دلار را می‌توان با Strategy یا Education گروه‌بندی کرد؛ این دو نما، تاریخ زنجیره‌ای نیستند (صص. ۱۵۴–۱۵۶)." },
+    4: { name: "نوع ۴: افزودن mini-dimension", scenario: "customer", headers: C_HEADERS, rows: C_HIST, reports: { default: C_SPLIT }, default: "default", views: [{ value: "default", label: "پروفایل زمان رویداد" }], history: "پروفایل رویداد", two: "نه", why: "ردیف fact ژانویه profile key مساوی D1 و فوریه D2 می‌گیرد. Mini-dimension ترکیب profile است، نه یک ردیف برای هر مشتری؛ تغییر بعدی فقط factهای بعدی را می‌گیرد (صص. ۱۵۶–۱۵۹)." },
+    5: { name: "نوع ۵: mini-dimension و outrigger نوع ۱", scenario: "customer", headers: C_HEADERS, rows: C_CURRENT, reports: { history: C_SPLIT, current: C_NOW }, default: "history", views: [{ value: "history", label: "As-was" }, { value: "current", label: "As-is" }], history: "پروفایل رویداد", two: "بله", why: "علاوه بر profile key تاریخی در fact، current profile در dimension پایه overwrite می‌شود. تاریخ split می‌ماند و نمای فعلی هر ۶۰۰ دلار را در band زیاد می‌گذارد (ص. ۱۶۰)." },
+    6: { name: "نوع ۶: ویژگی نوع ۱ روی نوع ۲", scenario: "product", headers: P_HEADERS, rows: P_ROWS.type6, reports: { history: SPLIT, current: CURRENT }, default: "history", views: [{ value: "history", label: "As-was" }, { value: "current", label: "As-is" }], history: "کامل", two: "بله", why: "ستون Historic در هر ردیف type 2 ثابت است و Current در هر دو نسخه به Strategy بازنویسی شده؛ بنابراین دو گزارش از یک dimension ممکن‌اند (صص. ۱۶۰–۱۶۲)." },
+    7: { name: "نوع ۷: dimension دوگانه‌ی نوع ۱ و ۲", scenario: "product", headers: P_HEADERS, rows: P_ROWS.type2, reports: { history: SPLIT, current: CURRENT }, default: "history", views: [{ value: "history", label: "As-was" }, { value: "current", label: "As-is" }], history: "کامل", two: "بله", why: "جدول fact برای as-was surrogate و برای as-is durable key ثابت P-100 را دارد. View فعلی فقط ردیف current را انتخاب می‌کند و overwrite همه‌ی ستون‌ها لازم نیست (صص. ۱۶۲–۱۶۴)." }
+  };
+  function reset() { state = { type: 0, view: "default" }; }
+  function scene(type, view) { return function () { state = { type: type, view: view || META[type].default }; }; }
+  function table(headers, rows) {
+    return el("table", { class: "data" }, el("thead", null, el("tr", null, headers.map(function (h) { return el("th", null, h); }))),
+      el("tbody", null, rows.map(function (r) { return el("tr", null, r.map(function (v) { return el("td", { class: /key|Surrogate|Customer|Profile/.test(headers[r.indexOf(v)]) ? "mono" : "" }, d(String(v))); })); })));
+  }
+  function reportTable(values) {
+    return table(["گروه", "فروش"], Object.keys(values).map(function (k) { return [k, "$" + d(values[k])]; }));
+  }
+  function render() {
+    var m = META[state.type];
+    var change = Kit.clear(document.getElementById("change"));
+    if (m.scenario === "product") {
+      change.appendChild(el("span", { class: "sc-chip" }, "محصول P-100 · ژانویه: Education"));
+      change.appendChild(el("span", { class: "sc-arrow" }, "← تغییر در فوریه"));
+      change.appendChild(el("span", { class: "sc-chip" }, "Strategy"));
+      change.appendChild(el("span", null, "فروش ژانویه $۵۰۰ · فروش فوریه $۱۰۰"));
+    } else {
+      change.appendChild(el("span", { class: "sc-chip" }, "مشتری C-17 · income band: کم"));
+      change.appendChild(el("span", { class: "sc-arrow" }, "← تغییر پروفایل"));
+      change.appendChild(el("span", { class: "sc-chip" }, "زیاد"));
+      change.appendChild(el("span", null, "فروش ژانویه $۵۰۰ · فروش فوریه $۱۰۰"));
+    }
+    document.getElementById("dimension").replaceChildren(el("p", { class: "panel-title" }, m.name + " · ساختار dimension"), table(m.headers, m.rows));
+    var values = m.reports[state.view] || m.reports[m.default];
+    document.getElementById("report").replaceChildren(el("p", { class: "panel-title" }, "گزارش فروش پس از تغییر"), reportTable(values), el("p", { class: "sc-total" }, "مجموع در همه‌ی نماها: $۶۰۰"));
+    document.getElementById("why").textContent = m.why;
+    var stats = Kit.clear(document.getElementById("stats"));
+    [["نوع SCD", state.type, ""], ["ردیف نمایش‌داده‌شده", m.rows.length, ""], ["گروه گزارش", Object.keys(values).length, ""], ["حفظ تاریخ", m.history, m.history === "نه" ? "bad" : "ok"], ["دو نمای مجزا", m.two, m.two === "بله" ? "ok" : ""], ["مجموع فروش", "$600", ""]].forEach(function (s) {
+      stats.appendChild(el("div", { class: "stat" }, el("span", { class: "stat-label" }, s[0]), el("span", { class: "stat-value " + s[2] }, d(String(s[1])))));
+    });
+    typeControl.set(state.type); rebuildViewControl();
+  }
+
+  var typeControl = Kit.segmented({ label: "تکنیک SCD", value: 0, options: Object.keys(META).map(function (k) { return { value: +k, label: "نوع " + d(k) }; }), onChange: function (v) {
+    state.type = v; state.view = META[v].default; render(); tour.free(META[v].name + ": " + META[v].why, "free");
+  } });
+  document.getElementById("type-control").appendChild(typeControl.element);
+  var viewControl;
+  function rebuildViewControl() {
+    var mount = Kit.clear(document.getElementById("view-control")), m = META[state.type];
+    viewControl = Kit.segmented({ label: m.views.length > 1 ? "کدام نما؟" : "نمای گزارش", value: state.view, options: m.views, onChange: function (v) {
+      state.view = v; render(); tour.free(v === "current" ? "نمای as-is: همه‌ی فروش با مقدار فعلی گروه‌بندی می‌شود." : v === "prior" ? "نمای prior: همه‌ی فروش با مقدار قبلی گروه‌بندی می‌شود." : "نمای زمینه‌ی مؤثر زمان رویداد.", "free");
+    } });
+    mount.appendChild(viewControl.element); viewControl.set(state.view);
+  }
+
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: reset, render: render, interval: 5600,
+    intro: "نوع ۰ آغاز می‌کند: مقدار original حفظ می‌شود و هر ۶۰۰ دلار زیر Education است. در ادامه، measure ثابت می‌ماند و قرارداد تاریخ عوض می‌شود (صص. ۱۴۸–۱۴۹).",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید؛ نوع ۴ و ۶ و نمای as-is در hybridها را نیز امتحان کنید.",
+    steps: [
+      { kind: "bad", run: scene(1), say: "نوع ۱: Department همان ردیف overwrite می‌شود. اکنون فروش ژانویه ۵۰۰ دلاری نیز Strategy است و گزارش قبلی قابل‌بازیابی نیست (صص. ۱۴۹–۱۵۰)." },
+      { kind: "ok", run: scene(2), say: "نوع ۲: surrogate تازه ۲۵۹۸۴ ساخته می‌شود. ژانویه در Education با ۵۰۰ دلار و فوریه در Strategy با ۱۰۰ دلار می‌ماند؛ fact قدیمی تغییر نکرده است (صص. ۱۵۰–۱۵۲)." },
+      { kind: "warn", run: scene(3, "prior"), say: "نوع ۳: ستون Prior اضافه می‌شود. در نمای prior هر ۶۰۰ دلار Education و در نمای current هر ۶۰۰ دلار Strategy است؛ دو واقعیت جایگزین، نه تاریخ کامل (صص. ۱۵۴–۱۵۶)." },
+      { kind: "ok", run: scene(5, "history"), say: "نوع ۴ و ۵ برای profile پرتغییر: mini-dimension کلید لحظه‌ی رویداد را در fact نگه می‌دارد. نوع ۵ outrigger جاری اضافه می‌کند؛ بین as-was و as-is جابه‌جا شوید (صص. ۱۵۶–۱۶۰)." },
+      { kind: "ok", run: scene(7, "current"), say: "نوع ۶ و ۷ هر دو as-was و as-is می‌دهند. نوع ۶ ستون current را در همه‌ی نسخه‌ها overwrite می‌کند؛ نوع ۷ با surrogate و durable key در fact، view جدا می‌سازد (صص. ۱۶۰–۱۶۴)." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "چرا نوع ۱ فروش ژانویه را زیر Strategy نشان می‌دهد؟", options: ["Fact ژانویه حذف شده", "Department در همان ردیف overwrite شده و همه‌ی factها همان key را می‌بینند", "فروش فوریه دو بار شمرده شده"], answer: 1, explain: "Type 1 ردیف یا کلید تازه نمی‌سازد؛ همه‌ی تاریخ با مقدار فعلی دیده می‌شود (صص. ۱۴۹–۱۵۰)." },
+    { q: "کدام نوع فقط current و prior را برای یک تغییر قابل‌پیش‌بینی کنار هم نگه می‌دارد؟", options: ["Type 2", "Type 3", "Type 4"], answer: 1, explain: "Type 3 ستون تازه می‌سازد و ردیف تازه نه؛ دو گروه‌بندی جایگزین دارد ولی زنجیره‌ی تاریخی کامل نه (صص. ۱۵۴–۱۵۶)." },
+    { q: "دو کلید type 7 در fact چه می‌کنند؟", options: ["هر دو همیشه به current row وصل‌اند", "Surrogate نمای as-was و durable key نمای as-is را ممکن می‌کند", "یکی جای amount را می‌گیرد"], answer: 1, explain: "Surrogate نسخه‌ی تاریخی و durable key هویت ثابت را به view فعلی وصل می‌کند (صص. ۱۶۲–۱۶۴)." }
+  ]);
+})();
+</script>
+</body>
+</html>
