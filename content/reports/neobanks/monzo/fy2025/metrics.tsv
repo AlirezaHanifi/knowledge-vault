@@ -71,11 +71,11 @@ cir_unadj_est	همان بازسازی بدون تعدیل فروش سهام	78.1
 expenses_to_net_revenue	هزینه‌ی تعدیل‌شده به درآمد پس از بهره و کارمزد	70.4	%	24	adj_expenses / net_revenue * 100	-
 # --- Interest: sources, margin, deposits (pp. 26, 27, 29)
 int_boe	بهره از سپرده نزد بانک انگلستان	418.6	£m	26
-int_boe_fy24	بهره از بانک انگلستان در FY2024	245.3	£m	26
+int_boe_fy24	بهره از بانک انگلستان در FY2024	245.3	£m	26	int_boe - 173.3	0.05
 int_lending	بهره از وام	271.3	£m	11, 26
-int_lending_fy24	بهره از وام در FY2024	198.1	£m	26
+int_lending_fy24	بهره از وام در FY2024	198.1	£m	26	int_lending - 73.2	0.05
 int_treasury	بهره از سبد سرمایه‌گذاری اعتباری و hedge	170.3	£m	26
-int_treasury_fy24	همان در FY2024	104.3	£m	26
+int_treasury_fy24	همان در FY2024	104.3	£m	26	int_treasury - 66	0.05
 int_other	بهره‌ی باقی‌مانده	1.5	£m	24, 26	interest_income - int_boe - int_lending - int_treasury	0.1
 deposit_revenue	درآمد بهره‌ی ناشی از سپرده، بانک انگلستان و treasury	588.9	£m	10, 26	int_boe + int_treasury	0.1
 nim	NIM	4.09	%	25, 27
@@ -258,7 +258,7 @@ remaining_opex_fy24	سایر هزینه‌ها در FY2024	55.8	£m	28
 opex_lines_sum	جمع چهار خط سایر هزینه‌ی عملیاتی	334.5	£m	24, 28	marketing + cust_ops_cost + technology + remaining_opex	0.1
 marketing_per_joiner_est	بازاریابی به ازای هر مشتری تازه	41	£	10, 28	marketing / joined	-
 fte_custops	میانگین کارکنان عملیات مشتری	2,485	FTE	27, 28
-fte_custops_fy24	همان در FY2024	2,044	FTE	27
+fte_custops_fy24	همان در FY2024	2,044	FTE	27, 28
 fte_other	میانگین سایر کارکنان	1,336	FTE	28
 fte_other_fy24	همان در FY2024	1,101	FTE	28
 fte	میانگین کل کارکنان	3,821	FTE	172	fte_custops + fte_other	0.5

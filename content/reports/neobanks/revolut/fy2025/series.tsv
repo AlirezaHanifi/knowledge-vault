@@ -30,7 +30,7 @@ total_assets_y	کل دارایی‌ها	£m	97	cash_y + treasury_y + loans_net_y
 equity_y	حقوق صاحبان سهام	£m	97			2,569.3	4,893.8
 ltd_y	نسبت وام به سپرده	%	200			4.6	6.2
 customers_y	مشتری خرد	M	4			52.5	68.3
-business_customers_y	مشتری تجاری	k	4			578	767
+business_customers_y	مشتری تجاری	k	5			578	767
 
 # Fee income by line (p. 122)
 id	label	unit	page	formula	tol	کارت	اشتراک	ثروت	تبدیل ارز	پاداش	سایر
