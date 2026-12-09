@@ -4,6 +4,8 @@ period_end: 2025-03-31
 prior: _24
 lang: fa
 pages: 168
+source_title: "2025 Annual Report and Accounts"
+source_url: https://owners.wise.com/financials/annual-reports
 verified: 2026-11-29
 cover: cover.jpg
 lede: "شرکت انتقال و نگه‌داری پول بین کشورها با ۱۵٫۶ میلیون مشتری فعال. درآمدش از کارمزد تبدیل ارز است، ولی حدود نیمی از سود پیش از مالیاتش بهره‌ی بالاتر از ۱٪ روی موجودی مشتری‌هاست که خودش آن را از «سود زیربنایی» جدا می‌کند. منبع: گزارش سالانه‌ی ۲۰۲۵، سال منتهی به ۳۱ مارس ۲۰۲۵."
@@ -335,6 +337,6 @@ title: سهم انتقال آنی در فصل آخر هر سال
 
 | گزارش | دوره | صفحه‌ها | فایل |
 |---|---|---|---|
-| 2025 Annual Report and Accounts، ۵ ژوئن ۲۰۲۵ | سال منتهی به ۳۱ مارس ۲۰۲۵ | ۱۷۲ صفحه‌ی PDF؛ شماره‌ی صفحه‌ی چاپی دو واحد کمتر است | `sources/2025-annual-report.pdf`، فقط محلی |
+| [2025 Annual Report and Accounts](https://owners.wise.com/financials/annual-reports)، ۵ ژوئن ۲۰۲۵ | سال منتهی به ۳۱ مارس ۲۰۲۵ | ۱۷۲ صفحه‌ی PDF؛ شماره‌ی صفحه‌ی چاپی دو واحد کمتر است | `sources/2025-annual-report.pdf`، فقط محلی |
 
 عددها در [`metrics.tsv`](metrics.tsv) و [`series.tsv`](series.tsv) با صفحه آمده‌اند و هنگام ساخت دوباره حساب می‌شوند.

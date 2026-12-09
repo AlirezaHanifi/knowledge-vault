@@ -12,6 +12,7 @@ toc_source: "Book PDF bookmarks, checked against the printed Contents (O'Reilly,
 toc_verified: "2026-12-04"
 source_file: "book.pdf (kept locally, gitignored; 438 PDF pages; printed page = PDF page − 25)"
 cover: "cover.jpg"
+topic: analytics
 lang: fa
 ---
 

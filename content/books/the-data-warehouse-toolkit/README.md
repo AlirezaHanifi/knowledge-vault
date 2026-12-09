@@ -12,6 +12,7 @@ toc_source: "Book PDF bookmarks (Wiley, third edition)"
 toc_verified: "2026-12-04"
 source_file: "book.pdf (kept locally, gitignored; 601 PDF pages; printed page = PDF page − 36)"
 cover: "cover.jpg"
+topic: data-engineering
 lang: fa
 ---
 

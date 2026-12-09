@@ -11,6 +11,7 @@ toc_source: "Book PDF bookmarks (Manning, first edition)"
 toc_verified: "2026-11-25"
 source_file: "book.pdf (kept locally, gitignored; 504 PDF pages; printed page = PDF page − 21)"
 cover: "cover.jpg"
+topic: data-engineering
 lang: fa
 ---
 

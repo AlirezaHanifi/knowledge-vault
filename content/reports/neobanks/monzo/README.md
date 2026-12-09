@@ -4,6 +4,7 @@ name: Monzo
 lang: fa
 currency: GBP
 pages_from: fy2025
+ir_url: https://monzo.com/investor-information
 verified: 2026-11-29
 lede: "بانک دیجیتال بریتانیایی با ۱۲٫۲ میلیون مشتری. بیشتر درآمدش بهره‌ی سپرده‌هایی است که نزد بانک انگلستان و در سبد treasury نگه می‌دارد. منبع: گزارش سالانه‌ی ۲۰۲۵، سال منتهی به ۳۱ مارس ۲۰۲۵."
 description: "همه‌ی متریک‌های گزارش سالانه‌ی ۲۰۲۵ شرکت Monzo، از ARPU و فعال هفتگی تا NIM، مرحله‌های IFRS 9 و CET1، با تعریف، نمودار و رابطه‌شان با هم."

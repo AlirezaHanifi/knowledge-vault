@@ -4,6 +4,7 @@ name: Nubank
 lang: fa
 currency: USD
 pages_from: 2026-q1
+ir_url: https://nu.com/en/investors
 verified: 2026-11-29
 lede: "بانک دیجیتال برزیلی با ۱۳۵ میلیون مشتری در برزیل، مکزیک و کلمبیا. درآمدش بیشتر از اعتبار است، به‌خصوص کارت اعتباری. منبع: ارائه‌ی نتایج Q1'26، چهل اسلاید."
 description: "همه‌ی متریک‌های ارائه‌ی Q1'26 شرکت Nubank، از ARPAC تا NPL و ROE، با تعریف، نمودار و رابطه‌شان با هم."

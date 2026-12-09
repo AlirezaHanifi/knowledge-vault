@@ -9,6 +9,7 @@ toc_source: "{{Book PDF bookmarks, or catalog URL}}"
 toc_verified: "{{YYYY-MM-DD}}"
 source_file: "book.pdf (kept locally, gitignored; N PDF pages; printed page = PDF page − offset)"
 cover: "cover.jpg"
+topic: {{data-systems | data-engineering | analytics | software | leadership}}
 ---
 
 # {{Title}}, {{Edition}} Edition

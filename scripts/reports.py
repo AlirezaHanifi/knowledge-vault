@@ -557,6 +557,14 @@ def delta_of(m: dict, prior: dict, metrics: dict, mid: str, down: bool = False):
     return d, f'{"+" if d > 0 else "−" if d < 0 else ""}{txt}', cls, arrow
 
 
+def kpi_value(display: str) -> str:
+    """'۱٬۸۷۷٫۷ میلیون دلار' → the number large and unbroken, its unit smaller beside it."""
+    m = re.match(r"^([-+−]?[0-9۰-۹٬٫,.]+[٪×]?)\s*(.*)$", display)
+    if not m or not m.group(2):
+        return f'<span class="kpi-num">{esc(display)}</span>'
+    return f'<span class="kpi-num">{esc(m.group(1))}</span> <span class="kpi-unit">{esc(m.group(2))}</span>'
+
+
 def render_kpis(text: str, metrics: dict) -> str:
     cards = []
     for line in text.strip().split("\n"):
@@ -572,7 +580,7 @@ def render_kpis(text: str, metrics: dict) -> str:
                      f' <span class="kpi-vs">در برابر {inline(prior["label"], lambda u: u)}</span></span>')
         est = '<span class="kpi-est" title="برآورد خود vault">≈ </span>' if m["estimate"] else ""
         cards.append(f'<li class="kpi"><span class="kpi-label">{inline(m["label"], lambda u: u)}</span>'
-                     f'<span class="kpi-value">{est}{esc(m["display"])}</span>{delta}'
+                     f'<span class="kpi-value">{est}{kpi_value(m["display"])}</span>{delta}'
                      f'<span class="kpi-page pref">({build.pages_label(page_ref(m["page"]), "fa")})</span></li>')
     return f'<ul class="kpis">{"".join(cards)}</ul>'
 
@@ -781,6 +789,22 @@ class Renderer:
         return out
 
 
+ORIGINALS = "گزارش‌های اصلی"
+URL_RE = re.compile(r"^https://[^\s\"'<>]+$")
+ORIGINALS_NOTE = ("هر عدد این صفحه‌ها از گزارشی آمده که خود شرکت منتشر کرده است. نسخه‌ی اصلی هر گزارش روی سایت "
+                  "investor relations همان شرکت است و شماره‌ی صفحه‌ها به همان نسخه برمی‌گردد.")
+
+
+def source_buttons(p: "Period", c: "Company") -> str:
+    """The period hero's links to the report it reads and to the company's investor pages."""
+    out = []
+    if p.source_url:
+        out.append(f'<a class="btn primary" href="{esc(p.source_url)}" rel="noopener">گزارش اصلی ↗</a>')
+    if c.meta.get("ir_url"):
+        out.append(f'<a class="btn" href="{esc(c.meta["ir_url"])}" rel="noopener">investor relations ↗</a>')
+    return f'<p class="row report-links">{"".join(out)}</p>' if out else ""
+
+
 class Period(Renderer):
     """One report: `content/reports/<sector>/<company>/<period>/` with its README, figures and data."""
 
@@ -793,6 +817,8 @@ class Period(Renderer):
         self.metrics = load_metrics(folder / "metrics.tsv")
         self.series = load_series(folder / "series.tsv")
         self.slugs = heading_slugs(self.body)
+        self.source_title = str(self.meta.get("source_title") or "")
+        self.source_url = str(self.meta.get("source_url") or "")
 
     def card_extra(self, slug: str) -> str:
         if slug in self.company.slugs:
@@ -826,6 +852,7 @@ class Period(Renderer):
     <h1><span lang="en" dir="ltr">{esc(c.name)}</span> <span class="period-tag" lang="en" dir="ltr">{esc(self.label)}</span></h1>
     <p class="lede">{inline(m.get("lede", ""), link)}</p>
     <div class="hero-blurb">{intro}</div>
+    {source_buttons(self, c)}
     {f'<p class="periods-inline">دوره‌های دیگر: {other_links}</p>' if other_links else ""}
   </section>
   {grid(nav, parts)}
@@ -909,11 +936,12 @@ class Company(Renderer):
         main = f"""<main class="page report" id="main">
   <section class="hero report-hero">
     <p class="eyebrow">{esc(self.sector.title)}</p>
-    <h1 lang="en" dir="ltr">{esc(m.get("company", self.name))}</h1>
+    <h1><span lang="en" dir="ltr">{esc(m.get("company", self.name))}</span></h1>
     <p class="lede">{inline(m.get("lede", ""), link)}</p>
     <div class="hero-blurb">{intro}</div>
     <h2 class="periods-h">گزارش‌ها، دوره به دوره</h2>
     {self.period_cards()}
+    {self.source_line()}
   </section>
   {grid(nav, parts)}
   <p class="footer">این صفحه لایه‌ی ثابت {esc(self.name)} است: تعریف هر متریک، رابطه‌ی متریک‌ها با هم و دام‌های تعریف. عددهای هر دوره در صفحه‌ی همان دوره‌اند. {src_note} «دام» برداشت خود vault است. منبع: <a href="README.md">README.md</a>.</p>
@@ -922,6 +950,15 @@ class Company(Renderer):
                     crumbs=[("کتابخانه", up(self.folder) + "index.html"), (self.sector.title, "../index.html"), (self.name, None)],
                     body=main, src=f"{self.folder.relative_to(ROOT).as_posix()}/README.md", body_class="report-page",
                     mermaid="```mermaid" in self.body, lang="fa")
+
+    def source_line(self) -> str:
+        """Where each original report lives on the company's own site."""
+        links = [f'<a href="{esc(p.source_url)}" rel="noopener"><span lang="en" dir="ltr">{esc(p.source_title or p.label)}</span> ↗</a>'
+                 for p in reversed(self.periods) if p.source_url]
+        ir = self.meta.get("ir_url")
+        if ir:
+            links.append(f'<a href="{esc(ir)}" rel="noopener">صفحه‌ی investor relations ↗</a>')
+        return f'<p class="report-sources">{ORIGINALS}: {" · ".join(links)}</p>' if links else ""
 
     def period_of_pages(self):
         want = str(self.meta.get("pages_from") or "")
@@ -983,6 +1020,21 @@ class Sector(Renderer):
             nav.append(f'<li><a href="#{sid}">{inline(h2, link)}</a></li>')
             parts.append(f'<section class="branch" aria-labelledby="{sid}"><h2 id="{sid}">{inline(h2, link)}</h2>'
                          f'{self.md_with_trees(content, link)}</section>')
+        def ext(url: str, text: str) -> str:
+            return f'<a href="{esc(url)}" rel="noopener">{text} ↗</a>' if url else ""
+        rows = "".join(
+            f'<tr><td><a href="{c.slug}/index.html" lang="en">{esc(c.name)}</a></td>'
+            f'<td><a href="{c.slug}/{p.slug}/index.html" lang="en" dir="ltr">{esc(p.label)}</a></td>'
+            f'<td lang="en" dir="ltr">{esc(p.source_title)}</td>'
+            f'<td class="num">{num(int(p.meta["pages"]), "fa") if p.meta.get("pages") else ""}</td>'
+            f'<td>{ext(p.source_url, "گزارش")}</td><td>{ext(str(c.meta.get("ir_url") or ""), "IR")}</td></tr>'
+            for c in self.companies for p in reversed(c.periods))
+        if rows:
+            sid = slugify(ORIGINALS)
+            nav.append(f'<li><a href="#{sid}">{ORIGINALS}</a></li>')
+            parts.append(f'<section class="branch" aria-labelledby="{sid}"><h2 id="{sid}">{ORIGINALS}</h2>'
+                         f'<p>{ORIGINALS_NOTE}</p><div class="table-wrap"><table class="sources-table"><thead><tr><th>شرکت</th><th>دوره</th>'
+                         f'<th>گزارش</th><th>صفحه</th><th>نسخه‌ی اصلی</th><th>investor relations</th></tr></thead><tbody>{rows}</tbody></table></div></section>')
         cards = "".join(company_card(c, "") for c in self.companies)
         body = f"""<main class="page report" id="main">
   <section class="hero report-hero">
@@ -1026,6 +1078,48 @@ def outputs() -> dict[Path, str]:
             for p in c.periods:
                 out[p.folder / "index.html"] = p.render()
     return out
+
+
+def search_entries() -> list[list[str]]:
+    """Rows for the vault-wide search index (build.search_index): each page, its `##`/`###` sections,
+    and every figure of every period, linked to the card that explains it."""
+    items: list[list[str]] = []
+
+    def add(kind: str, title: str, ctx: str, url: str, text: str = "") -> None:
+        items.append([kind, build.plain(inline(title, lambda u: u)), ctx, url, build.plain(text)[:180]])
+
+    def headings(r, body: str, ctx: str, url: str) -> None:
+        for h2, content in sections(body, 2):
+            if not h2:
+                continue
+            subs = sections(content, 3)
+            add("report", h2, ctx, f"{url}#{slugify(h2)}", md(subs[0][1]))
+            for h3, text in subs[1:]:
+                add("report", h3, f"{ctx} · {build.plain(inline(h2, lambda u: u))}", f"{url}#{slugify(h3)}", md(text))
+
+    for sec in sectors():
+        srel = sec.folder.relative_to(ROOT).as_posix()
+        add("report", sec.title, "گزارش‌های مالی", f"{srel}/index.html", sec.meta.get("description", ""))
+        headings(sec, sec.body, sec.title, f"{srel}/index.html")
+        for c in sec.companies:
+            crel = c.folder.relative_to(ROOT).as_posix()
+            add("report", c.name, f"{sec.title} · {c.meta.get('company', '')}", f"{crel}/index.html", c.meta.get("lede", ""))
+            headings(c, c.body, c.name, f"{crel}/index.html")
+            anchors = {nd["id"]: nd["anchor"] for nd in walk_tree(c.tree) if nd["id"] and nd["anchor"]}
+            for per in c.periods:
+                prel = per.folder.relative_to(ROOT).as_posix()
+                ctx = f"{c.name} · {per.label}"
+                add("report", f"{c.name} {per.label}", sec.title, f"{prel}/index.html", per.meta.get("lede", ""))
+                for mid, m in per.metrics.items():
+                    if is_prior(mid, per.metrics):
+                        continue
+                    a = anchors.get(mid)
+                    href = per.tree_href(a) if a else ""
+                    url = (f"{prel}/index.html{href}" if href.startswith("#")
+                           else f"{crel}/index.html#{a}" if a else f"{prel}/index.html")
+                    value = ("≈ " if m["estimate"] else "") + m["display"]
+                    add("metric", m["label"], ctx, url, f"{value} · {build.pages_label(page_ref(m['page']), 'fa')}" if m.get("page") else value)
+    return items
 
 
 def library_groups() -> list[dict]:
@@ -1138,6 +1232,8 @@ def check() -> tuple[list[str], list[str]]:
                 check_pages(rel, c.body, int(src.meta.get("pages") or 0), errors)
             if FENCE_RE.search(c.body):
                 errors.append(f"{rel}/README.md: kpi and chart blocks belong on a period page")
+            if c.meta.get("ir_url") and not URL_RE.match(str(c.meta["ir_url"])):
+                errors.append(f"{rel}/README.md: ir_url must be an https:// address")
             all_slugs = c.slugs | set().union(*(p.slugs for p in c.periods))
             for b in sorted(set(c.bad_anchors)):
                 errors.append(f"{rel}/README.md: tree anchor {b}")
@@ -1151,6 +1247,13 @@ def check() -> tuple[list[str], list[str]]:
                             prel / "README.md", errors)
                 check_data(prel, p, p.body, errors)
                 check_pages(prel, p.body, int(p.meta.get("pages") or 0), errors)
+                if p.source_url:  # the report's own address: shown on the period page and the sector hub
+                    if not URL_RE.match(p.source_url):
+                        errors.append(f"{prel}/README.md: source_url must be an https:// address")
+                    if not p.source_title:
+                        errors.append(f"{prel}/README.md: source_url needs source_title, the report's own name")
+                    if p.source_url not in p.body:
+                        errors.append(f"{prel}/README.md: link source_url from the sources table")
                 for f in (p.folder / "figures").glob("*.png"):
                     if f"figures/{f.name})" not in p.body:
                         errors.append(f"{prel}/figures/{f.name}: not shown on the period page")

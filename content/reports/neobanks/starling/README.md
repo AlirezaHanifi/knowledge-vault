@@ -4,6 +4,7 @@ name: Starling
 lang: fa
 currency: GBP
 pages_from: fy2025
+ir_url: https://www.starlingbank.com/investors/
 verified: 2026-11-29
 lede: "بانک دیجیتال بریتانیایی با ۴٫۶ میلیون حساب باز. سپرده‌ی خرد و SME جمع می‌کند، ۶۰٪ آن را نقد و اوراق نگه می‌دارد و بیشتر وامش وام مسکن است. نرم‌افزار بانکداری‌اش را هم با نام Engine به بانک‌های دیگر می‌فروشد. منبع: گزارش سالانه‌ی ۲۰۲۵، سال منتهی به ۳۱ مارس ۲۰۲۵."
 description: "همه‌ی متریک‌های گزارش سالانه‌ی ۲۰۲۵ شرکت Starling، از ARPAC و cost to serve تا NIM، مرحله‌های IFRS 9، CET1 و ROTE، با تعریف، نمودار و رابطه‌شان با هم."

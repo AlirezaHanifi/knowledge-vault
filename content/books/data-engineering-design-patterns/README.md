@@ -12,6 +12,7 @@ toc_source: "Book PDF bookmarks (O'Reilly, first edition)"
 toc_verified: "2026-11-05"
 source_file: "book.pdf (kept locally, gitignored; 375 PDF pages; printed page = PDF page − 18)"
 cover: "cover.jpg"
+topic: data-engineering
 lang: fa
 ---
 
