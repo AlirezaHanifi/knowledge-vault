@@ -4,6 +4,8 @@ period_end: 2026-03-31
 prior: _q1_25
 lang: fa
 pages: 40
+source_title: "Q1'26 Earnings Presentation"
+source_url: https://nu.com/en/investors/financials/results-center/
 verified: 2026-11-29
 cover: cover.jpg
 lede: "بانک دیجیتال برزیلی با ۱۳۵ میلیون مشتری در برزیل، مکزیک و کلمبیا. درآمدش بیشتر از اعتبار است، به‌خصوص کارت اعتباری. منبع: ارائه‌ی نتایج Q1'26، چهل اسلاید."
@@ -497,6 +499,6 @@ title: ROE و ROE تعدیل‌شده
 
 | گزارش | دوره | صفحه‌ها | فایل |
 |---|---|---|---|
-| Q1'26 Earnings Presentation، ۱۴ مه ۲۰۲۶ | سه ماه منتهی به ۳۱ مارس ۲۰۲۶ | ۴۰ اسلاید؛ شماره‌ی صفحه همان شماره‌ی اسلاید است | `sources/2026-q1-earnings-presentation.pdf`، فقط محلی |
+| [Q1'26 Earnings Presentation](https://nu.com/en/investors/financials/results-center/)، ۱۴ مه ۲۰۲۶ | سه ماه منتهی به ۳۱ مارس ۲۰۲۶ | ۴۰ اسلاید؛ شماره‌ی صفحه همان شماره‌ی اسلاید است | `sources/2026-q1-earnings-presentation.pdf`، فقط محلی |
 
 عددها در [`metrics.tsv`](metrics.tsv) و [`series.tsv`](series.tsv) با صفحه آمده‌اند و هنگام ساخت دوباره حساب می‌شوند. تصویر با `scripts/pdf.py figure` از همین PDF بریده شده است ([`figures/figures.tsv`](figures/figures.tsv)).

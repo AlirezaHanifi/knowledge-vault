@@ -4,6 +4,8 @@ period_end: 2025-03-31
 prior: _fy24
 lang: fa
 pages: 189
+source_title: "Annual Report and Accounts 2025"
+source_url: https://monzo.com/annual-report/2025/Monzo%20Bank%20Group%20FY2025%20Annual%20Report.pdf
 verified: 2026-11-29
 cover: cover.jpg
 lede: "بانک دیجیتال بریتانیایی با ۱۲٫۲ میلیون مشتری. بیشتر درآمدش بهره‌ی سپرده‌هایی است که نزد بانک انگلستان و در سبد treasury نگه می‌دارد. منبع: گزارش سالانه‌ی ۲۰۲۵، سال منتهی به ۳۱ مارس ۲۰۲۵."
@@ -367,6 +369,6 @@ title: وام خالص به سپرده
 
 | گزارش | دوره | صفحه‌ها | فایل |
 |---|---|---|---|
-| Annual Report and Accounts 2025، ۲۹ مه ۲۰۲۵ | سال منتهی به ۳۱ مارس ۲۰۲۵ | ۱۸۹ صفحه؛ شماره‌ی صفحه‌ی چاپی همان شماره‌ی PDF است | `sources/2025-annual-report.pdf`، فقط محلی |
+| [Annual Report and Accounts 2025](https://monzo.com/annual-report/2025/Monzo%20Bank%20Group%20FY2025%20Annual%20Report.pdf)، ۲۹ مه ۲۰۲۵ | سال منتهی به ۳۱ مارس ۲۰۲۵ | ۱۸۹ صفحه؛ شماره‌ی صفحه‌ی چاپی همان شماره‌ی PDF است | `sources/2025-annual-report.pdf`، فقط محلی |
 
 عددها در [`metrics.tsv`](metrics.tsv) و [`series.tsv`](series.tsv) با صفحه آمده‌اند و هنگام ساخت دوباره حساب می‌شوند.

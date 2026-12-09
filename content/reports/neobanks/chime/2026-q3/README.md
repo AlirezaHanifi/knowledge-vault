@@ -4,6 +4,8 @@ period_end: 2026-09-30
 prior: _q3_25
 lang: fa
 pages: 40
+source_title: "Q3'26 Earnings Presentation"
+source_url: https://investors.chime.com/financial-information/quarterly-results
 verified: 2026-11-29
 cover: cover.jpg
 lede: "نئوبانک آمریکایی برای درآمدهای متوسط: حساب جاری، کارت و اعتبار خیلی کوتاه‌مدت، با درآمدی که بیشتر از interchange می‌آید. منبع: ارائه‌ی نتایج Q3'26، چهل اسلاید."
@@ -513,6 +515,6 @@ title: تعداد سهام کاملاً رقیق‌شده
 
 | گزارش | دوره | صفحه‌ها | فایل |
 |---|---|---|---|
-| Q3'26 Earnings Presentation | سه ماه منتهی به ۳۰ سپتامبر ۲۰۲۶ | ۴۰ اسلاید؛ شماره‌ی صفحه همان شماره‌ی اسلاید است | `sources/2026-q3-earnings-presentation.pdf`، فقط محلی |
+| [Q3'26 Earnings Presentation](https://investors.chime.com/financial-information/quarterly-results) | سه ماه منتهی به ۳۰ سپتامبر ۲۰۲۶ | ۴۰ اسلاید؛ شماره‌ی صفحه همان شماره‌ی اسلاید است | `sources/2026-q3-earnings-presentation.pdf`، فقط محلی |
 
 عددها در [`metrics.tsv`](metrics.tsv) و [`series.tsv`](series.tsv) با صفحه آمده‌اند و هنگام ساخت دوباره حساب می‌شوند. تصویرها با `scripts/pdf.py figure` از همین PDF بریده شده‌اند ([`figures/figures.tsv`](figures/figures.tsv)).

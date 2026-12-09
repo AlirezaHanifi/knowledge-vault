@@ -4,6 +4,8 @@ period_end: 2025-03-31
 prior: _24
 lang: fa
 pages: 226
+source_title: "Annual Report and Accounts 2025"
+source_url: https://www.starlingbank.com/docs/annual-reports/Starling-Bank-Annual-Report-2025.pdf
 verified: 2026-11-29
 cover: cover.jpg
 lede: "بانک دیجیتال بریتانیایی با ۴٫۶ میلیون حساب باز. سپرده‌ی خرد و SME جمع می‌کند، ۶۰٪ آن را نقد و اوراق نگه می‌دارد و بیشتر وامش وام مسکن است. نرم‌افزار بانکداری‌اش را هم با نام Engine به بانک‌های دیگر می‌فروشد. منبع: گزارش سالانه‌ی ۲۰۲۵، سال منتهی به ۳۱ مارس ۲۰۲۵."
@@ -437,7 +439,7 @@ title: ROTE شرکت Starling و چهار بانک بزرگ بریتانیا
 
 | گزارش | دوره | صفحه‌ها | فایل |
 |---|---|---|---|
-| Annual Report and Accounts 2025 | سال منتهی به ۳۱ مارس ۲۰۲۵ | ۲۲۶ صفحه؛ شماره‌ی صفحه‌ی چاپی همان شماره‌ی PDF است | `sources/2025-annual-report.pdf`، فقط محلی |
+| [Annual Report and Accounts 2025](https://www.starlingbank.com/docs/annual-reports/Starling-Bank-Annual-Report-2025.pdf) | سال منتهی به ۳۱ مارس ۲۰۲۵ | ۲۲۶ صفحه؛ شماره‌ی صفحه‌ی چاپی همان شماره‌ی PDF است | `sources/2025-annual-report.pdf`، فقط محلی |
 | ارائه‌ی هشت‌اسلایدی، خلاصه‌ی ماشینی گزارش | همان | ۸ اسلاید؛ منبع حساب نمی‌شود | `sources/2025-results-summary-deck.pdf`، فقط محلی |
 
 عددها در [`metrics.tsv`](metrics.tsv) و [`series.tsv`](series.tsv) با صفحه آمده‌اند و هنگام ساخت دوباره حساب می‌شوند. تصویرها با `scripts/pdf.py figure` از همین PDF بریده شده‌اند ([`figures/figures.tsv`](figures/figures.tsv)).

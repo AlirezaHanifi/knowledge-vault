@@ -636,3 +636,13 @@ html[lang="fa"] .checkpoint-head { letter-spacing: 0; text-transform: none; }
 .toc .toc-group details > ol { padding-inline-start: 10px; margin-inline-start: 10px; border-inline-start: 1px solid var(--line); }
 .toc .toc-group details:has(a[aria-current="step"]) > summary { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .toc .toc-group details > summary::before { transition: none; } }
+
+/* ---------- reports: number and unit apart; links to the original reports ---------- */
+
+.kpi-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+.kpi-num { white-space: nowrap; }
+.kpi-unit { font-size: .62em; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.report-links { margin: 14px 0 4px; gap: 8px; }
+.report-sources { margin: 12px 0 0; font-size: .9rem; color: var(--ink-2); line-height: 1.9; }
+.report-sources a { white-space: nowrap; }
+.sources-table td a { white-space: nowrap; }
