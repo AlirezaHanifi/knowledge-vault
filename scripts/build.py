@@ -49,7 +49,7 @@ UI = {
         "next_ch": "Next: {n}. {title} →", "back": "Back to the book →", "keep": "Keep going",
         "next_steps": "Next steps", "contents": "Contents", "prev": "Prev", "next": "Next",
         "prev_aria": "Previous slide", "next_aria": "Next slide", "md_source": "Markdown source",
-        "prev_ch": "← Ch. {n}", "show_answer": "Show answer", "your_turn": "Your turn · ",
+        "prev_ch": "← Ch. {n}", "show_answer": "Show answer", "checkpoint": "Before you go on", "your_turn": "Your turn · ",
         "post": "Post {n}", "prev_post": "← Post {n}", "source": "Read the original post ↗",
         "toc_aria": "Lesson contents", "nav_aria": "Slide navigation",
         "framework": "Analytical framework", "framework_eyebrow": "The vault’s synthesis",
@@ -67,7 +67,7 @@ UI = {
         "next_ch": "بعدی: {n}. {title} ←", "back": "بازگشت به کتاب ←", "keep": "ادامه بدهید",
         "next_steps": "قدم‌های بعدی", "contents": "فهرست", "prev": "قبلی", "next": "بعدی",
         "prev_aria": "اسلاید قبلی", "next_aria": "اسلاید بعدی", "md_source": "متن Markdown",
-        "prev_ch": "فصل {n} →", "show_answer": "دیدن پاسخ", "your_turn": "نوبت شما · ",
+        "prev_ch": "فصل {n} →", "show_answer": "دیدن پاسخ", "checkpoint": "پیش از ادامه", "your_turn": "نوبت شما · ",
         "post": "نوشته‌ی {n}", "prev_post": "نوشته‌ی {n} →", "source": "خواندن مقاله‌ی اصلی ↗",
         "toc_aria": "فهرست درس", "nav_aria": "پیمایش اسلایدها",
         "figure": "شکل", "fig_open": "باز کردن شکل در اندازه‌ی کامل", "run_marker": "اجرا کنید:",
@@ -612,32 +612,74 @@ def slide(sid: str, title: str, inner: str, *, eyebrow: str = "", pages: str = "
             "html": inner, "eyebrow": eyebrow, "pages": pages}
 
 
-def quiz_html(text: str, link, t=UI["en"]) -> str:
-    """'Check yourself': numbered questions; options as task items mark the answer;
-    '*Answer:*' paragraphs explain. Questions without options become reveal cards."""
+def parse_quiz(text: str) -> tuple[str, list[dict]]:
+    """'Check yourself': an optional note, then numbered questions; options as task items mark the
+    answer; '*Answer:*' paragraphs explain."""
     blocks = re.split(r"(?m)^(?=\d+\.\s)", text.strip())
-    out = []
-    if blocks and not re.match(r"\d+\.\s", blocks[0]):
-        out.append(f'<div class="quiz-note">{md(blocks.pop(0), link)}</div>')
-    for qi, block in enumerate(b for b in blocks if b.strip()):
+    note = blocks.pop(0) if blocks and not re.match(r"\d+\.\s", blocks[0]) else ""
+    questions = []
+    for block in (b for b in blocks if b.strip()):
         q = re.match(r"\d+\.\s+(.*)", block).group(1).strip()
-        q = re.sub(r"^\*\*(.*)\*\*$", r"\1", q)
-        options = re.findall(r"(?m)^\s+- \[( |x)\] (.+)$", block)
         answer = re.search(r"\*Answer:\*\s*(.+)", block, re.S)
-        answer_html = md(re.sub(r"(?m)^\s+", "", answer.group(1).strip()), link) if answer else ""
-        if options:
-            correct = [k for k, (mark, _) in enumerate(options) if mark == "x"]
-            opts = "".join(
-                f'<label><input type="radio" name="q{qi}" value="{k}"><span>{inline(o, link)}</span></label>'
-                for k, (_, o) in enumerate(options))
-            out.append(f'<fieldset class="mcq" data-answer="{correct[0] if correct else -1}">'
-                       f'<legend><span class="qn">{num(qi + 1, getattr(link, "lang", "en"))}</span>{inline(q, link)}</legend>{opts}'
-                       f'<div class="verdict" aria-live="polite" hidden><p class="verdict-head"></p>{answer_html}</div></fieldset>')
-        else:
-            out.append(f'<details class="open-q"><summary><span class="qn">{num(qi + 1, getattr(link, "lang", "en"))}</span>'
-                       f'<span>{inline(q, link)}</span><span class="reveal">{t["show_answer"]}</span></summary>'
-                       f'<div class="answer">{answer_html}</div></details>')
+        questions.append({"q": re.sub(r"^\*\*(.*)\*\*$", r"\1", q),
+                          "options": re.findall(r"(?m)^\s+- \[( |x)\] (.+)$", block),
+                          "answer": re.sub(r"(?m)^\s+", "", answer.group(1).strip()) if answer else ""})
+    return note, questions
+
+
+def question_html(qd: dict, n: int, name: str, link, t=UI["en"]) -> str:
+    """One question: radio options with a verdict, or a card whose answer is revealed. `name` keeps
+    the radios of each copy of a question (lesson, checkpoint, review) apart."""
+    lang = getattr(link, "lang", "en")
+    answer_html = md(qd["answer"], link) if qd["answer"] else ""
+    if qd["options"]:
+        correct = [k for k, (mark, _) in enumerate(qd["options"]) if mark == "x"]
+        opts = "".join(f'<label><input type="radio" name="{name}" value="{k}"><span>{inline(o, link)}</span></label>'
+                       for k, (_, o) in enumerate(qd["options"]))
+        return (f'<fieldset class="mcq" data-answer="{correct[0] if correct else -1}">'
+                f'<legend><span class="qn">{num(n, lang)}</span>{inline(qd["q"], link)}</legend>{opts}'
+                f'<div class="verdict" aria-live="polite" hidden><p class="verdict-head"></p>{answer_html}</div></fieldset>')
+    return (f'<details class="open-q"><summary><span class="qn">{num(n, lang)}</span>'
+            f'<span>{inline(qd["q"], link)}</span><span class="reveal">{t["show_answer"]}</span></summary>'
+            f'<div class="answer">{answer_html}</div></details>')
+
+
+def quiz_html(text: str, link, t=UI["en"]) -> str:
+    note, questions = parse_quiz(text)
+    out = [f'<div class="quiz-note">{md(note, link)}</div>'] if note else []
+    out += [question_html(qd, qi + 1, f"q{qi}", link, t) for qi, qd in enumerate(questions)]
     return '<div class="quiz-list">' + "\n".join(out) + "</div>"
+
+
+def page_numbers(ref: str) -> list[int]:
+    """Every page a reference names: 'pp. 120–122, 130' → [120, 121, 122, 130]."""
+    pages = []
+    for a, b in re.findall(r"(\d+)(?:\s*[–-]\s*(\d+))?", ref):
+        lo, hi = int(a), int(b or a)
+        pages += range(lo, hi + 1) if 0 <= hi - lo < 200 else [lo, hi]
+    return pages
+
+
+def add_checkpoints(slides: list[dict], questions: list[dict], link, t: dict) -> None:
+    """Put each 'Check yourself' question at the end of the section it tests: the narrowest slide
+    whose page range holds the last page its answer cites (later slides win a tie). A question
+    whose pages no slide covers stays only in the final quiz."""
+    ranges = []
+    for k, s in enumerate(slides):
+        got = page_numbers(s.get("range", ""))
+        if got and s["kind"] == "" and max(got) - min(got) < 60:
+            ranges.append((min(got), max(got), k))
+    for qi, qd in enumerate(questions):
+        cited = [n for ref in re.findall(r"\((pp?\.\s*[^)]+)\)", qd["answer"]) for n in page_numbers(ref)]
+        if not cited:
+            continue
+        last = max(cited)
+        fits = [(hi - lo, -k, k) for lo, hi, k in ranges if lo <= last <= hi]
+        if not fits:
+            continue
+        k = min(fits)[2]
+        slides[k]["html"] += (f'<aside class="checkpoint" aria-label="{t["checkpoint"]}"><p class="checkpoint-head">{t["checkpoint"]}</p>'
+                              f'{question_html(qd, qi + 1, f"cp{qi}", link, t)}</aside>')
 
 
 # The sidebar lists sections by name only: no page reference, no book section number
@@ -667,6 +709,8 @@ def add_content_slides(slides: list[dict], sid: str, title: str, text: str, eyeb
     if body:
         slides.append(slide(sid, title, md(body, link), eyebrow=eyebrow, pages=pages_label(pages, lang),
                             nav=nav or nav_label(title)))
+        # the slide's pages: its heading's range, else the span of the pages its own text cites
+        slides[-1]["range"] = pages or "pp. " + ", ".join(re.findall(r"\((?:pp?\.\s*)([^)]+)\)", body))
     for m in widgets:
         file = m.group(2).split("/")[-1]
         w = wpages.get(file, {"title": m.group(1)})
@@ -748,6 +792,8 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
                 nav = nav_label(h5) + " · " + re.sub(r"^[^:]+:\s*", "", nav_label(h4)) if repeated else ""
                 content_slides(sid, h5, body, h4_name, nav)
 
+    if ch.h2.get("Check yourself") and book.kind != "articles":
+        add_checkpoints(slides, parse_quiz(ch.h2["Check yourself"])[1], link, t)
     if ch.h2.get("Trade-offs at a glance"):
         slides.append(slide("trade-offs", t["tradeoffs"], md(ch.h2["Trade-offs at a glance"], link),
                             eyebrow=t["recap"]))
@@ -880,6 +926,53 @@ def render_framework(fw: Framework) -> str:
                 mermaid=any('pre class="mermaid"' in s["html"] for s in slides), lang=lang)
 
 
+# ---------------------------------------------------------------- a book's random review
+
+REVIEW = {
+    "en": {"title": "Review", "lede": "Five questions drawn at random from every chapter's quiz. Nothing is recorded: each visit draws a new set.",
+           "more": "Five more questions", "all": "{n} questions in all", "from": "From", "nojs": "Without JavaScript every question is listed."},
+    "fa": {"title": "مرور", "lede": "پنج پرسش تصادفی از آزمون همه‌ی فصل‌ها. چیزی ثبت نمی‌شود و هر بار مجموعه‌ی تازه‌ای می‌آید.",
+           "more": "پنج پرسش دیگر", "all": "روی هم {n} پرسش", "from": "از", "nojs": "بدون JavaScript همه‌ی پرسش‌ها نشان داده می‌شوند."},
+}
+
+
+def render_review(book: Book) -> str:
+    """Every chapter's 'Check yourself' questions on one page; site.js shows five at random."""
+    lang = book.lang
+    r, t = REVIEW[lang], UI[lang]
+    clabel = t["post" if book.kind == "articles" else "chapter"]
+    items, n = [], 0
+    for ch in book.chapters:
+        def link(u: str, ch=ch) -> str:
+            u = ch.rewrite(u)
+            if re.match(r"^[a-z]+:", u) or u.startswith("#"):
+                return f"chapters/{ch.html_name}{u}" if u.startswith("#") else u
+            return re.sub(r"^chapters/\.\./", "", "chapters/" + u)
+        link.ui, link.lang = ch.t, ch.lang
+        for qi, qd in enumerate(parse_quiz(ch.h2.get("Check yourself", ""))[1]):
+            n += 1
+            where = clabel.format(n=num(ch.number, lang))
+            items.append(f'<li class="review-item"><span class="review-from">{r["from"]} <a href="chapters/{ch.html_name}">{esc(where)} · '
+                         f'<span{rtl_attr(ch.display_title) if lang != "fa" else ""}>{esc(ch.display_title)}</span></a></span>'
+                         f'{question_html(qd, qi + 1, f"r{n}", link, ch.t)}</li>')
+    body = f"""<main class="page hub review-page" id="main">
+  <section class="hero">
+    <p class="eyebrow"{' lang="en"' if lang == "fa" else ""}>{esc(book.short)}</p>
+    <h1>{r["title"]}</h1>
+    <p class="lede">{r["lede"]}</p>
+  </section>
+  <div class="review-tools">
+    <button class="btn primary" type="button" data-review-more hidden>{r["more"]}</button>
+    <span class="review-status" aria-live="polite">{r["all"].format(n=num(n, lang))}</span>
+  </div>
+  <ol class="review-list" data-review>{"".join(items)}</ol>
+  <noscript><p class="section-note">{r["nojs"]}</p></noscript>
+</main>"""
+    return page(title=f'{r["title"]} · {book.short}', description=r["lede"], root=book.up,
+                crumbs=[(t["library"], book.up + "index.html"), (book.short, "index.html"), (r["title"], None)],
+                body=body, src=f"{book.rel}/chapters/*.md (Check yourself)", body_class="hub-page", lang=lang)
+
+
 # ---------------------------------------------------------------- book hub
 
 def render_book(book: Book) -> str:
@@ -945,7 +1038,7 @@ def render_book(book: Book) -> str:
     <p class="lede">{esc(authors)}</p>
     <div class="hero-blurb">{md(book.h2.get('About', ''), link)}</div>
     <p class="row"><a class="btn primary" href="chapters/{first}">{h["start"]}</a>
-      {f'<a class="btn" href="framework.html">{UI[lang]["framework"]}</a>' if book.framework else ''}<a class="btn" href="#simulations">{h["simulations"]}</a><a class="btn" href="#glossary">{h["glossary"]}</a></p>
+      {f'<a class="btn" href="framework.html">{UI[lang]["framework"]}</a>' if book.framework else ''}{f'<a class="btn" href="review.html">{REVIEW[lang]["title"]}</a>' if any(c.h2.get("Check yourself") for c in book.chapters) else ''}<a class="btn" href="#simulations">{h["simulations"]}</a><a class="btn" href="#glossary">{h["glossary"]}</a></p>
     </div>
   </section>
 
@@ -1225,6 +1318,8 @@ def outputs() -> dict[Path, str]:
         out[b.folder / "index.html"] = render_book(b)
         if b.framework:
             out[b.folder / "framework.html"] = render_framework(b.framework)
+        if any(c.h2.get("Check yourself") for c in b.chapters):
+            out[b.folder / "review.html"] = render_review(b)
         for ch in b.chapters:
             out[ch.path.with_suffix(".html")] = render_lesson(ch)
     return out

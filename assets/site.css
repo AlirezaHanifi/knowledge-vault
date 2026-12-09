@@ -596,3 +596,24 @@ html:not(.js) [data-search-open] { display: none; }
 .concepts-link { margin: 10px 0 0; font-size: .92rem; }
 .jump a.jump-concepts { --shelf-c: var(--s4); }
 @media (max-width: 600px) { .concept-def { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---------- a question at the end of the section it tests (build.add_checkpoints) ---------- */
+
+.checkpoint {
+  margin: 1.6em 0 0; padding: 14px 16px 6px; border-radius: var(--radius);
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+}
+.checkpoint-head { margin: 0 0 8px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+html[lang="fa"] .checkpoint-head { letter-spacing: 0; text-transform: none; }
+.checkpoint .mcq, .checkpoint .open-q { border: 0; background: transparent; padding: 0 0 8px; }
+.checkpoint .open-q summary { padding: 4px 0 10px; }
+.checkpoint .open-q .answer { padding-inline: 34px 0; }
+
+/* ---------- a book's random review (review.html) ---------- */
+
+.review-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 14px 0 18px; }
+.review-tools .review-status { color: var(--ink-3); font-size: .9rem; }
+.review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.review-item { margin: 0; }
+.review-from { display: block; margin: 0 0 6px; font-size: .82rem; color: var(--ink-3); }
+.review-from a { color: var(--ink-2); }

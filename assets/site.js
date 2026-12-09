@@ -177,6 +177,36 @@
 
   /* ---------- hubs ---------- */
 
+  /* a book's review page: five questions at random, a new five on demand; nothing is stored */
+  function review() {
+    var list = document.querySelector("[data-review]");
+    if (!list) return;
+    var items = Array.prototype.slice.call(list.children), more = document.querySelector("[data-review-more]");
+    var status = document.querySelector(".review-status"), fa = document.documentElement.lang === "fa";
+    var queue = [];
+    function draw() {
+      if (queue.length < 5) {
+        var rest = items.filter(function (li) { return queue.indexOf(li) < 0; });
+        for (var i = rest.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), x = rest[i]; rest[i] = rest[k]; rest[k] = x; }
+        queue = queue.concat(rest);
+      }
+      var pick = queue.splice(0, Math.min(5, items.length));
+      items.forEach(function (li) {
+        li.hidden = pick.indexOf(li) < 0;
+        Array.prototype.forEach.call(li.querySelectorAll("input"), function (inp) { inp.checked = false; });
+        Array.prototype.forEach.call(li.querySelectorAll("label"), function (l) { l.classList.remove("right", "wrong"); });
+        Array.prototype.forEach.call(li.querySelectorAll(".verdict"), function (v) { v.hidden = true; });
+        Array.prototype.forEach.call(li.querySelectorAll("details"), function (d) { d.open = false; });
+      });
+      pick.forEach(function (li) { list.appendChild(li); });
+      var n = items.length, show = function (v) { return fa ? String(v).replace(/[0-9]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }) : v; };
+      status.textContent = fa ? show(pick.length) + " پرسش از " + show(n) : pick.length + " of " + n + " questions";
+    }
+    more.hidden = items.length <= 5;
+    more.addEventListener("click", function () { draw(); list.querySelector("li:not([hidden]) input, li:not([hidden]) summary").focus(); });
+    draw();
+  }
+
   function hubs() {
     /* the concepts page: show only the ideas more than one book defines */
     Array.prototype.forEach.call(document.querySelectorAll("[data-shared-only]"), function (box) {
@@ -390,6 +420,7 @@
     diagrams.init();
     quizzes();
     frames();
+    review();
     search();
     var isLesson = document.body.classList.contains("lesson");
     if (isLesson) lesson();
