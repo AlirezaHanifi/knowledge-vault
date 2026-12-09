@@ -1028,6 +1028,48 @@ def outputs() -> dict[Path, str]:
     return out
 
 
+def search_entries() -> list[list[str]]:
+    """Rows for the vault-wide search index (build.search_index): each page, its `##`/`###` sections,
+    and every figure of every period, linked to the card that explains it."""
+    items: list[list[str]] = []
+
+    def add(kind: str, title: str, ctx: str, url: str, text: str = "") -> None:
+        items.append([kind, build.plain(inline(title, lambda u: u)), ctx, url, build.plain(text)[:180]])
+
+    def headings(r, body: str, ctx: str, url: str) -> None:
+        for h2, content in sections(body, 2):
+            if not h2:
+                continue
+            subs = sections(content, 3)
+            add("report", h2, ctx, f"{url}#{slugify(h2)}", md(subs[0][1]))
+            for h3, text in subs[1:]:
+                add("report", h3, f"{ctx} · {build.plain(inline(h2, lambda u: u))}", f"{url}#{slugify(h3)}", md(text))
+
+    for sec in sectors():
+        srel = sec.folder.relative_to(ROOT).as_posix()
+        add("report", sec.title, "گزارش‌های مالی", f"{srel}/index.html", sec.meta.get("description", ""))
+        headings(sec, sec.body, sec.title, f"{srel}/index.html")
+        for c in sec.companies:
+            crel = c.folder.relative_to(ROOT).as_posix()
+            add("report", c.name, f"{sec.title} · {c.meta.get('company', '')}", f"{crel}/index.html", c.meta.get("lede", ""))
+            headings(c, c.body, c.name, f"{crel}/index.html")
+            anchors = {nd["id"]: nd["anchor"] for nd in walk_tree(c.tree) if nd["id"] and nd["anchor"]}
+            for per in c.periods:
+                prel = per.folder.relative_to(ROOT).as_posix()
+                ctx = f"{c.name} · {per.label}"
+                add("report", f"{c.name} {per.label}", sec.title, f"{prel}/index.html", per.meta.get("lede", ""))
+                for mid, m in per.metrics.items():
+                    if is_prior(mid, per.metrics):
+                        continue
+                    a = anchors.get(mid)
+                    href = per.tree_href(a) if a else ""
+                    url = (f"{prel}/index.html{href}" if href.startswith("#")
+                           else f"{crel}/index.html#{a}" if a else f"{prel}/index.html")
+                    value = ("≈ " if m["estimate"] else "") + m["display"]
+                    add("metric", m["label"], ctx, url, f"{value} · {build.pages_label(page_ref(m['page']), 'fa')}" if m.get("page") else value)
+    return items
+
+
 def library_groups() -> list[dict]:
     """The library page's groups for the reports: one per sector, a card per company, and the hub link."""
     groups = []

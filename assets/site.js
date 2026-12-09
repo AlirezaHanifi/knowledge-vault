@@ -178,6 +178,11 @@
   /* ---------- hubs ---------- */
 
   function hubs() {
+    /* the concepts page: show only the ideas more than one book defines */
+    Array.prototype.forEach.call(document.querySelectorAll("[data-shared-only]"), function (box) {
+      var list = document.querySelector(".concept-list");
+      box.addEventListener("change", function () { list.classList.toggle("only-shared", box.checked); });
+    });
     Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (input) {
       var rows = document.querySelectorAll(input.getAttribute("data-filter"));
       input.addEventListener("input", function () {
@@ -228,10 +233,164 @@
     mark();
   }
 
+  /* ---------- vault-wide search: search-index.js (generated) is loaded on first use ---------- */
+
+  var FA_KINDS = { lesson: "درس", framework: "چارچوب", sim: "شبیه‌سازی", lab: "آزمایش", concept: "مفهوم",
+                   metric: "متریک", report: "گزارش", book: "کتاب" };
+  var EN_KINDS = { lesson: "Lesson", framework: "Framework", sim: "Simulation", lab: "Experiment", concept: "Concept",
+                   metric: "Metric", report: "Report", book: "Book" };
+  var KIND_BONUS = { book: 3, concept: 2, metric: 1, report: 1 };
+
+  /* One spelling for Persian text: Arabic ي/ك, ZWNJ, tatweel and diacritics, digits. */
+  function norm(s) {
+    return String(s).toLowerCase()
+      .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[ۀة]/g, "ه").replace(/[أإآ]/g, "ا")
+      .replace(/[‌‍‎‏ـً-ٰٟ]/g, "")
+      .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
+      .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+      .replace(/[٬,]/g, "").replace(/٫/g, ".");
+  }
+
+  /* A line with any Persian letter reads right to left, even when it opens with a Latin term. */
+  function dirOf(s) { return /[\u0600-\u06ff]/.test(s) ? "rtl" : "ltr"; }
+
+  function search() {
+    var openers = document.querySelectorAll("[data-search-open]");
+    var rootEl = document.querySelector("[data-search-root]");
+    if (!openers.length || !rootEl) return;
+    var root = rootEl.getAttribute("data-search-root");
+    var fa = document.documentElement.lang === "fa";
+    var kinds = fa ? FA_KINDS : EN_KINDS;
+    var L = fa ? { ph: "دنبال چه می‌گردید؟ مثلاً compaction، تراکنش، ARPAC", none: "چیزی پیدا نشد.", hint: "درس‌ها، مفهوم‌ها، شبیه‌سازی‌ها، آزمایش‌ها و متریک‌های گزارش‌ها",
+                   count: function (n, all) { return (all > n ? "بهترین " + digits(n) + " از " : "") + digits(all) + " نتیجه"; },
+                   loading: "در حال بار کردن فهرست…", failed: "فهرست جست‌وجو بار نشد؛ scripts/build.py را اجرا کنید.", keys: "↑ ↓ جابه‌جایی · Enter باز کردن · Esc بستن", label: "جست‌وجو در vault", close: "بستن" }
+                 : { ph: "Search lessons, concepts, simulations, metrics", none: "No results.", hint: "Lessons, concepts, simulations, experiments and report metrics",
+                   count: function (n, all) { return (all > n ? "Top " + n + " of " : "") + all + " results"; },
+                   loading: "Loading the index…", failed: "The search index did not load; run scripts/build.py.", keys: "↑ ↓ move · Enter open · Esc close", label: "Search the vault", close: "Close" };
+    function digits(n) { return fa ? String(n).replace(/[0-9]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }) : String(n); }
+
+    var dlg = document.createElement("dialog");
+    dlg.className = "search-dialog";
+    dlg.setAttribute("aria-label", L.label);
+    dlg.innerHTML = '<div class="search-box"><span class="search-btn-icon" aria-hidden="true"></span>' +
+      '<input type="search" role="combobox" aria-expanded="true" aria-controls="kv-results" aria-autocomplete="list" autocomplete="off" spellcheck="false">' +
+      '<button class="btn search-close" type="button"></button></div>' +
+      '<p class="search-status" aria-live="polite"></p><ul class="search-results" id="kv-results" role="listbox"></ul>' +
+      '<p class="search-keys" aria-hidden="true"></p>';
+    document.body.appendChild(dlg);
+    var input = dlg.querySelector("input"), list = dlg.querySelector(".search-results"), status = dlg.querySelector(".search-status");
+    input.placeholder = L.ph; input.setAttribute("aria-label", L.label);
+    dlg.querySelector(".search-close").textContent = L.close;
+    dlg.querySelector(".search-keys").textContent = L.keys;
+    var items = null, active = -1, shown = [], timer = 0;
+
+    function load() {
+      if (items || window.KV_SEARCH_LOADING) return;
+      if (window.KV_SEARCH) { prepare(); return; }
+      window.KV_SEARCH_LOADING = true;
+      status.textContent = L.loading;
+      var s = document.createElement("script");
+      s.src = root + "search-index.js";
+      s.onload = function () { prepare(); run(); };
+      s.onerror = function () { status.textContent = L.failed; window.KV_SEARCH_LOADING = false; };
+      document.head.appendChild(s);
+    }
+    function prepare() {
+      items = (window.KV_SEARCH || []).map(function (r) {
+        return { kind: r[0], title: r[1], ctx: r[2], url: r[3], text: r[4], nt: norm(r[1]), nc: norm(r[2]), nx: norm(r[4]) };
+      });
+    }
+    function score(it, toks) {
+      var total = 0;
+      for (var i = 0; i < toks.length; i++) {
+        var t = toks[i], at = it.nt.indexOf(t);
+        if (at === 0) total += 8;
+        else if (at > 0) total += /[\s\-(«/·]/.test(it.nt.charAt(at - 1)) ? 6 : 4;
+        else if (it.nc.indexOf(t) >= 0) total += 1.5;
+        else if (it.nx.indexOf(t) >= 0) total += 1;
+        else return 0;
+      }
+      if (it.nt === toks.join(" ")) total += 10;
+      return total + (KIND_BONUS[it.kind] || 0) * (total >= toks.length * 4 ? 1 : 0) - it.nt.length / 400;
+    }
+    function run() {
+      if (!items) return;
+      var q = norm(input.value).trim();
+      list.innerHTML = ""; active = -1; shown = [];
+      input.removeAttribute("aria-activedescendant");
+      if (!q) { status.textContent = L.hint; return; }
+      var toks = q.split(/\s+/), hits = [];
+      for (var i = 0; i < items.length; i++) {
+        var sc = score(items[i], toks);
+        if (sc > 0) hits.push([sc, items[i]]);
+      }
+      hits.sort(function (a, b) { return b[0] - a[0]; });
+      shown = hits.slice(0, 60).map(function (h) { return h[1]; });
+      status.textContent = hits.length ? L.count(shown.length, hits.length) : L.none;
+      var frag = document.createDocumentFragment();
+      shown.forEach(function (it, k) {
+        var li = document.createElement("li");
+        li.id = "kv-r" + k; li.setAttribute("role", "option"); li.className = "sr-" + it.kind;
+        var a = document.createElement("a");
+        a.href = root + it.url; a.tabIndex = -1;
+        var head = document.createElement("span"); head.className = "sr-head";
+        var kind = document.createElement("span"); kind.className = "sr-kind"; kind.textContent = kinds[it.kind] || it.kind;
+        var title = document.createElement("span"); title.className = "sr-title"; title.textContent = it.title; title.dir = dirOf(it.title);
+        head.appendChild(kind); head.appendChild(title);
+        var ctx = document.createElement("span"); ctx.className = "sr-ctx"; ctx.textContent = it.ctx; ctx.dir = dirOf(it.ctx);
+        a.appendChild(head); a.appendChild(ctx);
+        if (it.text) { var tx = document.createElement("span"); tx.className = "sr-text"; tx.textContent = it.text; tx.dir = dirOf(it.text); a.appendChild(tx); }
+        li.appendChild(a);
+        li.addEventListener("mousemove", function () { if (active !== k) mark(k, false); });
+        frag.appendChild(li);
+      });
+      list.appendChild(frag);
+      if (shown.length) mark(0, false);
+    }
+    function mark(k, scroll) {
+      var old = list.querySelector("[aria-selected='true']");
+      if (old) old.removeAttribute("aria-selected");
+      active = k;
+      var li = document.getElementById("kv-r" + k);
+      if (!li) return;
+      li.setAttribute("aria-selected", "true");
+      input.setAttribute("aria-activedescendant", li.id);
+      if (scroll) li.scrollIntoView({ block: "nearest" });
+    }
+    function open() {
+      if (dlg.open) return;
+      dlg.showModal();
+      input.select();
+      load();
+      if (items) run(); else if (!window.KV_SEARCH_LOADING) status.textContent = L.hint;
+    }
+
+    input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 80); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" && shown.length) { e.preventDefault(); mark(Math.min(shown.length - 1, active + 1), true); }
+      else if (e.key === "ArrowUp" && shown.length) { e.preventDefault(); mark(Math.max(0, active - 1), true); }
+      else if (e.key === "Enter" && active >= 0) {
+        e.preventDefault();
+        var a = document.querySelector("#kv-r" + active + " a");
+        if (e.metaKey || e.ctrlKey) window.open(a.href); else location.href = a.href;
+      }
+    });
+    dlg.querySelector(".search-close").addEventListener("click", function () { dlg.close(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); }); /* the backdrop */
+    /* a result inside this page (a lesson's other slide) only changes the hash: close the dialog */
+    list.addEventListener("click", function () { setTimeout(function () { if (dlg.open) dlg.close(); }, 0); });
+    Array.prototype.forEach.call(openers, function (b) { b.addEventListener("click", open); });
+    document.addEventListener("keydown", function (e) {
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey) && !e.altKey) { e.preventDefault(); open(); }
+      else if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !typing(e.target)) { e.preventDefault(); open(); }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     diagrams.init();
     quizzes();
     frames();
+    search();
     var isLesson = document.body.classList.contains("lesson");
     if (isLesson) lesson();
     else { hubs(); diagrams.render(document); }
