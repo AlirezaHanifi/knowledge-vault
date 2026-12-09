@@ -13,6 +13,7 @@ toc_source: "Book PDF bookmarks (O'Reilly, 2nd edition), cross-checked with http
 toc_verified: "2026-10-31"
 source_file: "book.pdf (kept locally, gitignored; 673 PDF pages; printed page = PDF page − 24)"
 cover: "cover.jpg"
+topic: data-systems
 lang: fa
 ---
 

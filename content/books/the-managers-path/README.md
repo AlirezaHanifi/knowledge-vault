@@ -12,6 +12,7 @@ toc_source: "Book PDF bookmarks (O'Reilly, First Edition, April 2017)"
 toc_verified: "2026-11-07"
 source_file: "book.pdf (kept locally, gitignored; 243 PDF pages; printed page = PDF page − 16)"
 cover: "cover.jpg"
+topic: leadership
 lang: fa
 ---
 

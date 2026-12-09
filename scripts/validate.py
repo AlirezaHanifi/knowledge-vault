@@ -185,7 +185,11 @@ def check_book(d: Path) -> None:
     if fm.get("lang", "en") not in ("en", "fa"):
         err(f"{rel(readme)}: lang must be 'en' or 'fa' (the languages scripts/build.py has labels for)")
     if fm.get("kind", "book") not in ("book", "articles"):
-        err(f"{rel(readme)}: kind must be 'book' or 'articles' (the two groups the library page lists)")
+        err(f"{rel(readme)}: kind must be 'book' or 'articles' (an article series is marked on its library card)")
+    # The library page shelves sources by topic; the vocabulary is TOPICS in scripts/build.py.
+    topics = re.findall(r'^    "([a-z-]+)": \(', (ROOT / "scripts" / "build.py").read_text(encoding="utf-8").split("TOPICS = {", 1)[1].split("\n}", 1)[0], re.M)
+    if fm.get("topic") not in topics:
+        err(f"{rel(readme)}: topic must be one of {', '.join(topics)} (TOPICS in scripts/build.py, the library's shelves)")
     # A Persian README (`lang: fa`) names the section «فصل‌ها» (scripts/build.py, BOOK_H2_ALIASES).
     for line in section_lines(text, "Chapters") or section_lines(text, "فصل‌ها") or section_lines(text, "نوشته‌ها"):
         s = line.strip()

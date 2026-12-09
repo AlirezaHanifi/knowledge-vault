@@ -12,6 +12,7 @@ toc_source: "Book PDF bookmarks (Pearson, 20th Anniversary Edition, version P1.0
 toc_verified: "2026-11-06"
 source_file: "book.pdf (kept locally, gitignored; 497 PDF pages; reflowed text with no printed page numbers, so all references are PDF pages)"
 cover: "cover.jpg"
+topic: software
 lang: fa
 ---
 

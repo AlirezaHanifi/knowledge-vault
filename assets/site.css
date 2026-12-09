@@ -282,6 +282,37 @@ html:not(.js) .deck-nav { display: none; }
 .shelf-head h2 { margin: 0; scroll-margin-top: 72px; }
 .shelf-count { padding: 1px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-3); font-size: .85rem; font-weight: 600; }
 .shelf .section-note { margin: .5rem 0 1.1rem; }
+/* topic shelves: each takes an accent token (--shelf-c), named by its heading too, never by colour alone */
+.shelf { --shelf-c: var(--accent); }
+.shelf-head { flex-wrap: wrap; padding-inline-start: 14px; border-inline-start: 4px solid var(--shelf-c); }
+.shelf-head .eyebrow { flex-basis: 100%; margin: 0; color: var(--ink-3); }
+.shelf .book-card > .cover-frame { background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--shelf-c) 22%, var(--surface)), var(--surface-2) 72%); }
+.shelf .book-card:hover { border-color: color-mix(in srgb, var(--shelf-c) 55%, var(--line)); }
+.jump a i { width: 9px; height: 9px; border-radius: 50%; background: var(--shelf-c, var(--accent)); flex: none; }
+.book-card > .cover-frame { position: relative; }
+.kind-badge {
+  position: absolute; top: 10px; inset-inline-start: 10px; padding: 1px 9px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); font-size: .74rem; font-weight: 650;
+}
+.book-card .book-about {
+  color: var(--ink-2); font-size: .88rem; line-height: 1.7; margin-top: 2px;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* the library's search entry: looks like a field, opens the vault-wide search */
+.home-search {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin: 24px 0 0; padding: 14px 18px;
+  border: 1px solid var(--line-strong); border-radius: 14px; background: var(--bg); color: var(--ink-3);
+  font: inherit; font-size: 1rem; text-align: start; cursor: text; box-shadow: 0 1px 0 var(--line);
+}
+.home-search:hover, .home-search:focus-visible { border-color: var(--accent); color: var(--ink-2); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.home-search > span:nth-child(2) { flex: 1; }
+.home-search-icon, .search-btn-icon {
+  width: 16px; height: 16px; flex: none; border: 2px solid currentColor; border-radius: 50%; position: relative;
+}
+.home-search-icon::after, .search-btn-icon::after {
+  content: ""; position: absolute; width: 7px; height: 2px; background: currentColor; right: -6px; bottom: -3px; transform: rotate(45deg); border-radius: 2px;
+}
+kbd { font-family: var(--mono); font-size: .78rem; padding: 1px 7px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 6px; color: var(--ink-3); background: var(--surface); }
 @media (max-width: 700px) {
   .hero.has-cover { grid-template-columns: 1fr; gap: 18px; }
   .hero .cover { width: 150px; }

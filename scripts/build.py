@@ -426,6 +426,20 @@ def sections(body: str, level: int) -> list[tuple[str, str]]:
     return [(h, "\n".join(ls).strip("\n")) for h, ls in parts]
 
 
+def first_sentence(text: str, limit: int = 190) -> str:
+    """A card's one-line description: the first sentence of a Markdown passage (two if the first
+    is a question), without links or emphasis, cut at a word near `limit`."""
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"\*\*|\*|`", "", text).strip()
+    sentences = re.split(r"(?<=[.?!؟])\s+", text)
+    blurb = sentences[0]
+    if blurb.endswith(("?", "؟")) and len(sentences) > 1:
+        blurb += " " + sentences[1]
+    if len(blurb) > limit:
+        blurb = blurb[:limit].rsplit(" ", 1)[0].rstrip(",;:—–،؛ ") + "…"
+    return blurb
+
+
 class Chapter:
     def __init__(self, book: "Book", path: Path):
         self.book = book
@@ -454,14 +468,7 @@ class Chapter:
         return self.h2.get("Summary", "").strip()
 
     def blurb(self) -> str:
-        text = re.sub(r"\*\*|\*|`", "", self.summary)
-        sentences = re.split(r"(?<=[.?!؟])\s+", text)
-        blurb = sentences[0]
-        if blurb.endswith(("?", "؟")) and len(sentences) > 1:
-            blurb += " " + sentences[1]
-        if len(blurb) > 190:
-            blurb = blurb[:190].rsplit(" ", 1)[0].rstrip(",;:—–،؛ ") + "…"
-        return blurb
+        return first_sentence(self.summary)
 
     def rewrite(self, url: str) -> str:
         """Rewrite a link written for GitHub (Markdown) into one for the lesson (HTML)."""
@@ -963,18 +970,23 @@ def render_book(book: Book) -> str:
 
 # ---------------------------------------------------------------- library
 
-# The library groups its sources by `kind` in the book front matter: `book` (the default) or `articles`.
+# The library groups books and article series by `topic` (front matter), in the order below; each
+# report sector is a shelf of its own after them. `kind: articles` marks a series on its card.
+TOPICS = {
+    "data-systems": ("سیستم‌های داده و دیتابیس", "دیتابیس از درون، سیستم‌های توزیع‌شده و trade-offهایی که هر معماری داده با آن‌ها روبه‌رو است.", "s1"),
+    "data-engineering": ("مهندسی داده و مدل‌سازی", "الگوهای pipeline، مدل‌سازی dimensional در انبار داده و پلتفرمی که مدل‌های ML روی آن ساخته و اجرا می‌شوند.", "s2"),
+    "analytics": ("تحلیل، متریک و محصول", "انتخاب متریک درست، خواندن داده‌ی محصول و تصمیم گرفتن با عدد.", "s3"),
+    "software": ("برنامه‌نویسی و طراحی نرم‌افزار", "عادت‌های برنامه‌نویس حرفه‌ای و طراحی کدی که داده را از رفتار جدا نگه می‌دارد.", "s4"),
+    "leadership": ("رهبری و مدیریت مهندسی", "از یک‌به‌یک با اولین گزارش‌گیرنده تا رهبری یک سازمان مهندسی.", "s5"),
+}
+
 LIB = {
     "h1": "کتاب‌های فنی را با انجام دادن یاد بگیرید",
     "lede": "هر کتاب و مجموعه‌ی مقاله به درس‌هایی با یادداشت‌های ارجاع‌دار، نمودار، شبیه‌سازی تعاملی، خودسنجی و آزمایش‌های کوچک اجرایی تبدیل می‌شود، و هر گزارش مالی به صفحه‌ای از متریک‌ها با درخت، تعریف و نمودار. همه چیز بدون اینترنت و مستقیم از روی دیسک کار می‌کند.",
-    "groups": {"book": "کتاب‌ها", "articles": "مقالات"},
-    "notes": {
-        "book": "کتاب‌های فنی، فصل به فصل: هر فصل یک درس با یادداشت‌های ارجاع‌دار، شبیه‌سازی و خودسنجی دارد.",
-        "articles": "مجموعه‌های نوشته‌ی وب، نوشته به نوشته: هر نوشته یک درس است و ارجاع‌ها به عنوان بخش‌های خود نوشته‌اند، چون شماره‌ی صفحه ندارند.",
-    },
     "units": {"book": "درس", "articles": "نوشته"},
-    "sims": "شبیه‌سازی", "labs": "آزمایش", "sources": "منبع", "companies": "شرکت", "jump": "بخش‌های کتابخانه",
-    "edition": "ویراست {ed}", "pages": "{n} صفحه", "series": "مجموعه‌ی نوشته‌ها",
+    "sims": "شبیه‌سازی", "labs": "آزمایش", "sources": "منبع", "companies": "شرکت", "jump": "موضوع‌های کتابخانه",
+    "edition": "ویراست {ed}", "pages": "{n} صفحه", "series": "مجموعه‌ی نوشته‌ها", "article_badge": "مقاله",
+    "search": "جست‌وجو در درس‌ها، مفهوم‌ها، شبیه‌سازی‌ها و متریک‌ها",
     "desc": "درس‌ها، شبیه‌سازی‌ها و آزمایش‌های تعاملی برای کتاب‌ها و مقالات فنی.",
     "footer": "این صفحه با <code>scripts/build.py</code> از Markdown ساخته می‌شود. برای افزودن کتاب یا فصل <a href=\"AGENTS.md\">AGENTS.md</a> را ببینید.",
 }
@@ -990,33 +1002,39 @@ def library_card(b: "Book") -> str:
         ed = m.get("edition") or ""
         facts = [LIB["edition"].format(ed=FA_ORDINALS.get(ed, ed)) if ed else "", num(m.get("year") or "", "fa"),
                  m.get("publisher") or "", LIB["pages"].format(n=num(m["pages"], "fa")) if m.get("pages") else ""]
+    about = first_sentence(b.h2.get("About", ""), 230)
+    badge = f'<span class="kind-badge">{LIB["article_badge"]}</span>' if b.kind == "articles" else ""
     return (f'<li><a class="card book-card" href="{b.rel}/index.html">'
-            + (f'<span class="cover-frame"><img class="cover" src="{b.rel}/{esc(cover)}" alt="" width="120" loading="lazy"></span>' if cover else "") +
+            + (f'<span class="cover-frame">{badge}<img class="cover" src="{b.rel}/{esc(cover)}" alt="" width="120" loading="lazy"></span>' if cover else badge) +
             '<span class="book-info">'
             f'<span class="card-ch" lang="en">{esc(" · ".join(m.get("authors") or []))}</span>'
             f'<span class="card-title" lang="en">{esc(m["title"])}</span>'
             f'<span class="book-facts">{esc(" · ".join(f for f in facts if f))}</span>'
+            + (f'<span class="book-about"{rtl_attr(about) if b.lang != "fa" else ""}>{esc(about)}</span>' if about else "") +
             '</span>'
             f'<span class="book-stats">{stats}</span></a></li>')
 
 
 def render_library(books: list[Book]) -> str:
     groups = []
-    for kind, heading in LIB["groups"].items():
-        chosen = [b for b in books if b.kind == kind]
+    for topic, (heading, note, color) in TOPICS.items():
+        chosen = [b for b in books if b.meta.get("topic") == topic]
         if chosen:
-            groups.append({"title": heading, "count": len(chosen), "note": LIB["notes"][kind],
+            groups.append({"id": topic, "title": heading, "count": len(chosen), "note": note, "color": color,
                            "cards": "".join(library_card(b) for b in chosen)})
     report_groups = reports_module().library_groups()
+    for g in report_groups:
+        g.update(id=slugify(g["title"]), color="accent", eyebrow="گزارش‌های مالی")
     groups += report_groups
     tally = ((len(books), LIB["sources"]), (sum(len(b.chapters) for b in books), LIB["units"]["book"]),
              (sum(len(b.widget_pages()) for b in books), LIB["sims"]), (sum(len(b.labs()) for b in books), LIB["labs"]),
              (sum(g["count"] for g in report_groups), LIB["companies"]))
     tally_html = "".join(f'<div><dt>{label}</dt><dd>{num(n, "fa")}</dd></div>' for n, label in tally if n)
-    jump = "".join(f'<a href="#{slugify(g["title"])}">{esc(g["title"])} <b>{num(g["count"], "fa")}</b></a>' for g in groups)
+    jump = "".join(f'<a href="#{g["id"]}" style="--shelf-c: var(--{g["color"]})"><i aria-hidden="true"></i>{esc(g["title"])} <b>{num(g["count"], "fa")}</b></a>'
+                   for g in groups)
     shelves = "".join(f"""
-  <section class="shelf" aria-labelledby="{slugify(g["title"])}">
-    <div class="shelf-head"><h2 id="{slugify(g["title"])}">{esc(g["title"])}</h2><span class="shelf-count">{num(g["count"], "fa")}</span></div>
+  <section class="shelf" aria-labelledby="{g["id"]}" style="--shelf-c: var(--{g["color"]})">
+    <div class="shelf-head">{f'<p class="eyebrow">{g["eyebrow"]}</p>' if g.get("eyebrow") else ""}<h2 id="{g["id"]}">{esc(g["title"])}</h2><span class="shelf-count">{num(g["count"], "fa")}</span></div>
     <p class="section-note">{g["note"]}</p>
     <ul class="cards library">{g["cards"]}</ul>
   </section>""" for g in groups)
@@ -1025,6 +1043,7 @@ def render_library(books: list[Book]) -> str:
     <p class="eyebrow" lang="en">Knowledge Vault</p>
     <h1>{LIB["h1"]}</h1>
     <p class="lede">{LIB["lede"]}</p>
+    <button class="home-search" type="button" data-search-open><span class="home-search-icon" aria-hidden="true"></span><span>{LIB["search"]}</span><kbd>/</kbd></button>
     <dl class="tally">{tally_html}</dl>
     <nav class="jump" aria-label="{LIB["jump"]}">{jump}</nav>
   </section>{shelves}

@@ -10,6 +10,7 @@ published: "2020-05-17"
 toc_source: "Medium GraphQL listing of the author's profile (medium.com/@paul.levchuk), all 71 posts"
 toc_verified: "2026-11-09"
 source_file: "raw/ (kept locally, gitignored; the listing, each post's text extracted through a reader mirror, and images). Posts have no page numbers, so references are to the post's own section headings"
+topic: analytics
 lang: fa
 ---
 

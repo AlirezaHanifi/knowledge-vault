@@ -11,6 +11,7 @@ toc_source: "Book PDF bookmarks (Manning, 2022), checked against the brief conte
 toc_verified: "2026-11-06"
 source_file: "book.pdf (kept locally, gitignored; 426 PDF pages; printed page = PDF page − 28 for the body; front matter uses roman numerals)"
 cover: "cover.jpg"
+topic: software
 lang: fa
 ---
 
