@@ -60,7 +60,7 @@ Run `python3 scripts/reports.py content/reports/<sector>/<company>` until it pri
 
 ## 3. The page
 
-**Company page.** Front matter: `company`, `name`, `lang: fa`, `currency`, `verified`, `lede`, `description`. Sections:
+**Company page.** Front matter: `company`, `name`, `lang: fa`, `currency`, `ir_url` (the company's investor-relations page, opened and checked), `verified`, `lede`, `description`. Sections:
 
 1. **Intro paragraph:** what the company earns from and the one thing that makes its numbers different.
 2. **`## درخت متریک‌ها`:** a short paragraph naming the roots and the operators, then a ```` ```tree ```` fence with **every live metric** of the latest period (the build fails on one left out):
@@ -79,14 +79,14 @@ Run `python3 scripts/reports.py content/reports/<sector>/<company>` until it pri
 3. **Topical `##` sections with one `###` card per node:** **تعریف:** from the glossary or KPI notes, and **دام:** where the definition misleads.
 4. **`## دام‌های تعریف`:** one bold-label list item per trap.
 
-**Period page** (`<period>/README.md`). Front matter: `period` (`"FY2025"`, `"Q1'26"`), `period_end`, `prior` (the suffix of prior-period ids, `_24`), `lang: fa`, `pages` (the last printed page; the validator rejects page references past it), `verified`, `cover`, `lede`, `lede_short`, `description`. Sections in this order:
+**Period page** (`<period>/README.md`). Front matter: `period` (`"FY2025"`, `"Q1'26"`), `period_end`, `prior` (the suffix of prior-period ids, `_24`), `lang: fa`, `pages` (the last printed page; the validator rejects page references past it), `source_title` (the report's own name) and `source_url` (the report on the company's own site: the PDF when its size matches the local copy, else the results page that lists it; open it before writing it, and leave it out if the site cannot be checked), `verified`, `cover`, `lede`, `lede_short`, `description`. Sections in this order:
 
 1. **Intro paragraph:** the page offset, the fiscal year and what this report changed.
 2. **`## در یک نگاه`:** a ```` ```kpi ```` block (`id | prior_id | down`), then `### شش پرسش سلامت` as a table with ▲ ◆ ▼ (Does it grow? Where does growth come from? How much does it depend on rates or credit? Unit price and cost? Operating leverage? Profit and cash?), a **سلامت:** paragraph, and `### تازه‌های این گزارش`.
 3. **Topical `##` sections with one `###` card per node,** the same headings as the company page, so the tree's anchors land on them. A card uses the field labels it needs, in this order: **عدد:** **رابطه:** **روند:** **پشت عدد:** **سلامت:**, plus a chart where a series exists and the report's own figure where it has one. «سلامت» is the vault's reading. Open the profit section with the P&L waterfall.
 4. **`## محصول و متریک`:** a table of product decisions × the branches they moved, each with its pages.
 5. **`## پرسش‌های باز`:** what the report leaves out that you would need.
-6. **`## منبع‌ها`:** a table of the source files, then the line on `metrics.tsv` and `series.tsv`.
+6. **`## منبع‌ها`:** a table of the source files, the report's name linked to `source_url`, then the line on `metrics.tsv` and `series.tsv`.
 
 Add four or five `> **In practice:**` callouts, each with `**Your turn:**` and `*Answer:*`. Write them for a generic data team, and never name an employer, a partner or an internal system (the repository is public).
 
