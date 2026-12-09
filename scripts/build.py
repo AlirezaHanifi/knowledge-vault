@@ -762,7 +762,10 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
                         pages=pages_label(f"pp. {ch.pages}", ch.lang) if ch.pages else "", kind="cover",
                         nav=t["overview"]))
 
+    groups: list[tuple[int, int, str]] = []
     for h3, text in sections(ch.h2.get("Notes", ""), 3):
+        if h3:
+            groups.append((len(slides), -1, nav_label(h3)))
         if not h3:
             if text.strip():  # the chapter's own introduction, before its first section
                 content_slides("introduction", t["post_text"] if book.kind == "articles" else t["introduction"], text, t["from_post"] if book.kind == "articles" else t["from_book"])
@@ -792,6 +795,12 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
                 nav = nav_label(h5) + " · " + re.sub(r"^[^:]+:\s*", "", nav_label(h4)) if repeated else ""
                 content_slides(sid, h5, body, h4_name, nav)
 
+    # the sidebar folds a book section of two or more slides under the section's name
+    for g, (start, _, name) in enumerate(groups):
+        end = groups[g + 1][0] if g + 1 < len(groups) else len(slides)
+        if end - start > 1:
+            for sl in slides[start:end]:
+                sl["group"] = name
     if ch.h2.get("Check yourself") and book.kind != "articles":
         add_checkpoints(slides, parse_quiz(ch.h2["Check yourself"])[1], link, t)
     if ch.h2.get("Trade-offs at a glance"):
@@ -831,10 +840,19 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
 
 def deck(slides: list[dict], *, t: dict, lang: str, link, cover_head: str, toc_title: str, toc_foot: str) -> str:
     """The slide-deck body shared by lessons and a book's framework page."""
-    toc = []
+    toc, open_group = [], None
     for i, s in enumerate(slides):
         cls = f' class="toc-{s["kind"]}"' if s["kind"] else ""
+        group = s.get("group")
+        if group != open_group:
+            if open_group:
+                toc.append("</ol></details></li>")
+            if group:
+                toc.append(f'<li class="toc-group"><details><summary>{esc(group)}</summary><ol>')
+            open_group = group
         toc.append(f'<li{cls}><a href="#{s["id"]}" data-i="{i}"><span class="toc-i">{num(i + 1, lang)}</span>{esc(re.sub(r"<[^>]+>", "", s["nav"]))}</a></li>')
+    if open_group:
+        toc.append("</ol></details></li>")
     sections_html = []
     for s in slides:
         if s["kind"] != "cover":

@@ -617,3 +617,22 @@ html[lang="fa"] .checkpoint-head { letter-spacing: 0; text-transform: none; }
 .review-item { margin: 0; }
 .review-from { display: block; margin: 0 0 6px; font-size: .82rem; color: var(--ink-3); }
 .review-from a { color: var(--ink-2); }
+
+/* ---------- the lesson sidebar folds each book section's slides under its name ---------- */
+
+.toc .toc-group details > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 8px; font-size: .84rem; font-weight: 650; color: var(--ink-2);
+}
+.toc .toc-group details > summary::-webkit-details-marker { display: none; }
+.toc .toc-group details > summary::before {
+  content: ""; flex: none; width: 6px; height: 6px; border-inline-end: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg); transition: transform .15s;
+}
+[dir="rtl"] .toc .toc-group details > summary::before { transform: rotate(45deg); }
+.toc .toc-group details[open] > summary::before { transform: rotate(45deg); }
+[dir="rtl"] .toc .toc-group details[open] > summary::before { transform: rotate(-45deg); }
+.toc .toc-group details > summary:hover { background: var(--surface-2); color: var(--ink); }
+.toc .toc-group details > ol { padding-inline-start: 10px; margin-inline-start: 10px; border-inline-start: 1px solid var(--line); }
+.toc .toc-group details:has(a[aria-current="step"]) > summary { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .toc .toc-group details > summary::before { transition: none; } }

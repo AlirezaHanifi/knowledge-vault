@@ -242,7 +242,7 @@
     var prevBtn = el("button", { class: "btn tour-step", type: "button", "aria-label": t("Previous step", "قدم قبلی") });
     var nextBtn = el("button", { class: "btn tour-step", type: "button", "aria-label": t("Next step", "قدم بعدی") });
     var restartBtn = el("button", { class: "btn icon-only", type: "button", title: t("Restart (R)", "از اول (R)"), "aria-label": t("Restart", "از اول") });
-    label(prevBtn, "prev", t("Back", "قبلی")); label(nextBtn, "next", t("Next", "بعدی")); restartBtn.appendChild(icon("restart"));
+    label(prevBtn, "prev", t("Previous step", "قدم قبلی")); label(nextBtn, "next", t("Next step", "قدم بعدی")); restartBtn.appendChild(icon("restart"));
     function setPlay(playing) {
       var ended = !playing && i >= steps.length;
       label(playBtn, playing ? "pause" : ended ? "restart" : "play", playing ? t("Pause", "توقف") : ended ? t("Replay", "پخش دوباره") : t("Play", "پخش"));

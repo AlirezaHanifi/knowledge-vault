@@ -94,6 +94,9 @@
       });
       if (focus) deck.focus({ preventScroll: true });
       var link = links[i];
+      /* a folded book section opens when one of its slides is shown */
+      var fold = link && link.closest("details");
+      if (fold && !fold.open) fold.open = true;
       if (link && link.scrollIntoView && toc.scrollHeight > toc.clientHeight) link.scrollIntoView({ block: "nearest" });
     }
     function setToc(open) {
