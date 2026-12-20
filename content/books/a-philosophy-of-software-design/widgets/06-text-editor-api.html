@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API ویژه یا عام برای text editor</title>
+<meta name="description" content="عملیات UI editor، یعنی backspace و کلید delete و حذف selection و cut، را اجرا کنید و ببینید هر عمل روی API ویژه‌ی text class (یک متد برای هر عمل) و روی API عام (insert و delete روی position) چطور پیاده می‌شود؛ شمار متدها و جای دانش UI را مقایسه کنید. تصویری از فصل ۶ کتاب A Philosophy of Software Design.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .tline { font-family: var(--mono); font-size: 1.1rem; line-height: 1.3; direction: ltr; unicode-bidi: isolate; text-align: left; background: var(--surface-2); border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 3px 10px; margin-bottom: 6px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  .tline .lbl { font-family: inherit; font-size: .8rem; color: var(--ink-3); }
+  .tline .ch { white-space: pre; }
+  .tline .sel { background: var(--accent-soft); border-bottom: 2px solid var(--accent); }
+  .tline .cur { border-left: 2px solid var(--ink); margin-left: -1px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .des { border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 6px 8px; background: var(--surface-2); min-width: 0; }
+  .des h3 { margin: 0 0 2px; font-size: .9rem; }
+  .sub { margin: 4px 0 2px; line-height: 1.3; font-size: .8rem; color: var(--ink-3); font-weight: 600; }
+  .code { font-family: var(--mono); font-size: .8rem; direction: ltr; unicode-bidi: isolate; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; min-height: 1.6em; overflow-wrap: anywhere; }
+  .meths { display: flex; flex-wrap: wrap; gap: 4px; min-height: 1.6em; }
+  .meth { line-height: 1.35; font-family: var(--mono); font-size: .78rem; direction: ltr; unicode-bidi: isolate; border: 1.5px solid var(--line-strong); border-radius: 999px; padding: 1px 8px; background: var(--surface); }
+  .meth.used { background: var(--accent-soft); border-color: var(--accent); }
+  .meth.ui { border-style: dashed; border-color: var(--bad); }
+  .meth.hot { font-weight: 700; }
+  .know { width: 100%; font-size: .82rem; border-collapse: collapse; margin-top: 2px; }
+  .know td, .know th { padding: 1px 6px; line-height: 1.3; border-top: 1px solid var(--line); text-align: start; }
+  .know .where { font-weight: 700; white-space: nowrap; }
+  .know .where.txt { color: var(--bad); } .know .where.ui { color: var(--ok); }
+  .opbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opbtns button { font-size: .88rem; }
+  .sim-stage:has(.stage-tweak:not([hidden])) .code { font-size: .74rem; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">APOSD</a><span aria-hidden="true">/</span>
+      <a href="../chapters/06-general-purpose-modules-are-deeper.html">فصل ۶</a><span aria-hidden="true">/</span>
+      <span aria-current="page">API ویژه یا عام</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>API ویژه یا عام برای text editor</h1>
+      <p class="lede">عملیات UI editor را یکی‌یکی اجرا کنید. در طراحی ویژه هر عمل متدی در text class می‌طلبد و مفهوم‌های UI به آن می‌رود؛ در طراحی عام همان عمل‌ها با <code>insert</code> و <code>delete</code> روی position ساخته می‌شوند.</p>
+      <p class="source-note">تصویری از بخش‌های ۶.۲ تا ۶.۵ کتاب (صص. ۴۱–۴۴): متدهای <code>backspace</code> و <code>delete</code> و <code>deleteSelection</code>، و API عام با <code>insert</code> و <code>delete</code> و <code>changePosition</code>. عمل cut و متد <code>read</code> و حذف کلمه و شمارش‌ها مال vault است، و کد UI ساده‌شده؛ <code>insert</code> در هر دو طراحی هست و شمرده نمی‌شود. پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="tline" id="tline" aria-label="متن editor"></div>
+        <div class="cols">
+          <section class="des" aria-labelledby="hs">
+            <h3 id="hs">طراحی ویژه: متد برای هر عمل</h3>
+            <p class="sub">متدهای text class برای عمل‌های اجراشده</p><div class="meths" id="ms"></div>
+            <p class="sub">کد UI برای این عمل</p><div class="code" id="cs"></div>
+            <p class="sub">دانش مفهوم‌های UI</p><table class="know" id="ks"></table>
+          </section>
+          <section class="des" aria-labelledby="hg">
+            <h3 id="hg">طراحی عام: insert و delete روی position</h3>
+            <p class="sub">متدهای text class برای عمل‌های اجراشده</p><div class="meths" id="mg"></div>
+            <p class="sub">کد UI برای این عمل</p><div class="code" id="cg"></div>
+            <p class="sub">دانش مفهوم‌های UI</p><table class="know" id="kg"></table>
+          </section>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group"><p class="field-head">عملی که اجرا می‌کنید</p><div class="opbtns" id="ops"></div></div>
+        <div class="tweak-group"><button type="button" id="reset" class="btn">از اول</button></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>متدهای حذف:</strong> طراحی ویژه سه متد حذف دارد، <code>backspace</code> و <code>delete</code> و <code>deleteSelection</code>؛ طراحی عام یکی (ص. ۴۴).</li>
+      <li><strong>کد UI با API عام بلندتر است،</strong> ولی واضح‌تر: همان‌جا می‌بینید backspace کدام نویسه را پاک می‌کند (ص. ۴۲).</li>
+      <li><strong>ستون دانش:</strong> در طراحی ویژه مفهوم‌هایی مثل Cursor و Selection و «backspace چه پاک می‌کند» در text class هستند؛ در طراحی عام در UI، که جای درست‌شان است (ص. ۴۳).</li>
+      <li><strong>ویژگی تازه:</strong> حذف کلمه در طراحی ویژه متد تازه در text class می‌خواهد، و در طراحی عام فقط کد UI را عوض می‌کند (ص. ۴۲).</li>
+    </ul>
+
+    <h2>فهم خودتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/06-general-purpose-modules-are-deeper.html"><small>درس</small>فصل ۶: ماژول‌های general-purpose عمیق‌ترند</a></li>
+      <li><a href="../chapters/08-pull-complexity-downwards.html"><small>درس</small>فصل ۸: پیچیدگی را به پایین بکشید</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var START = "hello big world", CURSOR = 9, SEL = [6, 9];
+  var OPS = {
+    backspace: { label: "کلید backspace", page: "صص. ۴۱–۴۲",
+      sm: ["backspace"], sc: "text.backspace(cursor);", sk: ["cursor", "which"],
+      gm: ["delete", "changePosition"], gc: "text.delete(text.changePosition(cursor, -1), cursor);", gk: [],
+      run: function (s) { return { s: s.slice(0, 8) + s.slice(9), cur: 8 }; } },
+    del: { label: "کلید delete", page: "صص. ۴۱–۴۲",
+      sm: ["delete"], sc: "text.delete(cursor);", sk: ["cursor", "which"],
+      gm: ["delete", "changePosition"], gc: "text.delete(cursor, text.changePosition(cursor, 1));", gk: [],
+      run: function (s) { return { s: s.slice(0, 9) + s.slice(10), cur: 9 }; } },
+    dsel: { label: "حذف selection", page: "ص. ۴۱",
+      sm: ["deleteSelection"], sc: "text.deleteSelection(selection);", sk: ["selection"],
+      gm: ["delete"], gc: "text.delete(selection.start, selection.end);", gk: [],
+      run: function (s) { return { s: s.slice(0, 6) + s.slice(9), cur: 6 }; } },
+    cut: { label: "cut", page: "مثال vault",
+      sm: ["cutSelection"], sc: "clip = text.cutSelection(selection);", sk: ["selection"],
+      gm: ["read", "delete"], gc: "clip = text.read(selection.start, selection.end); text.delete(selection.start, selection.end);", gk: [],
+      run: function (s) { return { s: s.slice(0, 6) + s.slice(9), cur: 6 }; } },
+    word: { label: "ویژگی تازه: حذف کلمه", page: "مثال vault", isNew: true,
+      sm: ["deleteWordLeft"], sc: "text.deleteWordLeft(cursor);   // متد تازه در text class", sk: ["cursor", "which"],
+      gm: ["read", "delete"], gc: "head = text.read(0, cursor); start = head.rstrip().rfind(' ') + 1; text.delete(start, cursor);", gk: [],
+      run: function (s) { return { s: s.slice(0, 6) + s.slice(9), cur: 6 }; } }
+  };
+  var ORDER = ["backspace", "del", "dsel", "cut", "word"];
+  var FACTS = { cursor: "نوع Cursor", selection: "نوع Selection", which: "backspace یا delete چه نویسه‌ای را پاک می‌کند" };
+  var DELETE_METHODS = ["backspace", "delete", "deleteSelection", "cutSelection", "deleteWordLeft"];
+  var state, tour, msg, kind, said;
+  function fresh(done, cur) { state = { done: (done || []).slice(), cur: cur || null }; }
+  function at(done) { return function () { fresh(done, done[done.length - 1]); }; }
+  function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
+  function methods(design) { // design: "s" or "g"
+    return uniq([].concat.apply([], state.done.map(function (k) { return OPS[k][design + "m"]; })));
+  }
+  function facts(design) {
+    var f = []; if (design === "s") state.done.forEach(function (k) { f = f.concat(OPS[k].sk); }); return uniq(f);
+  }
+  function drawText() {
+    var t = Kit.clear(document.getElementById("tline"));
+    function show(label, s, cur, sel) {
+      var box = Kit.el("span", null, Kit.el("span", { class: "lbl" }, label + " "));
+      for (var i = 0; i <= s.length; i++) {
+        if (i === cur) box.appendChild(Kit.el("span", { class: "cur", "aria-hidden": "true" }, ""));
+        if (i < s.length) box.appendChild(Kit.el("span", { class: "ch" + (sel && i >= sel[0] && i < sel[1] ? " sel" : "") }, s[i]));
+      }
+      t.appendChild(box);
+    }
+    show("پیش از عمل:", START, CURSOR, SEL);
+    if (state.cur) { var r = OPS[state.cur].run(START); show("پس از «" + OPS[state.cur].label + "»:", r.s, r.cur, null); }
+  }
+  function drawDesign(mid, cid, kid, design) {
+    var used = state.cur ? OPS[state.cur][design + "m"] : [], all = methods(design), M = Kit.clear(document.getElementById(mid));
+    all.forEach(function (m) {
+      var isUi = design === "s";
+      M.appendChild(Kit.el("span", { class: "meth" + (used.indexOf(m) >= 0 ? " used hot" : "") + (isUi ? " ui" : ""), title: isUi ? "نام یک عمل UI" : "" }, m + (used.indexOf(m) >= 0 ? " ●" : "")));
+    });
+    document.getElementById(cid).textContent = state.cur ? OPS[state.cur][design + "c"] : "—";
+    var K = Kit.clear(document.getElementById(kid)), fs = design === "s" ? facts("s") : [];
+    var cur = state.cur ? OPS[state.cur][design === "s" ? "sk" : "gk"] : [];
+    if (!state.cur) { K.appendChild(Kit.el("tr", null, Kit.el("td", null, "هنوز عملی اجرا نشده."))); return; }
+    var shown = design === "s" ? uniq(fs.concat(cur)) : ["cursor", "selection", "which"];
+    shown.forEach(function (f) {
+      var inText = design === "s";
+      K.appendChild(Kit.el("tr", null, Kit.el("td", null, FACTS[f]), Kit.el("td", { class: "where " + (inText ? "txt" : "ui") }, inText ? "✗ در text class" : "✓ در UI")));
+    });
+  }
+  function render() {
+    drawText(); drawDesign("ms", "cs", "ks", "s"); drawDesign("mg", "cg", "kg", "g");
+    var sm = methods("s").length, gm = methods("g").length;
+    var sdel = uniq(state.done.map(function (k) { return OPS[k].sm[0]; })).filter(function (m) { return DELETE_METHODS.indexOf(m) >= 0; }).length;
+    var gdel = state.done.length ? 1 : 0;
+    var sf = facts("s").length;
+    var St = Kit.clear(document.getElementById("stats"));
+    [["متدهای text class، ویژه", sm, sm > gm ? "bad" : ""], ["متدهای text class، عام", gm, ""], ["متدهای حذف، ویژه", sdel, sdel > 1 ? "bad" : ""], ["متدهای حذف، عام", gdel, ""], ["مفهوم UI در text class، ویژه", sf, sf ? "bad" : ""], ["مفهوم UI در text class، عام", 0, "ok"]].forEach(function (x) {
+      St.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + (x[2] || "") }, String(x[1]))));
+    });
+    if (!state.cur) { msg = "یکی از عمل‌ها را اجرا کنید."; kind = ""; return; }
+    var o = OPS[state.cur];
+    if (state.cur === "word") { msg = "ویژگی تازه: طراحی ویژه متد تازه‌ای در text class می‌خواهد، پس دو جا عوض می‌شود؛ طراحی عام فقط کد UI را می‌نویسد و text class دست‌نخورده می‌ماند."; kind = "warn"; }
+    else { msg = "«" + o.label + "»: طراحی ویژه " + sm + " متد در text class دارد و طراحی عام " + gm + " متد. متدهای حذف " + sdel + " در برابر " + gdel + "."; kind = sdel > gdel ? "warn" : "ok"; }
+  }
+  function perform(k) { return function () { if (state.done.indexOf(k) < 0) state.done.push(k); state.cur = k; render(); tour.free(msg, kind); }; }
+  var box = document.getElementById("ops");
+  ORDER.forEach(function (k) { var b = Kit.el("button", { type: "button", class: "btn" }, OPS[k].label); b.addEventListener("click", perform(k)); box.appendChild(b); });
+  document.getElementById("reset").addEventListener("click", function () { fresh([], null); render(); tour.free("از اول: هیچ عملی اجرا نشده.", ""); });
+
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at([]), render: render, interval: 8500,
+    intro: "متن «hello big world» با cursor بعد از «big» و selection روی «big». هر عمل UI را روی دو طراحی اجرا می‌کنیم. مثال از بخش‌های ۶.۲ و ۶.۳ کتاب است (صص. ۴۱–۴۳).",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و عمل‌ها را به هر ترتیبی اجرا کنید.",
+    steps: [
+      { kind: "warn", run: at(["backspace"]), say: function () { return "backspace. طراحی ویژه متد backspace را در text class دارد و مفهوم Cursor و «کدام نویسه» را هم به آن برده. طراحی عام همان را با دو متد عام می‌سازد و کدش در UI بلندتر ولی واضح‌تر است (صص. ۴۱–۴۳)."; } },
+      { kind: "warn", run: at(["backspace", "del"]), say: function () { return "کلید delete. طراحی ویژه متد دوم را می‌خواهد؛ طراحی عام همان delete و changePosition را با آرگومان دیگر به کار می‌برد، پس متد تازه‌ای نمی‌خواهد (ص. ۴۲)."; } },
+      { kind: "warn", run: at(["backspace", "del", "dsel"]), say: function () { return "حذف selection. حالا طراحی ویژه سه متد حذف دارد و طراحی عام یکی. کتاب این شمارش را می‌آورد (ص. ۴۴)، و Selection هم به text class نشت کرده (ص. ۴۱)."; } },
+      { kind: "warn", run: at(["backspace", "del", "dsel", "cut"]), say: function () { return "cut، مثال vault. طراحی ویژه متد چهارم، طراحی عام فقط read را اضافه می‌کند. هر عمل تازه‌ی UI متد تازه‌ی text class را می‌خواهد (ص. ۴۲)."; } },
+      { kind: "bad", run: at(["backspace", "del", "dsel", "cut", "word"]), say: function () { return "ویژگی تازه، حذف کلمه. طراحی ویژه متد پنجم و دو جا تغییر؛ طراحی عام تنها کد UI. «developer UI احتمالاً روی text class هم کار می‌کند» (ص. ۴۲)."; } }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "کتاب برای حذف در API ویژه چند متد می‌شمارد و در API عام چند متد؟",
+      options: ["سه متد و یک متد", "یک متد و سه متد", "هر دو یک متد"], answer: 0,
+      explain: "backspace و delete و deleteSelection در برابر یک delete (ص. ۴۴)." },
+    { q: "چرا کتاب متد backspace در text class را false abstraction می‌نامد؟",
+      options: ["چون کند است", "چون وانمود می‌کند پنهان می‌کند کدام نویسه‌ها پاک می‌شوند ولی UI به همین نیاز دارد", "چون exception می‌اندازد"], answer: 1,
+      explain: "صص. ۴۳–۴۴." },
+    { q: "ویژگی تازه‌ی UI در API عام چه چیزی را عوض می‌کند؟",
+      options: ["text class و UI", "فقط UI", "فقط text class"], answer: 1,
+      explain: "ص. ۴۳: ویژگی تازه‌ی UI تابع پشتیبان تازه‌ای در text class نمی‌خواهد." }
+  ]);
+})();
+</script>
+</body>
+</html>

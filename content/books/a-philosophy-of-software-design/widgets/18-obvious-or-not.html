@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کد واضح است یا نه؟</title>
+<meta name="description" content="چند قطعه‌ی کوتاه کد را بخوانید و حدس بزنید واضح‌اند یا نه؛ بعد استدلال کتاب را ببینید: برنامه‌نویسی رویدادمحور، container عمومی مثل Pair، نوع متفاوت در declaration و allocation، کدی که انتظار خواننده را نقض می‌کند، فاصله‌گذاری و نام‌های خوب. تصویری از فصل ۱۸ کتاب A Philosophy of Software Design.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .ob-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  .ob-code { margin: 0; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: .82rem; line-height: 1.5; white-space: pre-wrap; overflow: hidden; }
+  .ob-q { font-size: .92rem; margin: 0 0 6px; font-weight: 600; }
+  .ob-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .ob-btns button[aria-pressed="true"] { outline: 2px solid var(--accent); }
+  .ob-res { border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 8px 10px; background: var(--surface-2); font-size: .88rem; min-height: 120px; }
+  .ob-res.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .ob-res.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .ob-res b { display: block; margin-bottom: 2px; }
+  .ob-tag { font-size: .8rem; color: var(--ink-3); margin: 0 0 4px; }
+  .sim-stage:has(.stage-tweak:not([hidden])) .ob-grid { grid-template-columns: minmax(0, 1fr); }
+  #pick { width: 100%; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">فلسفه‌ی طراحی نرم‌افزار</a><span aria-hidden="true">/</span>
+      <a href="../chapters/18-code-should-be-obvious.html">فصل ۱۸</a><span aria-hidden="true">/</span>
+      <span aria-current="page">واضح یا نه</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>کد واضح است یا نه؟</h1>
+      <p class="lede">کد وقتی واضح است که خواننده با یک خواندن سریع به حدس درست برسد. قطعه را بخوانید، بگویید واضح است یا نه، و بعد دلیل کتاب را ببینید.</p>
+      <p class="source-note">تصویری از فصل ۱۸ (صص. ۱۴۸–۱۵۲). قطعه‌های ۱ و ۳ و ۵ و ۶ و ۷ و ۸ از مثال‌های کتاب‌اند؛ گاهی کوتاه یا بازنویسی‌شده. نمونه‌های ۲ و ۴ و ۹ مال خود vault‌اند: نسخه‌ی اصلاح‌شده‌ای که کتاب توصیه می‌کند ولی کدش را نمی‌آورد، و یک مثال نام‌گذاری. پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <p class="ob-tag" id="tag"></p>
+        <div class="ob-grid">
+          <div>
+            <pre class="ob-code" id="code" dir="ltr" lang="en"></pre>
+            <p class="ob-q">با یک خواندن سریع، رفتار این کد روشن است؟</p>
+            <div class="ob-btns" id="btns"></div>
+          </div>
+          <div class="ob-res" id="res"></div>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group">
+          <label class="field-head" for="pick">نمونه</label><select id="pick"></select>
+        </div>
+        <div class="tweak-group"><button type="button" class="btn" id="clear">پاک کردن پاسخ‌های من</button></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>واضح بودن در ذهن خواننده است</strong>؛ اگر خواننده بگوید واضح نیست، واضح نیست، حتی اگر برای نویسنده روشن باشد (ص. ۱۴۷).</li>
+      <li><strong>هر نمونه‌ی ناواضح یک اطلاعات گمشده دارد</strong>: کِی صدا زده می‌شود، معنی عنصر، نوع واقعی، یا رفتار پنهان. راه‌های کتاب برای رساندن اطلاعات: کم کردنش، استفاده از آنچه خواننده می‌داند، یا نشان دادنش در کد (ص. ۱۵۲).</li>
+      <li><strong>نمونه‌های ۲ و ۴ نشان می‌دهند اصلاح</strong> گاهی comment است و گاهی ساختار تازه.</li>
+    </ul>
+
+    <h2>فهم خودتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/18-code-should-be-obvious.html"><small>درس</small>فصل ۱۸: کد باید واضح باشد</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  // answer: true = obvious. flag: shows the Nonobvious Code red flag.
+  var S = [
+    { tag: "برنامه‌نویسی رویدادمحور", pages: "ص. ۱۵۰", obvious: false,
+      code: "void\nTransport::RpcNotifier::failed() {\n    ...\n}",
+      why: "تابع handler را کسی مستقیم صدا نمی‌زند و از روی کد معلوم نیست کِی و از کجا اجرا می‌شود. جریان کنترل دنبال‌شدنی نیست؛ اطلاعات گمشده‌ی «چه وقت صدا زده می‌شود» است." },
+    { tag: "برنامه‌نویسی رویدادمحور، با comment", pages: "ص. ۱۵۰ (نسخه‌ی اصلاح‌شده مال vault)", obvious: true,
+      code: "/** Called in the dispatch thread when a\n *  transport error stops an RPC. */\nvoid\nTransport::RpcNotifier::failed() {\n    ...\n}",
+      why: "کتاب برای جبران، در comment interface هر handler می‌خواهد بگوید کِی صدا زده می‌شود. حالا اطلاعات گمشده در کد هست. (متن comment این‌جا خلاصه‌شده است.)" },
+    { tag: "container عمومی", pages: "ص. ۱۵۱", obvious: false,
+      code: "return new Pair<Integer, Boolean>(currentTerm, false);\n...\nint t = result.getKey();     // ?\nboolean b = result.getValue(); // ?",
+      why: "نام‌های getKey و getValue معنی مقدارها را پنهان می‌کنند. کتاب می‌گوید container عمومی برای نویسنده راحت است و برای همه‌ی خواننده‌ها سردرگمی می‌آورد." },
+    { tag: "کلاس اختصاصی به جای Pair", pages: "ص. ۱۵۱ (کد مال vault)", obvious: true,
+      code: "return new AppendResult(currentTerm, false);\n...\nint term = result.term;\nboolean ok = result.success;",
+      why: "ساختار اختصاصی نام‌های معنی‌دار دارد و می‌شود در declaration مستندش کرد. چند دقیقه‌ی بیشتر برای نویسنده، وضوح برای همه‌ی خواننده‌ها." },
+    { tag: "نوع متفاوت برای declaration و allocation", pages: "ص. ۱۵۱", obvious: false,
+      code: "private List<Message> incomingMessageList;\n...\nincomingMessageList = new ArrayList<Message>();",
+      why: "قانونی است ولی خواننده‌ای که فقط declaration را می‌بیند نوع واقعی را نمی‌داند؛ ArrayList از جهت performance و thread-safety با زیرکلاس‌های دیگر List فرق دارد. بهتر است declaration و allocation یکی باشند." },
+    { tag: "کدی که انتظار خواننده را نقض می‌کند", pages: "صص. ۱۵۱–۱۵۲", obvious: false,
+      code: "public static void main(String[] args) {\n    ...\n    new RaftClient(myAddress, serverAddresses);\n}",
+      why: "بیشتر برنامه‌ها با برگشتن main تمام می‌شوند، ولی سازنده‌ی RaftClient thread می‌سازد که ادامه می‌دهد. باید در comment سازنده و کوتاه در انتهای main نوشته شود." },
+    { tag: "فاصله‌گذاری: مستند پارامترها", pages: "ص. ۱۴۸ (متن خلاصه‌شده)", obvious: false,
+      code: "/**\n * @param numThreads The number of threads to\n * spin up for open connections. At least one per\n * connection. @param handler Used as a callback\n * for incoming messages.\n */",
+      why: "معلوم نیست مستند یک پارامتر کجا تمام می‌شود، حتی چند پارامتر هست یا نه. با فاصله و ترازبندی، نام هر پارامتر در خط خودش و توضیح تورفته، ساختار روشن می‌شود." },
+    { tag: "فاصله‌گذاری داخل یک عبارت", pages: "ص. ۱۴۹", obvious: false,
+      code: "for(int pass=1;pass>=0&&!empty;pass--) {",
+      why: "ساختار عبارت در هم رفته است. نسخه‌ی با فاصله، یعنی «for (int pass = 1; pass >= 0 && !empty; pass--) {»، ساختار را روشن می‌کند." },
+    { tag: "نام‌های مبهم", pages: "صص. ۱۴۷–۱۴۸ (مثال مال vault)", obvious: false,
+      code: "def run(d, f):\n    tmp = load(d)\n    return [x for x in tmp if f(x)]",
+      why: "نام‌های d و f و tmp معنی چیزی را نمی‌گویند و خواننده باید کد را بخواند تا حدس بزند، که وقت‌گیر و خطاخیز است. نام دقیق و پرمعنی رفتار را روشن می‌کند و نیاز به مستند را کم." }
+  ];
+  var N = S.length, idx = 0, show = false, ans = {}, tour, msg, kind;
+
+  function render() {
+    var s = S[idx], a = ans[idx], revealed = show || a !== undefined;
+    document.getElementById("tag").textContent = "نمونه‌ی " + (idx + 1) + " از " + N + " · " + s.tag + " · " + s.pages;
+    document.getElementById("code").textContent = s.code;
+    var b = Kit.clear(document.getElementById("btns"));
+    [[true, "واضح است"], [false, "واضح نیست"]].forEach(function (o) {
+      var bt = Kit.el("button", { type: "button", class: "btn", "aria-pressed": String(a === o[0]) }, o[1]);
+      bt.addEventListener("click", function () { ans[idx] = o[0]; show = false; render(); tour.free(msg, kind); });
+      b.appendChild(bt);
+    });
+    var nx = Kit.el("button", { type: "button", class: "btn" }, "نمونه‌ی بعد");
+    nx.addEventListener("click", function () { idx = (idx + 1) % N; show = false; render(); tour.free("نمونه‌ی " + (idx + 1) + ": بخوانید و حدس بزنید.", "free"); });
+    b.appendChild(nx);
+    var r = Kit.clear(document.getElementById("res"));
+    if (!revealed) { r.className = "ob-res"; r.appendChild(Kit.el("p", null, "اول حدس بزنید؛ استدلال کتاب بعد از پاسخ شما نمایش داده می‌شود.")); kind = "free"; msg = "نمونه‌ی " + (idx + 1) + ": حدس بزنید."; }
+    else {
+      var right = a === undefined ? null : a === s.obvious;
+      r.className = "ob-res " + (s.obvious ? "ok" : "bad");
+      r.appendChild(Kit.el("b", null, (s.obvious ? "✓ واضح است" : "✗ واضح نیست") + (right === null ? "" : right ? " · حدس شما درست بود" : " · حدس شما فرق داشت")));
+      r.appendChild(Kit.el("span", null, s.why));
+      if (!s.obvious) r.appendChild(Kit.el("p", { class: "ob-tag" }, "red flag: Nonobvious Code (ص. ۱۵۰)"));
+      kind = s.obvious ? "ok" : "bad";
+      msg = "نمونه‌ی " + (idx + 1) + ": " + (s.obvious ? "واضح است. " : "واضح نیست. ") + s.why;
+    }
+    var n = 0, c = 0; Object.keys(ans).forEach(function (k) { n++; if (ans[k] === S[k].obvious) c++; });
+    var st = Kit.clear(document.getElementById("stats"));
+    [["نمونه", (idx + 1) + " از " + N, ""], ["پاسخ‌های من", n, ""], ["درست", c, n && c === n ? "ok" : n ? "warn" : ""]].forEach(function (x) {
+      st.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + x[2] }, String(x[1])))); });
+    document.getElementById("pick").value = String(idx);
+  }
+
+  var pick = document.getElementById("pick");
+  S.forEach(function (s, i) { pick.appendChild(Kit.el("option", { value: String(i) }, (i + 1) + ". " + s.tag)); });
+  pick.addEventListener("change", function () { idx = +pick.value; show = false; render(); tour.free(msg, kind); });
+  document.getElementById("clear").addEventListener("click", function () { ans = {}; show = false; render(); tour.free("پاسخ‌ها پاک شد.", "free"); });
+
+  function at(i) { return function () { idx = i; show = true; }; }
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: function () { idx = 0; show = false; }, render: render, interval: 9000,
+    intro: "نه نمونه‌ی کوتاه؛ در هر گام پاسخ کتاب و دلیلش را می‌بینید. خودتان هم می‌توانید برای هر نمونه «واضح است» یا «واضح نیست» را بزنید.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید یا در صحنه به هر نمونه پاسخ بدهید.",
+    steps: S.map(function (s, i) { return { kind: s.obvious ? "ok" : "bad", run: at(i), say: function () { return "نمونه‌ی " + (i + 1) + " (" + s.pages + "): " + (s.obvious ? "واضح است. " : "واضح نیست. ") + s.why; } }; })
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "کتاب بهترین راه سنجیدن وضوح کد را چه می‌داند؟",
+      options: ["شمردن commentها", "code review: اگر خواننده می‌گوید واضح نیست، واضح نیست", "تعداد خط‌های هر تابع"], answer: 1, explain: "صفحه‌ی ۱۴۷." },
+    { q: "چرا containerهای عمومی مثل Pair کد را کم‌وضوح می‌کنند؟",
+      options: ["کندند", "عنصرها نام عمومی دارند و معنی مقدارها پنهان می‌شود", "فقط در Java کار می‌کنند"], answer: 1, explain: "صفحه‌ی ۱۵۱." },
+    { q: "بهترین راه از سه راه کتاب برای رساندن اطلاعات لازم به خواننده کدام است؟",
+      options: ["کم کردن اطلاعات لازم، با abstraction و حذف حالت‌های خاص", "نوشتن comment بلند", "قاعده‌های سبک سخت‌گیرانه"], answer: 0, explain: "صفحه‌ی ۱۵۲." }
+  ]);
+})();
+</script>
+</body>
+</html>

@@ -15,6 +15,7 @@ Technical books turned into interactive lessons, and companies' financial report
 | [Database Internals](content/books/database-internals/README.md) | Alex Petrov |
 | [Think Distributed Systems](content/books/think-distributed-systems/README.md) | Dominik Tornow |
 | [The Pragmatic Programmer](content/books/the-pragmatic-programmer/README.md) | David Thomas, Andrew Hunt |
+| [A Philosophy of Software Design, 2nd Edition](content/books/a-philosophy-of-software-design/README.md) | John Ousterhout |
 | [The Manager's Path](content/books/the-managers-path/README.md) | Camille Fournier |
 | [Engineering Leadership: The Hard Parts](content/books/engineering-leadership-the-hard-parts/README.md) | Juan Pablo Buriticá, James Turnbull |
 | [Machine Learning Platform Engineering](content/books/machine-learning-platform-engineering/README.md) | Benjamin Tan Wei Hao, Shanoop Padmanabhan, Varun Mallya |

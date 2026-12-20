@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کارنامه‌ی روندها</title>
+<meta name="description" content="برای هر روند فصل ۱۹ کتاب A Philosophy of Software Design، یعنی inheritance و agile و unit test و TDD و design pattern و getter و setter، حدس بزنید کتاب آن را برای طراحی کمک‌کننده می‌داند یا آسیب‌زننده، بعد حکم و دلیل کتاب را ببینید.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
+  .card { border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 7px 8px; background: var(--surface-2); font-size: .88rem; display: grid; gap: 4px; align-content: start; }
+  .card.cur { border-color: var(--accent); background: var(--accent-soft); }
+  .card b { display: block; }
+  .card .why { font-size: .8rem; color: var(--ink-2); }
+  .tag { display: inline-block; border: 1.5px solid var(--line-strong); border-radius: 999px; padding: 1px 9px; font-size: .78rem; font-weight: 700; justify-self: start; }
+  .tag.ok { border-color: var(--ok); color: var(--ok); } .tag.bad { border-color: var(--bad); color: var(--bad); } .tag.mix { border-color: var(--warn); color: var(--warn); }
+  .tag.ghost { color: var(--ink-3); }
+  .detail { margin-top: 8px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--surface); font-size: .9rem; }
+  .detail h3 { margin: 0 0 6px; font-size: 1rem; } .detail p { margin: 4px 0; }
+  .fc { display: grid; gap: 8px; } select { width: 100%; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">APOSD</a><span aria-hidden="true">/</span>
+      <a href="../chapters/19-software-trends.html">فصل ۱۹</a><span aria-hidden="true">/</span>
+      <span aria-current="page">کارنامه‌ی روندها</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>کارنامه‌ی روندها</h1>
+      <p class="lede">کتاب هر روند رایج را با یک سنجه می‌سنجد: آیا در برابر پیچیدگی اهرم می‌دهد؟ پیش از دیدن حکم، حدس بزنید: <strong>کمک می‌کند</strong>، <strong>آسیب می‌زند</strong>، یا <strong>بستگی دارد</strong>؟</p>
+      <p class="source-note">تصویری از فصل ۱۹، روندهای نرم‌افزار (صص. ۱۵۳–۱۶۰). حکم‌ها و دلیل‌ها از متن کتاب‌اند؛ برچسب سه‌حالته‌ی «کمک می‌کند / آسیب می‌زند / بستگی دارد» خلاصه‌ی vault از حکم‌های کتاب است، چون کتاب خودش نمره نمی‌دهد. پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="cards" id="cards"></div>
+        <div class="detail" id="detail" aria-live="polite"></div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group">
+          <label class="field-head" for="trend">روند</label>
+          <select id="trend"></select>
+        </div>
+        <div class="tweak-group">
+          <p class="field-head" id="gh">حدس شما</p>
+          <div class="segmented" role="group" aria-labelledby="gh" id="guess"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>حکم‌ها یکدست نیست:</strong> یک روند ممکن است یک شکلش کمک کند و شکل دیگرش آسیب بزند، مثل interface inheritance و implementation inheritance (صص. ۱۵۳–۱۵۴).</li>
+      <li><strong>agile و TDD را فرق بگذارید:</strong> کتاب تدریجی بودن agile را می‌پسندد ولی می‌خواهد گام‌ها abstraction باشند و نه feature؛ TDD را بیش از حد تدریجی و تاکتیکی می‌داند، جز برای رفع باگ (صص. ۱۵۵–۱۵۸).</li>
+      <li><strong>همه‌ی حکم‌ها با یک سنجه‌اند:</strong> آیا پیچیدگی را در سیستم‌های بزرگ کم می‌کند؟ (صص. ۱۵۹–۱۶۰).</li>
+    </ul>
+
+    <h2>فهم خودتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/19-software-trends.html"><small>درس</small>فصل ۱۹: روندهای نرم‌افزار</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var TAGS = { ok: "کمک می‌کند", bad: "آسیب می‌زند", mix: "بستگی دارد" };
+  var T = [
+    { id: "inh", name: "inheritance", verdict: "mix", pages: "صص. ۱۵۳–۱۵۵",
+      short: "interface inheritance کمک می‌کند؛ implementation inheritance با احتیاط",
+      why: "interface inheritance یک interface را برای چند پیاده‌سازی به کار می‌برد و عمق را بیشتر می‌کند. implementation inheritance بین والد و فرزند نشت اطلاعات می‌آورد و در بدترین حالت باید کل سلسله‌مراتب را بشناسید. پیش از آن composition را بسنجید، یا state والد را از فرزندها جدا کنید." },
+    { id: "agile", name: "agile", verdict: "mix", pages: "صص. ۱۵۵–۱۵۶",
+      short: "تدریجی بودنش خوب است؛ تمرکز روی feature تاکتیکی می‌کند",
+      why: "توسعه‌ی تدریجی و تکرارشونده با رویکرد کتاب می‌خواند. خطر: تمرکز روی feature و عقب انداختن طراحی، که به برنامه‌نویسی تاکتیکی و انباشت پیچیدگی می‌کشد. اصلاح: گام‌های توسعه abstraction باشند و نه feature." },
+    { id: "unit", name: "unit test", verdict: "ok", pages: "صص. ۱۵۶–۱۵۷",
+      short: "refactoring را امن می‌کند",
+      why: "بدون مجموعه‌ی تست، تغییر ساختاری خطرناک است و تیم‌ها از آن فرار می‌کنند، پس پیچیدگی انباشته می‌شود. نمونه‌ی کتاب: مجموعه‌ی تست Tcl پس از جایگزینی مفسر با byte-code compiler فقط یک باگ بعد از release آلفا را از دست داد." },
+    { id: "tdd", name: "TDD", verdict: "bad", pages: "ص. ۱۵۷",
+      short: "بیش از حد تدریجی و تاکتیکی، جز برای رفع باگ",
+      why: "توجه را روی کار انداختن feature بعدی می‌گذارد و نه یافتن بهترین طراحی، و زمان مشخصی برای طراحی ندارد. استثنای کتاب: پیش از رفع باگ تستی بنویسید که fail شود." },
+    { id: "pat", name: "design pattern", verdict: "mix", pages: "ص. ۱۵۸",
+      short: "خوب است اگر جا بیفتد؛ خطرش زیاده‌روی است",
+      why: "pattern راه‌حل آماده‌ی مسائل رایج است. ولی همه‌ی مسئله‌ها در یک pattern جا نمی‌شوند و بیشتر بودن pattern بهتر بودن نیست." },
+    { id: "gs", name: "getter و setter", verdict: "bad", pages: "صص. ۱۵۸–۱۶۰",
+      short: "متدهای سطحی‌اند و پیاده‌سازی را بیرون می‌گذارند",
+      why: "معمولاً یک‌خطی‌اند و interface را شلوغ می‌کنند. بهتر است instance variable را در معرض نگذارید. چون pattern محبوبی شد، در Java زیاده از حد به کار رفت." }
+  ];
+  var DEF = { cur: 0, shown: {}, guess: {} }, view = JSON.parse(JSON.stringify(DEF)), tour, msg, kind;
+  function at(o) { return function () { view = JSON.parse(JSON.stringify(DEF)); if (o.cur != null) view.cur = o.cur; (o.show || []).forEach(function (i) { view.shown[i] = 1; }); }; }
+  function render() {
+    var C = Kit.clear(document.getElementById("cards")), right = 0, guessed = 0, revealed = 0;
+    T.forEach(function (t, i) {
+      var shown = !!view.shown[i], g = view.guess[i];
+      if (shown) revealed++; if (g && shown) { guessed++; if (g === t.verdict) right++; }
+      C.appendChild(Kit.el("div", { class: "card" + (i === view.cur ? " cur" : "") }, Kit.el("b", null, t.name),
+        Kit.el("span", { class: "tag " + (g || "ghost") }, g ? "حدس: " + TAGS[g] : "هنوز حدس نزده‌اید"),
+        shown ? Kit.el("span", { class: "tag " + t.verdict }, "حکم کتاب: " + TAGS[t.verdict]) : Kit.el("span", { class: "why" }, "حکم هنوز پنهان است"),
+        shown ? Kit.el("span", { class: "why" }, t.short) : null));
+    });
+    var t = T[view.cur], d = Kit.clear(document.getElementById("detail"));
+    if (view.shown[view.cur]) {
+      d.appendChild(Kit.el("h3", null, t.name + " · حکم کتاب: " + TAGS[t.verdict] + " (" + t.pages + ")"));
+      d.appendChild(Kit.el("p", null, t.why));
+    } else d.appendChild(Kit.el("p", null, "برای «" + t.name + "» حدس بزنید؛ با حدس شما حکم کتاب باز می‌شود."));
+    var St = Kit.clear(document.getElementById("stats"));
+    [["حکم‌های بازشده", revealed], ["حدس‌های درست", right, right ? "ok" : ""], ["حدس‌های بازشده", guessed]].forEach(function (x) {
+      St.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + (x[2] || "") }, String(x[1])))); });
+    sel.value = String(view.cur);
+    Array.prototype.forEach.call(gb.children, function (b) { b.setAttribute("aria-pressed", String(view.guess[view.cur] === b.getAttribute("data-g"))); });
+    var gu = view.guess[view.cur], sh = view.shown[view.cur];
+    kind = sh ? (gu ? (gu === t.verdict ? "ok" : "warn") : "ok") : "ok";
+    msg = sh ? (gu ? (gu === t.verdict ? "درست حدس زدید: " : "حکم کتاب فرق داشت: ") : "") + t.name + " — " + TAGS[t.verdict] + ". " + t.short + "." : "حدس بزنید.";
+  }
+  var sel = document.getElementById("trend"), gb = document.getElementById("guess");
+  T.forEach(function (t, i) { sel.appendChild(Kit.el("option", { value: String(i) }, t.name)); });
+  sel.addEventListener("change", function () { view.cur = +sel.value; render(); tour.free(msg, kind); });
+  ["ok", "mix", "bad"].forEach(function (g) {
+    var b = Kit.el("button", { type: "button", "data-g": g, "aria-pressed": "false" }, TAGS[g]);
+    b.addEventListener("click", function () { view.guess[view.cur] = g; view.shown[view.cur] = 1; render(); tour.free(msg, kind); });
+    gb.appendChild(b);
+  });
+
+  var steps = T.map(function (t, i) {
+    var shown = []; for (var k = 0; k <= i; k++) shown.push(k);
+    return { kind: t.verdict === "ok" ? "ok" : t.verdict === "bad" ? "bad" : "warn", run: at({ cur: i, show: shown }),
+      say: t.name + " — " + TAGS[t.verdict] + ". " + t.short + " (" + t.pages + ")." };
+  });
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at({ cur: 0 }), render: render, interval: 8000, steps: steps,
+    intro: "شش روند فصل ۱۹ را یکی‌یکی می‌بینید، با حکم کتاب و دلیلش. بعد خودتان حدس بزنید: «خودتان تغییر بدهید» را باز کنید.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید، روندی را انتخاب کنید و حدس بزنید؛ حکم کتاب با حدستان باز می‌شود. سنجه‌ی همه‌ی حکم‌ها یکی است: پیچیدگی را در سیستم‌های بزرگ کم می‌کند یا نه (صص. ۱۵۹–۱۶۰)."
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "کتاب کدام روند را برای طراحی کمک‌کننده می‌داند، چون refactoring را امن می‌کند؟",
+      options: ["TDD", "unit test", "getter و setter"], answer: 1, explain: "صفحه‌های ۱۵۶ و ۱۵۷." },
+    { q: "نظر کتاب درباره‌ی نوشتن تست پیش از رفع باگ چیست؟",
+      options: ["کار درستی است و بهترین راه اطمینان از رفع باگ", "بی‌فایده است", "باید فقط بعد از رفع باگ نوشته شود"], answer: 0, explain: "صفحه‌های ۱۵۷ و ۱۵۸." },
+    { q: "چرا کتاب getter و setter را بد می‌داند؟",
+      options: ["چون کند هستند", "چون متدهای سطحی‌اند و پیاده‌سازی را در معرض می‌گذارند", "چون فقط در Java هستند"], answer: 1, explain: "صفحه‌های ۱۵۸ تا ۱۶۰." }
+  ]);
+})();
+</script>
+</body>
+</html>

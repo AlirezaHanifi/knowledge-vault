@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دقت نام</title>
+<meta name="description" content="برای چند متغیر و method در کد کوتاه، بین نام‌های پیشنهادی انتخاب کنید و دلیل کتاب درباره‌ی دقت، یکدستی و red flagهای نام‌گذاری را بخوانید.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  pre.code { direction: ltr; text-align: left; unicode-bidi: isolate; margin: 0 0 8px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-family: var(--mono); font-size: .86rem; line-height: 1.5; overflow-x: auto; white-space: pre; }
+  .origin { font-size: .8rem; color: var(--ink-3); margin: 0 0 6px; }
+  .ask { font-weight: 600; margin: 0 0 8px; }
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .opts .btn { text-align: left; direction: ltr; unicode-bidi: isolate; font-family: var(--mono); min-height: 40px; }
+  .opts .btn.right { background: var(--ok-soft); border-color: var(--ok); }
+  .opts .btn.wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .fb { min-height: 110px; font-size: .92rem; }
+  .fb .verdict { font-weight: 700; margin: 0 0 4px; } .fb .verdict.ok { color: var(--ok); } .fb .verdict.bad { color: var(--bad); }
+  .fb .flag { margin: 6px 0 0; padding: 6px 10px; border-inline-start: 3px solid var(--warn); background: var(--warn-soft); border-radius: var(--radius-sm); }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  @media (max-width: 720px) { .opts { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">APOSD</a><span aria-hidden="true">/</span>
+      <a href="../chapters/14-choosing-names.html">فصل ۱۴</a><span aria-hidden="true">/</span>
+      <span aria-current="page">دقت نام</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>دقت نام</h1>
+      <p class="lede">نام خوب دو ویژگی دارد: <strong>دقت</strong> و <strong>یکدستی</strong>. برای هر نمونه نامی انتخاب کنید و ببینید کتاب چرا یکی را بهتر می‌داند.</p>
+      <p class="source-note">از فصل ۱۴ (صص. ۱۲۱–۱۳۰). نمونه‌های «کتاب» از متن کتابند و کد کوتاه شده؛ نمونه‌های «vault» ساخته‌ی vault به سبک کتابند. ساده‌سازی: نام‌های پیشنهادی محدودند و در پروژه‌ی واقعی گزینه‌ها بیشترند؛ در بحث Go کتاب خودش می‌گوید داور نهایی خواننده‌هاست (ص. ۱۲۸).</p>
+    </header>
+
+    <div class="sim-stage">
+      <aside class="stage-side">
+        <div class="panel"><p class="panel-title">شمارنده‌ها</p><div class="stats" id="stats"></div></div>
+      </aside>
+      <div class="stage-scene">
+        <p class="origin" id="origin"></p>
+        <pre class="code" id="code" lang="en"></pre>
+        <p class="ask" id="ask"></p>
+        <div class="opts" id="opts" role="group" aria-label="نام‌های پیشنهادی"></div>
+        <div class="fb" id="fb" aria-live="polite"></div>
+        <div class="row"><span id="pos"></span><button class="btn primary" id="next" type="button" disabled>نمونه‌ی بعد</button></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>آزمون کتاب:</strong> اگر کسی نام را به‌تنهایی ببیند، چقدر می‌تواند حدس بزند به چه اشاره می‌کند؟ (ص. ۱۲۲)</li>
+      <li><strong>red flag: Vague Name</strong> یعنی نام آن‌قدر عمومی است که به چیزهای زیادی اشاره می‌کند (ص. ۱۲۳).</li>
+      <li><strong>red flag: Hard to Pick Name</strong> یعنی شاید خود موجودیت تعریف روشنی ندارد (صص. ۱۲۵–۱۲۶).</li>
+      <li><strong>نام می‌تواند بیش‌ازحد مشخص هم باشد،</strong> مثل selection برای ورودی‌ای که هر بازه‌ای است (ص. ۱۲۵).</li>
+      <li><strong>اندازه به فاصله بستگی دارد:</strong> هرچه فاصله‌ی تعریف تا استفاده بیشتر، نام بلندتر (صص. ۱۲۹–۱۳۰).</li>
+    </ul>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/14-choosing-names.html"><small>درس</small>فصل ۱۴: انتخاب نام‌ها</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · نمونه‌های «vault» و متن بازخوردها مال خود vault است.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var VAGUE = "red flag: Vague Name (ص. ۱۲۳).";
+  var HARD = "red flag: Hard to Pick Name (صص. ۱۲۵–۱۲۶).";
+  // code uses {A} and {B} for the name(s) being chosen; an option "a|b" fills both.
+  var ITEMS = [
+    { src: "کتاب، ص. ۱۲۳", code: "/** Returns the total number of indexlets this object is managing. */\nint IndexletManager::{A}() {...}",
+      ask: "نام method را انتخاب کنید.",
+      opts: [
+        ["getCount", "«count» چیست؟ کسی که فقط صدا زدن را ببیند بدون خواندن مستندات نمی‌داند چه برمی‌گرداند.", VAGUE],
+        ["numActiveIndexlets", "گزینه‌ی کتاب: خواننده بدون رفتن سراغ مستندات حدس می‌زند چه چیزی برمی‌گردد."],
+        ["getNumber", "همان مشکل با کلمه‌ی دیگر: عمومی است و نمی‌گوید چه چیزی شمرده می‌شود.", VAGUE]
+      ], ans: 1 },
+    { src: "کتاب، صص. ۱۲۳–۱۲۴", code: "// position of a character in the file\nint {A}, {B};",
+      ask: "دو نام را برای موقعیت یک کاراکتر در text editor انتخاب کنید.",
+      opts: [
+        ["x|y", "می‌تواند مختصات pixel روی صفحه هم باشد؛ خواننده‌ای که فقط x را ببیند به موقعیت کاراکتر در خط فکر نمی‌کند.", VAGUE],
+        ["charIndex|lineIndex", "گزینه‌ی کتاب: abstractionهای مشخص خود کد را نشان می‌دهند."],
+        ["pos1|pos2", "عمومی‌تر از x و y است و معلوم نمی‌کند کدام چیست.", VAGUE]
+      ], ans: 1 },
+    { src: "کتاب، ص. ۱۲۴", code: "// Blink state: true when cursor visible.\nprivate boolean {A} = true;",
+      ask: "نام boolean را انتخاب کنید.",
+      opts: [
+        ["blinkStatus", "«status» برای boolean سرنخی از معنای true و false نمی‌دهد و «blink» نمی‌گوید چه چیزی چشمک می‌زند.", VAGUE],
+        ["cursorVisible", "گزینه‌ی کتاب: گزاره است و معنای true را حدس‌پذیر می‌کند؛ نام boolean باید گزاره باشد. چرا گاهی cursor دیده نمی‌شود، می‌تواند در comment بیاید."],
+        ["blink", "فعل یا اسم است، نه گزاره؛ باز هم معلوم نیست true یعنی چه."]
+      ], ans: 1 },
+    { src: "کتاب، ص. ۱۲۴", code: "// Value representing that the server has not voted (yet)\n// for anyone for the current election term.\nprivate static final String {A} = \"null\";",
+      ask: "نام ثابت را انتخاب کنید.",
+      opts: [
+        ["VOTED_FOR_SENTINEL_VALUE", "می‌گوید مقدار ویژه است ولی نه این که معنایش چیست."],
+        ["NOT_YET_VOTED", "گزینه‌ی کتاب: معنای ویژه‌ی مقدار را می‌گوید."],
+        ["NULL_STRING", "به شکل مقدار نگاه می‌کند، نه به معنای آن.", VAGUE]
+      ], ans: 1 },
+    { src: "کتاب، ص. ۱۲۴", code: "void mergeLines(...) {\n    String {A} = a + b;   // the method returns nothing\n    ...\n}",
+      ask: "نام متغیر محلی در methodی که چیزی برنمی‌گرداند را انتخاب کنید.",
+      opts: [
+        ["result", "در methodی که چیزی برنمی‌گرداند گمراه‌کننده است: وانمود می‌کند مقدار برگشتی است و چیزی هم درباره‌ی محتوایش نمی‌گوید."],
+        ["mergedLine", "گزینه‌ی کتاب: می‌گوید متغیر چه چیزی نگه می‌دارد. در methodی که واقعاً چیزی برمی‌گرداند، result معقول است."],
+        ["temp", "هیچ اطلاعاتی نمی‌دهد.", VAGUE]
+      ], ans: 1 },
+    { src: "کتاب، ص. ۱۲۵", code: "// delete any range of text, selected or not\nvoid delete(Range {A}) {...}",
+      ask: "نام argument را انتخاب کنید.",
+      opts: [
+        ["selection", "بیش‌ازحد مشخص است: القا می‌کند متن همان انتخاب فعلی UI است، در حالی که method روی هر بازه‌ای کار می‌کند."],
+        ["range", "گزینه‌ی کتاب: به اندازه‌ی کاربرد method عمومی است."],
+        ["arg", "نه مشخص است و نه اطلاعاتی دارد.", VAGUE]
+      ], ans: 1 },
+    { src: "کتاب، ص. ۱۲۵", code: "for ({A} = 0; {A} < numLines; {A}++) {\n    ...        // three lines\n}",
+      ask: "نام شمارنده‌ی حلقه‌ای که چند خط بیشتر نیست.",
+      opts: [
+        ["i", "درست: وقتی کل دامنه‌ی استفاده یک‌جا دیده می‌شود، معنا از کد پیداست و نام کوتاه کافی است."],
+        ["lineNumberIterationCounter", "برای حلقه‌ی کوتاه شلوغی است؛ کتاب نام عمومی را در حلقه‌ی کوتاه می‌پذیرد."],
+        ["loopVariable", "اطلاعات اضافه‌ای نمی‌دهد."]
+      ], ans: 0 },
+    { src: "vault، بر پایه‌ی ص. ۱۲۵", code: "for ({A} = 0; {A} < numLines; {A}++) {\n    ...        // 90 lines, uses {A} near the end\n}",
+      ask: "همان حلقه ولی نود خطی است و شمارنده در انتهایش هم به کار می‌رود.",
+      opts: [
+        ["i", "وقتی حلقه آن‌قدر بلند شود که یک‌جا دیده نشود، نام توصیفی لازم است."],
+        ["lineIndex", "نام توصیفی؛ طبق قاعده‌ی کتاب، هرچه فاصله‌ی تعریف تا استفاده بیشتر، نام بلندتر (ص. ۱۲۹)."],
+        ["x", "نه کوتاه‌تر کمک می‌کند و نه خواننده می‌داند چه چیزی است.", VAGUE]
+      ], ans: 1 },
+    { src: "کتاب، صص. ۱۲۱–۱۲۲", code: "// file system code, two different kinds of numbers\nint {A} = ...;   // index of a block within a file\nint {B} = ...;   // number of a block on the disk",
+      ask: "نام دو متغیر را انتخاب کنید.",
+      opts: [
+        ["block|block", "همان نامی که باگ شش‌ماهه‌ی Sprite را ساخت: خواننده فرض می‌کند یکی از آن دو است و نمی‌بیند اشتباه شده."],
+        ["fileBlock|diskBlock", "گزینه‌ی کتاب. کتاب حتی پیشنهاد می‌کند دو type جدا تعریف شود تا جابه‌جا شدنشان ممکن نباشد."],
+        ["block1|block2", "فرق دو متغیر را نمی‌گوید؛ همان ابهام با شماره."]
+      ], ans: 1 },
+    { src: "کتاب، ص. ۱۲۶", code: "// copy data between two files\nvoid copy(int {A}, int {B}) { ... }",
+      ask: "نام شماره‌ی بلوک مبدأ و مقصد را انتخاب کنید.",
+      opts: [
+        ["srcFileBlock|dstFileBlock", "گزینه‌ی کتاب: نام رایج fileBlock را نگه می‌دارد و پیشوند تمایز اضافه می‌کند؛ یکدستی بدون ابهام."],
+        ["fileBlock|block", "نام رایج را برای هر دو به کار نمی‌برد و دو نام برای یک نوع چیز می‌سازد."],
+        ["a|b", "هیچ‌کدام دقت یا یکدستی ندارند.", VAGUE]
+      ], ans: 0 },
+    { src: "کتاب، ص. ۱۲۷", code: "class File {\n    private Block {A};    // the file's block\n}",
+      ask: "نام فیلد داخل class با نام File را انتخاب کنید.",
+      opts: [
+        ["fileBlock", "نام class را در فیلد تکرار می‌کند؛ از زمینه پیداست که فیلد مال File است."],
+        ["block", "گزینه‌ی کتاب: کلمه‌ی اضافه را حذف می‌کند، مگر class چند نوع block داشته باشد."],
+        ["fileBlockObject", "هم نام class را تکرار می‌کند و هم Object بی‌اطلاعات دارد (ص. ۱۲۷)."]
+      ], ans: 1 },
+    { src: "کتاب، صص. ۱۲۷–۱۲۸", code: "func RuneCount(buffer []byte) int {\n    index, {A} := 0, 0\n    for index < len(buffer) { ...; {A}++ }\n    return {A}\n}",
+      ask: "نام شمارنده را انتخاب کنید.",
+      opts: [
+        ["n", "کتاب می‌گوید اگر n در سراسر سیستم همیشه شمارش باشد و فقط شمارش، روشن است؛ ولی نویسنده در نسخه‌ی تک‌حرفی مجبور شد کد را بخواند تا بفهمد n چیست."],
+        ["count", "ترجیح کتاب: سرنخ کمی بهتری از رفتار متغیر می‌دهد. در فرهنگ Go تک‌حرفی‌ها رایج‌اند و کتاب می‌پذیرد که خوانایی را خواننده‌ها می‌سنجند (صص. ۱۲۸–۱۲۹)."],
+        ["c", "در Go برای character و channel هم به کار می‌رود؛ همان نوع نام چندمعنایی که کتاب از آن بیم دارد.", VAGUE]
+      ], ans: 1 },
+    { src: "vault، به سبک ص. ۱۲۱", code: "# loader; two different timestamps per row\n{A} = row[\"event_time\"]       # when it happened in the source\n{B} = datetime.now(UTC)        # when we wrote it",
+      ask: "نام دو متغیر را انتخاب کنید.",
+      opts: [
+        ["ts|ts", "همان خطای block: یکی را فرض می‌کنید و join یا فیلتر روی دیگری انجام می‌شود."],
+        ["event_ts|loaded_ts", "هر نام یک معنا دارد و در همه‌ی کد همان است؛ هر دو شرط یکدستی (ص. ۱۲۶)."],
+        ["time1|time2", "نمی‌گوید کدام کدام است.", VAGUE]
+      ], ans: 1 },
+    { src: "vault، بر پایه‌ی صص. ۱۲۵–۱۲۶", code: "def process(df):\n    # cleans, joins to customers, deduplicates,\n    # writes to the warehouse, then sends a Slack message\n    ...",
+      ask: "نمی‌توانید برای این تابع نامی ساده و روشن پیدا کنید. چه می‌کنید؟",
+      opts: [
+        ["process", "نام عمومی است و مشکل را قایم می‌کند.", VAGUE],
+        ["clean_join_dedupe_write_and_notify", "نام بلندتر از دو سه کلمه است و به جای رفع مشکل آن را در نام می‌نویسد."],
+        ["دو تا پنج تابع جدا با نام ساده", "تابع چند کار می‌کند؛ تجزیه‌ی دیگر را بسنجید تا تعریف هر کدام ساده شود.", HARD]
+      ], ans: 2 }
+  ];
+  var i = 0, answered = 0, right = 0, done = false;
+  var codeEl = document.getElementById("code"), optsEl = document.getElementById("opts"), fb = document.getElementById("fb"), ask = document.getElementById("ask"),
+      nextBtn = document.getElementById("next"), origin = document.getElementById("origin"), pos = document.getElementById("pos"), stats = document.getElementById("stats");
+  function fill(code, name) { var p = name.split("|"); return code.replace(/\{A\}/g, p[0]).replace(/\{B\}/g, p[1] || p[0]); }
+  function drawStats() {
+    Kit.clear(stats);
+    [["پاسخ داده‌شده", answered + " از " + ITEMS.length], ["هم‌نظر با کتاب", String(right)]].forEach(function (x) {
+      stats.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono" }, x[1])));
+    });
+  }
+  function show() {
+    var it = ITEMS[i]; done = false;
+    origin.textContent = "منبع نمونه: " + it.src;
+    codeEl.textContent = it.code.replace(/\{A\}/g, "___").replace(/\{B\}/g, "___");
+    ask.textContent = it.ask;
+    pos.textContent = "نمونه‌ی " + (i + 1) + " از " + ITEMS.length;
+    Kit.clear(fb); Kit.clear(optsEl);
+    it.opts.forEach(function (o, k) {
+      var b = Kit.el("button", { class: "btn", type: "button" }, Kit.el("bdi", null, o[0].replace("|", " ، ")));
+      b.addEventListener("click", function () { pick(k, b); });
+      optsEl.appendChild(b);
+    });
+    nextBtn.disabled = true;
+    nextBtn.textContent = i === ITEMS.length - 1 ? "پایان" : "نمونه‌ی بعد";
+  }
+  function pick(k, btn) {
+    if (done) return;
+    done = true; answered++;
+    var it = ITEMS[i], ok = k === it.ans, o = it.opts[k];
+    if (ok) right++;
+    Array.prototype.forEach.call(optsEl.children, function (b, j) { b.disabled = true; if (j === it.ans) b.classList.add("right"); });
+    if (!ok) btn.classList.add("wrong");
+    codeEl.textContent = fill(it.code, o[0]);
+    Kit.clear(fb);
+    fb.appendChild(Kit.el("p", { class: "verdict " + (ok ? "ok" : "bad") }, ok ? "هم‌نظر با کتاب" : "کتاب این را نمی‌پسندد"));
+    fb.appendChild(Kit.el("p", null, o[1]));
+    if (o[2]) fb.appendChild(Kit.el("p", { class: "flag" }, o[2]));
+    if (!ok) fb.appendChild(Kit.el("p", null, "گزینه‌ی بهتر: " + it.opts[it.ans][0].replace("|", " ، ") + ". " + it.opts[it.ans][1]));
+    drawStats();
+    nextBtn.disabled = false;
+  }
+  nextBtn.addEventListener("click", function () {
+    if (i < ITEMS.length - 1) { i++; show(); return; }
+    Kit.clear(fb);
+    fb.appendChild(Kit.el("p", { class: "verdict" }, "تمام شد: " + right + " نمونه از " + ITEMS.length + " هم‌نظر با کتاب بود."));
+    fb.appendChild(Kit.el("p", null, "پرسش کتاب برای هر نام: اگر کسی آن را بدون declaration و بدون کد استفاده‌کننده ببیند، چقدر می‌تواند حدس بزند به چه اشاره می‌کند؟ (ص. ۱۲۲)"));
+    nextBtn.textContent = "از اول"; nextBtn.onclick = function () { location.reload(); };
+  });
+  drawStats(); show();
+})();
+</script>
+</body>
+</html>

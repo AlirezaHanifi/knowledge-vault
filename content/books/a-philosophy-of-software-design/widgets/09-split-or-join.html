@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شکستن یا یکی کردن یک متد</title>
+<meta name="description" content="یک متد را به شکل‌های شکل ۹.۳ کتاب بشکنید یا نشکنید و ببینید معیارهای کتاب، یعنی اطلاعات مشترک، interface ساده‌تر، تکرار، general-purpose بودن و red flag متدهای conjoined، هر انتخاب را چطور امتیاز می‌دهند. تصویری از بخش ۹.۷ کتاب A Philosophy of Software Design.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .sub { font-size: .85rem; color: var(--ink-2); margin: 0 0 6px; font-weight: 600; }
+  .two { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; align-items: start; }
+  .shapes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .shape { border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 8px 10px; background: var(--surface-2); font-size: .88rem; min-height: 62px; }
+  .shape.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .shape small { display: block; color: var(--ink-3); font-weight: 400; }
+  table.t { width: 100%; font-size: .86rem; } table.t td, table.t th { padding: 4px 6px; text-align: right; }
+  table.t td.mono { direction: ltr; unicode-bidi: isolate; text-align: center; }
+  .flag { margin-top: 10px; padding: 8px 10px; border-radius: var(--radius-sm); border: 1.5px solid var(--bad); background: var(--bad-soft); font-size: .88rem; }
+  .fc { display: grid; gap: 6px; font-size: .88rem; } .fc label { display: flex; gap: 6px; align-items: baseline; }
+  select#choice { width: 100%; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">فلسفه‌ی طراحی نرم‌افزار</a><span aria-hidden="true">/</span>
+      <a href="../chapters/09-better-together-or-better-apart.html">فصل ۹</a><span aria-hidden="true">/</span>
+      <span aria-current="page">شکستن یا یکی کردن</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>شکستن یا یکی کردن یک متد</h1>
+      <p class="lede">طول به‌تنهایی دلیل شکستن متد نیست. کتاب شکستن را فقط وقتی درست می‌داند که abstractionها تمیزتر شوند. ویژگی‌های متدتان را روشن کنید، یکی از چهار شکل را بردارید و امتیاز هر معیار را ببینید.</p>
+      <p class="source-note">تصویری از بخش ۹.۷ کتاب، یعنی شکل ۹.۳ و دو راه شکستن (صص. ۷۳–۷۵) و red flag متدهای conjoined (ص. ۷۵)، به‌علاوه‌ی معیارهای بخش‌های ۹.۱ تا ۹.۴ (صص. ۶۶–۷۰). امتیازهای منفی و مثبت، پنج ویژگی و جمع آن‌ها ساده‌سازی vault است؛ کتاب امتیاز عددی نمی‌دهد.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="two">
+          <div>
+            <p class="sub" id="st">چهار شکل شکل ۹.۳</p>
+            <div class="shapes" id="shapes"></div>
+            <div id="flag"></div>
+          </div>
+          <div>
+            <p class="sub">امتیاز هر معیار برای انتخاب شما</p>
+            <table class="t" id="tbl"></table>
+          </div>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">نتیجه</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group">
+          <label class="field-head" for="choice">انتخاب شما</label><select id="choice"></select>
+        </div>
+        <div class="tweak-group"><p class="field-head">ویژگی‌های متد</p><div class="fc" id="props"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>نگه داشتن متد بلند</strong> وقتی بخش‌ها اطلاعات مشترک دارند بهترین است؛ هیچ interface تازه‌ای نمی‌آید و چیزی از هم دور نمی‌شود.</li>
+      <li><strong>بیرون کشیدن یک subtask</strong> فقط وقتی جواب می‌دهد که تمیز جداشدنی و ترجیحاً general-purpose باشد؛ وگرنه red flag متدهای conjoined روشن می‌شود.</li>
+      <li><strong>تقسیم به دو متد</strong> فقط وقتی که متد اولیه چند کار نامربوط می‌کرد و بیشتر callerها یکی از دو را لازم دارند.</li>
+      <li><strong>تکه‌تکه شدن به متدهای سطحی</strong> تقریباً در هیچ ترکیبی خوب نیست.</li>
+    </ul>
+
+    <h2>فهم خودتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/09-better-together-or-better-apart.html"><small>درس</small>فصل ۹: با هم بهتر یا جدا؟</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CHOICES = [["keep", "الف: متد را نگه دارید", "یک متد، یک interface"], ["extract", "ب: یک subtask بیرون بکشید", "parent و child"], ["split", "پ: به دو متد جدا بشکنید", "هر دو برای caller دیده می‌شوند"], ["shatter", "ت: به چند متد سطحی بشکنید", "caller state رد و بدل می‌کند"]];
+  var PROPS = [["indep", "زیرکار تمیز جداشدنی است: خواننده‌ی هیچ‌کدام به دیگری نیاز ندارد"], ["general", "تکه‌ی جداشده general-purpose است و جای دیگر هم به کار می‌آید"], ["twojobs", "متد اولیه چند کار نامربوط می‌کند و interface پیچیده دارد"], ["both", "بیشتر callerها هر دو متد تازه را لازم دارند"], ["shared", "بخش‌ها اطلاعات مشترک دارند یا state رد و بدل می‌کنند"], ["dup", "همین تکه چند جای دیگر تکرار شده است"]];
+  var DEF = { choice: "keep", indep: false, general: false, twojobs: false, both: false, shared: false, dup: false }, view = Object.assign({}, DEF), tour, msg, kind, boxes = {};
+  function at(o) { return function () { view = Object.assign({}, DEF, o); }; }
+  // each rule returns [score, explanation]
+  var CRIT = [
+    ["اطلاعات مشترک", function (c, v) {
+      if (!v.shared) return [0, "اطلاعات مشترکی نیست که جدا شود."];
+      return c === "keep" ? [1, "دانش مشترک در یک جا می‌ماند (بخش ۹.۱)."] : [-1, "دانش مشترک بین متدها پخش می‌شود و باید بین‌شان رد و بدل شود."]; }],
+    ["interface ساده‌تر", function (c, v) {
+      if (c === "keep") return [0, "interface همان است."];
+      if (c === "extract") return v.indep ? [0, "interface parent همان است و child کوچک و جدا."] : [-1, "interface تازه‌ی child بی سود مستقل."];
+      if (c === "split") return v.twojobs && !v.both ? [1, "هر متد interface ساده‌تری از اولی دارد و بیشتر callerها فقط یکی را می‌خواهند."] : [-1, "callerها باید با چند متد کار کنند."];
+      return [-1, "متدهای سطحی interface اضافه می‌آورند و caller state رد و بدل می‌کند."]; }],
+    ["تکرار", function (c, v) {
+      if (!v.dup) return [0, "تکرار مطرح نیست."];
+      return c === "extract" || c === "split" ? [1, "تکه‌ی تکراری یک خانه پیدا می‌کند (بخش ۹.۳)."] : [-1, "تکرار می‌ماند، red flag Repetition."]; }],
+    ["general یا special", function (c, v) {
+      if (c === "keep") return [0, "تغییری نیست."];
+      return v.general ? [1, "متد جدا general-purpose‌تر است و جای دیگر هم به کار می‌آید (بخش ۹.۴)."] : [0, "متد جدا فقط به همین کاربرد می‌خورد."]; }],
+    ["red flag متدهای conjoined", function (c, v) {
+      if (c === "keep") return [0, "همه‌چیز در یک جاست."];
+      if (c === "extract") return v.indep ? [0, "هر متد را مستقل می‌شود فهمید."] : [-2, "اگر مدام بین parent و child می‌پرید، red flag روشن است (ص. ۷۴)."];
+      if (c === "split") return v.shared ? [-2, "دو متد اطلاعات مشترک دارند و باید با هم خوانده شوند."] : [0, "هر متد را مستقل می‌شود فهمید."];
+      return v.shared || !v.indep ? [-2, "متدهای تکه‌تکه فقط با هم فهمیده می‌شوند."] : [-1, "هنوز شمار متدهای لازم زیاد است."]; }]
+  ];
+  function cn(c) { return CHOICES.filter(function (x) { return x[0] === c; })[0][1]; }
+  function scores() { var tot = 0, rows = CRIT.map(function (r) { var s = r[1](view.choice, view); tot += s[0]; return [r[0], s[0], s[1]]; }); return { tot: tot, rows: rows }; }
+  function render() {
+    var sc = scores(), sh = Kit.clear(document.getElementById("shapes"));
+    CHOICES.forEach(function (x) { sh.appendChild(Kit.el("div", { class: "shape" + (x[0] === view.choice ? " on" : "") }, x[1], Kit.el("small", null, x[2]))); });
+    var fl = Kit.clear(document.getElementById("flag"));
+    var flagged = sc.rows[4][1] < 0;
+    if (flagged) fl.appendChild(Kit.el("p", { class: "flag", role: "status" }, "✗ red flag متدهای conjoined: " + sc.rows[4][2]));
+    var t = Kit.clear(document.getElementById("tbl"));
+    t.appendChild(Kit.el("thead", null, Kit.el("tr", null, Kit.el("th", null, "معیار"), Kit.el("th", null, "امتیاز"), Kit.el("th", null, "چرا"))));
+    var tb = Kit.el("tbody");
+    sc.rows.forEach(function (r) { tb.appendChild(Kit.el("tr", null, Kit.el("td", null, r[0]), Kit.el("td", { class: "mono" }, (r[1] > 0 ? "+" : "") + r[1]), Kit.el("td", null, r[2]))); });
+    t.appendChild(tb);
+    kind = sc.tot > 0 ? "ok" : sc.tot === 0 ? "warn" : "bad";
+    msg = "«" + cn(view.choice) + "»: " + (sc.tot > 0 ? "برای این متد به سیستم کمک می‌کند." : sc.tot === 0 ? "نه سود دارد نه زیان؛ پس دلیلی برای شکستن نیست." : "پیچیدگی کل سیستم بیشتر می‌شود.") + (flagged ? " red flag روشن است." : "");
+    var St = Kit.clear(document.getElementById("stats"));
+    [["جمع امتیاز", sc.tot, kind], ["red flag", flagged ? "روشن" : "خاموش", flagged ? "bad" : "ok"]].forEach(function (x) {
+      St.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + (x[2] || "") }, String(x[1])))); });
+    sel.value = view.choice; PROPS.forEach(function (x) { boxes[x[0]].checked = view[x[0]]; });
+  }
+  function tw(f) { return function (v) { f(v); render(); tour.free(msg, kind); }; }
+  var sel = document.getElementById("choice"); CHOICES.forEach(function (r) { sel.appendChild(Kit.el("option", { value: r[0] }, r[1])); });
+  sel.addEventListener("change", tw(function () { view.choice = sel.value; }));
+  var c = document.getElementById("props"); PROPS.forEach(function (x) { var cb = Kit.el("input", { type: "checkbox", id: "p-" + x[0] }); boxes[x[0]] = cb;
+    cb.addEventListener("change", tw(function () { view[x[0]] = cb.checked; }));
+    c.appendChild(Kit.el("label", { for: "p-" + x[0] }, cb, x[1])); });
+
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at({}), render: render, interval: 8000,
+    intro: "کتاب شکستن متد را فقط وقتی درست می‌داند که کل سیستم ساده‌تر شود (ص. ۷۳). پنج معیار و ویژگی‌های متد را این صحنه به‌صورت امتیاز ساده کرده است؛ خود کتاب عدد نمی‌دهد.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید: ویژگی‌ها را عوض کنید و چهار شکل را امتحان کنید.",
+    steps: [
+      { kind: "ok", run: at({ shared: true, choice: "keep" }), say: "بخش‌ها اطلاعات مشترک دارند. نگه داشتن متد بلند بهترین انتخاب است: دانش مشترک در یک جا می‌ماند و interface تازه‌ای نمی‌آید (بخش‌های ۹.۱ و ۹.۷)." },
+      { kind: "bad", run: at({ shared: true, choice: "shatter" }), say: "همان متد را به متدهای سطحی بشکنید که state رد و بدل می‌کنند: هر معیار منفی است و red flag روشن (شکل ۹.۳ت، ص. ۷۵)." },
+      { kind: "ok", run: at({ indep: true, general: true, choice: "extract" }), say: "زیرکار تمیز جداشدنی و general-purpose است. بیرون کشیدنش شکل ب است و interface parent عوض نمی‌شود: بهترین راه شکستن (ص. ۷۴)." },
+      { kind: "bad", run: at({ choice: "extract" }), say: "همان بیرون کشیدن اگر زیرکار مستقل نباشد: اگر مدام بین parent و child می‌پرید، شکستن ایده‌ی بدی بود و red flag روشن می‌شود (ص. ۷۴)." },
+      { kind: "ok", run: at({ twojobs: true, general: true, choice: "split" }), say: "متد اولیه دو کار نامربوط می‌کرد و بیشتر callerها فقط یکی را می‌خواهند. شکل پ می‌تواند جواب بدهد، ولی کتاب می‌گوید به‌ندرت پیش می‌آید (ص. ۷۵)." },
+      { kind: "bad", run: at({ twojobs: true, both: true, choice: "split" }), say: "اگر callerها هر دو متد را لازم دارند، تقسیم فقط کار را به آن‌ها می‌سپارد؛ interface ساده‌تر نشد و شکستن ایده‌ی خوبی نیست (ص. ۷۵)." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "به گفته‌ی کتاب، کدام یک از این‌ها به‌تنهایی دلیل خوبی برای شکستن متد نیست؟",
+      options: ["این که زیرکار تمیز جداشدنی است", "این که متد بلند است", "این که متد چند کار نامربوط می‌کند"], answer: 1,
+      explain: "صفحه‌ی ۷۳: طول به‌تنهایی به‌ندرت دلیل خوبی است." },
+    { q: "red flag متدهای conjoined چه وقت روشن می‌شود؟",
+      options: ["وقتی نمی‌شود پیاده‌سازی یک متد را بی فهمیدن متد دیگر فهمید", "وقتی متد بیش از ده خط دارد", "وقتی متد general-purpose است"], answer: 0,
+      explain: "صفحه‌ی ۷۵." },
+    { q: "کدام شکل از شکل ۹.۳ را کتاب بهترین راه شکستن می‌داند؟",
+      options: ["بیرون کشیدن یک subtask", "تقسیم به دو متد که هر دو دیده می‌شوند", "تکه‌تکه کردن به متدهای سطحی"], answer: 0,
+      explain: "صفحه‌ی ۷۴: بیرون کشیدن subtask بهترین راه است؛ شکل پ به‌ندرت جواب می‌دهد و شکل ت را باید پرهیز کرد." }
+  ]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تغییر رنگ banner و سه نشانه‌ی پیچیدگی</title>
+<meta name="description" content="یکی از سه طرح شکل ۲.۱ کتاب A Philosophy of Software Design را بردارید، رنگ banner را عوض کنید و ببینید چند جا باید دست بخورد و کجا یک وابستگی پنهان باعث ناهمخوانی می‌شود.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .pg { border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 4px 6px; background: var(--surface-2); font-size: .8rem; line-height: 1.35; }
+  .pg .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .pg b { flex: none; }
+  .head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 6px; }
+  .head .sub { margin: 0; }
+  .pg .row { display: flex; align-items: center; gap: 6px; direction: ltr; justify-content: flex-end; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--ink-3); flex: none; }
+  .sw.old { background: var(--bad-soft); } .sw.new { background: var(--accent-soft); }
+  .sw.eold { background: var(--bad); } .sw.enew { background: var(--accent); }
+  .pg.edited { border-color: var(--accent); background: var(--accent-soft); }
+  .pg.stale { border-color: var(--bad); background: var(--bad-soft); }
+  .flag { color: var(--bad); font-weight: 600; font-size: .78rem; }
+  .var { border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 3px 10px; display: inline-flex; gap: 8px; align-items: center; background: var(--surface); direction: ltr; }
+  .sym { display: grid; gap: 4px; font-size: .86rem; margin-top: 6px; }
+  .sym div { display: flex; gap: 8px; align-items: baseline; }
+  .sym .on { color: var(--bad); font-weight: 600; }
+  .sub { font-size: .85rem; color: var(--ink-2); margin: 0 0 6px; font-weight: 600; }
+  table.t { width: 100%; font-size: .86rem; } table.t td, table.t th { padding: 4px 6px; text-align: start; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">APOSD</a><span aria-hidden="true">/</span>
+      <a href="../chapters/02-the-nature-of-complexity.html">فصل ۲</a><span aria-hidden="true">/</span>
+      <span aria-current="page">رنگ banner</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>تغییر رنگ banner و سه نشانه‌ی پیچیدگی</h1>
+      <p class="lede">یک سایت چند صفحه دارد و هر صفحه banner رنگی دارد. رنگ را از قرمز به آبی ببرید و ببینید هر طرح از شکل ۲.۱ چند ویرایش می‌خواهد و کجا یک وابستگی پنهان می‌ماند.</p>
+      <p class="source-note">تصویری از بخش‌های ۲.۲ و ۲.۳ (صص. ۷–۱۰) و شکل ۲.۱ (ص. ۸): سه طرح الف و ب و ج، نام متغیر bannerBg و رنگ‌های red و darkred از کتاب‌اند. شمار صفحه‌ها و این‌که کدام صفحه‌ها رنگ تأکید دارند، و رنگ آبی، مال خود vault است. در طرح ج سه صفحه رنگ تأکید دارند، چون کتاب فقط می‌گوید «چند صفحه» است. مثال حافظه‌ی C از ص. ۷ است و جدولش تفسیر vault.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="head"><p class="sub" id="ttl"></p>
+        <div class="var" id="varbox"></div></div>
+        <div class="pages" id="pages"></div>
+        <div class="sym" id="sym"></div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group" id="g-design"></div>
+        <div class="tweak-group" id="g-mode"></div>
+        <div class="tweak-group" id="g-n"></div>
+        <div class="tweak-group"><button type="button" class="btn" id="go"></button></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>مثال cognitive load از کتاب</h2>
+    <p>نشانه‌ی دوم در مثال banner نمی‌آید؛ کتاب آن را با تابعی در C نشان می‌دهد که حافظه می‌گیرد و pointer برمی‌گرداند (ص. ۷). جدول زیر تفسیر vault است.</p>
+    <table class="t">
+      <thead><tr><th>طرح</th><th>چه چیزی را فراخواننده باید به یاد بیاورد</th></tr></thead>
+      <tbody>
+        <tr><td>تابع حافظه می‌گیرد و فراخواننده آزاد می‌کند</td><td>آزاد کردن حافظه؛ فراموشی یعنی memory leak</td></tr>
+        <tr><td>همان ماژول هم می‌گیرد و هم آزاد می‌کند</td><td>هیچ چیز؛ بار شناختی کمتر است</td></tr>
+      </tbody>
+    </table>
+
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>طرح الف</strong> change amplification دارد: هر صفحه باید دستی عوض شود، و برای هزار صفحه تقریباً غیرممکن است (ص. ۷).</li>
+      <li><strong>طرح ب</strong> وابستگی بین صفحه‌ها را با وابستگی به <span class="mono" dir="ltr">bannerBg</span> عوض کرده، که واضح است و با جست‌وجوی نام پیدا می‌شود (ص. ۱۰).</li>
+      <li><strong>طرح ج</strong> unknown unknowns دارد: متغیر مرکزی هست ولی رنگ تأکید جداست و هیچ علامتی نمی‌گوید کدام صفحه‌ها آن را دارند (ص. ۸). کتاب این را بدترین نشانه می‌داند (صص. ۸–۹).</li>
+    </ul>
+
+    <h2>فهم خودتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/02-the-nature-of-complexity.html"><small>درس</small>فصل ۲: ماهیت پیچیدگی</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var DESIGNS = [["a", "الف: رنگ در هر صفحه"], ["b", "ب: متغیر مشترک"], ["c", "ج: متغیر مشترک و رنگ تأکید"]];
+  var DEF = { design: "a", changed: false, full: false, n: 12 }, view = Object.assign({}, DEF), tour, msg, kind;
+  function at(o) { return function () { view = Object.assign({}, DEF, o); }; }
+  function emphPages() { var n = view.n; return [0, Math.floor(n / 2), n - 1].filter(function (v, i, a) { return a.indexOf(v) === i; }); }
+  function calc() {
+    var n = view.n, k = emphPages().length, d = view.design, r = { edits: 0, stale: 0, read: 0 };
+    if (!view.changed) return r;
+    if (d === "a") { r.edits = n; r.read = n; }
+    else if (d === "b") { r.edits = 1; r.read = 1; }
+    else { r.edits = view.full ? 1 + k : 1; r.stale = view.full ? 0 : k; r.read = view.full ? n : 1; }
+    return r;
+  }
+  function render() {
+    var n = view.n, d = view.design, r = calc(), ep = emphPages();
+    document.getElementById("ttl").textContent = "طرح " + DESIGNS.filter(function (x) { return x[0] === d; })[0][1] + (view.changed ? " · بعد از تغییر رنگ" : " · پیش از تغییر");
+    var vb = Kit.clear(document.getElementById("varbox"));
+    if (d === "a") vb.appendChild(Kit.el("span", { class: "mono" }, "(no shared variable)"));
+    else vb.appendChild(Kit.el("span", { class: "mono" }, "bannerBg = \"" + (view.changed ? "blue" : "red") + "\""));
+    var pg = Kit.clear(document.getElementById("pages"));
+    for (var i = 0; i < n; i++) {
+      var hasE = d === "c" && ep.indexOf(i) >= 0, stale = view.changed && hasE && !view.full, edited = view.changed && (d === "a" || (hasE && view.full));
+      var bgv = view.changed ? "blue" : "red", ev = view.changed && view.full ? "darkblue" : "darkred";
+      var rows = [Kit.el("div", { class: "top" }, Kit.el("b", null, String(i + 1)), Kit.el("div", { class: "row" }, Kit.el("span", { class: "mono" }, d === "a" ? "bg = \"" + bgv + "\"" : "bg = bannerBg"), Kit.el("span", { class: "sw " + (bgv === "red" ? "old" : "new"), "aria-hidden": "true" })))];
+      if (hasE) rows.push(Kit.el("div", { class: "row" }, Kit.el("span", { class: "mono" }, "emph = \"" + ev + "\""), Kit.el("span", { class: "sw " + (ev === "darkred" ? "eold" : "enew"), "aria-hidden": "true" })));
+      if (stale) rows.push(Kit.el("div", { class: "flag" }, "✗ ناهمخوان"));
+      else if (edited) rows.push(Kit.el("div", { class: "flag", style: "color:var(--accent)" }, "✎ دست خورده"));
+      pg.appendChild(Kit.el("div", { class: "pg" + (stale ? " stale" : edited ? " edited" : "") }, rows));
+    }
+    var sy = Kit.clear(document.getElementById("sym"));
+    var amp = view.changed && r.edits > 2, unk = view.changed && d === "c" && !view.full;
+    sy.appendChild(Kit.el("div", null, Kit.el("span", { class: amp ? "on" : "" }, amp ? "✗ change amplification:" : "✓ change amplification:"), Kit.el("span", null, amp ? "تغییری ساده " + r.edits + " ویرایش می‌خواهد." : "تغییر در یک جا انجام می‌شود یا هنوز تغییری نداده‌اید.")));
+    sy.appendChild(Kit.el("div", null, Kit.el("span", { class: unk ? "on" : "" }, unk ? "✗ unknown unknowns:" : "✓ unknown unknowns:"), Kit.el("span", null, unk ? "رنگ تأکید " + r.stale + " صفحه ناهمخوان مانده و هیچ علامتی نمی‌گفت." : "وابستگی پنهانی فعال نیست.")));
+    var st = Kit.clear(document.getElementById("stats"));
+    [["ویرایش لازم", r.edits, r.edits > 2 ? "bad" : "ok"], ["صفحه‌ای که باید خواند", r.read, r.read > 3 ? "warn" : "ok"], ["صفحه‌ی ناهمخوان", r.stale, r.stale ? "bad" : "ok"], ["شمار صفحه‌ها", n]].forEach(function (x) {
+      st.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + (x[2] || "") }, String(x[1])))); });
+    kind = unk ? "bad" : amp ? "warn" : "ok";
+    msg = !view.changed ? "هنوز رنگ عوض نشده است." : d === "a" ? "هر " + n + " صفحه باید دستی عوض شود: change amplification (ص. ۷)." :
+      d === "b" ? "یک ویرایش در bannerBg کافی است؛ وابستگی واضح است و با جست‌وجوی نام پیدا می‌شود (ص. ۱۰)." :
+      view.full ? "با گشتن در کل سایت، " + r.edits + " ویرایش و خواندن " + n + " صفحه لازم شد؛ هزینه‌ی گشتن را بپردازید تا unknown unknown ظاهر شود (ص. ۸)." :
+      "فقط bannerBg عوض شد و رنگ تأکید " + r.stale + " صفحه ناهمخوان ماند: unknown unknowns (ص. ۸).";
+    document.getElementById("go").textContent = view.changed ? "برگرداندن رنگ به قرمز" : "تغییر رنگ banner به آبی";
+    segD.set(view.design); segM.set(view.full ? "full" : "obvious"); nS.set(view.n);
+  }
+  function tw(f) { return function (v) { f(v); render(); tour.free(msg, kind); }; }
+  var segD = Kit.segmented({ label: "طرح", value: view.design, options: DESIGNS.map(function (x) { return { value: x[0], label: x[1] }; }), onChange: tw(function (v) { view.design = v; }) });
+  var segM = Kit.segmented({ label: "رفتار developer", value: "obvious", options: [{ value: "obvious", label: "فقط جای آشکار" }, { value: "full", label: "گشتن در کل سایت" }], onChange: tw(function (v) { view.full = v === "full"; }) });
+  var nS = Kit.slider({ label: "شمار صفحه‌ها", min: 6, max: 20, value: view.n, onInput: tw(function (v) { view.n = v; }) });
+  document.getElementById("g-design").appendChild(Kit.el("p", { class: "field-head" }, "طرح شکل ۲.۱")); document.getElementById("g-design").appendChild(segD.element);
+  document.getElementById("g-mode").appendChild(Kit.el("p", { class: "field-head" }, "رفتار developer (فقط در طرح ج اثر دارد)")); document.getElementById("g-mode").appendChild(segM.element);
+  document.getElementById("g-n").appendChild(nS.element);
+  document.getElementById("go").addEventListener("click", tw(function () { view.changed = !view.changed; }));
+
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at({}), render: render, interval: 8000,
+    intro: "سایتی با چند صفحه که هر کدام banner رنگی دارند (ص. ۷). سه طرح شکل ۲.۱ را با تغییر رنگ از قرمز به آبی می‌آزماییم.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید: طرح و رفتار developer را عوض کنید و رنگ را بچرخانید.",
+    steps: [
+      { kind: "warn", run: at({ design: "a", changed: true }), say: "طرح الف: رنگ در هر صفحه نوشته شده، پس هر صفحه باید دستی عوض شود. برای سایتی با هزار صفحه تقریباً غیرممکن است (ص. ۷)." },
+      { kind: "ok", run: at({ design: "b", changed: true }), say: "طرح ب: همه‌ی صفحه‌ها به bannerBg اشاره می‌کنند و یک ویرایش کافی است. وابستگی به متغیر واضح است و جست‌وجوی نام همه‌ی جاها را پیدا می‌کند (صص. ۷ و ۱۰)." },
+      { kind: "bad", run: at({ design: "c", changed: true }), say: "طرح ج: ظاهراً مثل ب است، ولی چند صفحه رنگ تیره‌تری را برای تأکید در خود صفحه نوشته‌اند. با عوض کردن فقط bannerBg، آن رنگ‌ها ناهمخوان می‌مانند: unknown unknowns (ص. ۸)." },
+      { kind: "warn", run: at({ design: "c", changed: true, full: true }), say: "حتی اگر developer از مشکل آگاه باشد، معلوم نیست کدام صفحه‌ها رنگ تأکید دارند و ممکن است مجبور شود همه‌ی سایت را بگردد (ص. ۸). بدترین حالت آن است که اصلاً نداند (ص. ۹)." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "در طرح ج شکل ۲.۱ چرا عوض کردن bannerBg کافی نیست؟",
+      options: ["چون متغیر مشترک کار نمی‌کند", "چون چند صفحه رنگ تأکید تیره‌تری را در خود صفحه دارند و باید با رنگ banner جور شود", "چون باید هر صفحه را دستی عوض کرد"], answer: 1,
+      explain: "صفحه‌ی ۸." },
+    { q: "کدام نشانه به گفته‌ی کتاب بدترین است؟",
+      options: ["change amplification", "cognitive load", "unknown unknowns"], answer: 2,
+      explain: "صفحه‌های ۸ و ۹." },
+    { q: "طرح ب وابستگی بین صفحه‌ها را چه کرد؟",
+      options: ["حذفش کرد و وابستگی واضح‌تری به API رنگ ساخت", "کاملاً بی‌وابستگی شد", "وابستگی پنهان‌تری ساخت"], answer: 0,
+      explain: "صفحه‌ی ۱۰." }
+  ]);
+})();
+</script>
+</body>
+</html>

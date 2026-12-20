@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مسیر بحرانی در Buffer</title>
+<meta name="description" content="فراخوانی «فضا را در انتهای buffer تخصیص بده» را از کد اصلی لایه‌لایه و از مسیر بحرانی بازطراحی‌شده‌ی Buffer در RAMCloud بگذرانید و بررسی‌ها و فراخوانی‌ها را بشمارید. تصویری از بخش ۲۰.۴ کتاب A Philosophy of Software Design.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .two { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+  .sub { font-size: .88rem; color: var(--ink-2); margin: 0 0 4px; font-weight: 700; }
+  .trace { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .row { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto auto; gap: 8px; align-items: center; border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: 2px 8px; background: var(--surface-2); font-size: .8rem; line-height: 1.35; }
+  .row.hidden { opacity: .22; }
+  .row.call { border-color: var(--warn); } .row.check { border-color: var(--line-strong); }
+  .row.fail { background: var(--bad-soft); border-color: var(--bad); }
+  .row.work { background: var(--accent-soft); border-color: var(--accent); }
+  .row.off { background: var(--surface-2); border-style: dashed; border-color: var(--ink-3); }
+  .row .k { font-weight: 700; color: var(--ink-2); font-size: .72rem; }
+  .row code { font-size: .72rem; direction: ltr; unicode-bidi: isolate; display: block; color: var(--ink-3); overflow-wrap: anywhere; max-width: 17em; }
+  .row .res { font-weight: 700; }
+  .fc { display: grid; gap: 8px; font-size: .9rem; } select { width: 100%; }
+  table.t { width: 100%; font-size: .86rem; } table.t td, table.t th { padding: 4px 6px; text-align: start; }
+  table.t td.mono { direction: ltr; unicode-bidi: isolate; text-align: right; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">APOSD</a><span aria-hidden="true">/</span>
+      <a href="../chapters/20-designing-for-performance.html">فصل ۲۰</a><span aria-hidden="true">/</span>
+      <span aria-current="page">مسیر بحرانی</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>مسیر بحرانی در Buffer</h1>
+      <p class="lede">یک فراخوانی ساده را دنبال کنید: «n بایت فضا در انتهای buffer بده». در کد اصلی RAMCloud این کار از سه متد با signature یکسان و <strong>شش check</strong> می‌گذشت؛ در طرح تازه یک متد و <strong>یک check</strong> است. روش کتاب: کمینه‌ی کار برای حالت رایج را پیدا کنید و بقیه‌ی طراحی را حول آن بچینید.</p>
+      <p class="source-note">تصویری از بخش ۲۰.۴، مثال Bufferهای RAMCloud (صص. ۱۶۵–۱۷۰)، با کد شکل‌های ۲۰.۲ و ۲۰.۳ (صص. ۱۶۷–۱۶۹): شش شرط مجزا و دو فراخوانی اضافه در کد اصلی، یک آزمون روی <bdi>availableAppendBytes</bdi> در کد تازه. دو حالت خاص «آخرین chunk خارجی است» و «allocation پر است»، شمارش check و call برای آن‌ها، و ساده‌سازی کد به ردیف‌های کوچک مال خود vault است. عددهای زمان و اندازه‌ی کد در پنل پایین عددهای خود کتاب‌اند (ص. ۱۷۰).</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="two">
+          <div>
+            <p class="sub">کد اصلی، لایه‌لایه</p>
+            <ol class="trace" id="old"></ol>
+          </div>
+          <div>
+            <p class="sub">طرح تازه، حول مسیر بحرانی</p>
+            <ol class="trace" id="new"></ol>
+          </div>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها (برای همین فراخوانی)</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group">
+          <label class="field-head" for="scen">حالتی که فراخوانی در آن است</label>
+          <select id="scen"></select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>شمار checkها</strong> در حالت رایج از ۶ به ۱ می‌رسد: همان که کتاب «یک <code>if</code> در آغاز» می‌نامد (ص. ۱۶۵).</li>
+      <li><strong>سه متد با signature یکسان</strong> یعنی لایه‌های سطحی و red flag؛ کتاب آن‌ها را هم مشکل طراحی می‌داند و هم مشکل سرعت (صص. ۱۶۷–۱۶۹).</li>
+      <li><strong>حالت‌های خاص</strong> در طرح تازه بیرون از مسیر بحرانی‌اند: همان یک آزمون fail می‌شود و کد به جای ساده‌نوشته‌شده می‌پرد (ص. ۱۶۵). اینجا گران‌تر شدن آن‌ها مهم نیست.</li>
+      <li><strong>روش کلی</strong> از بخش ۲۰.۳: بپرسید کمینه‌ی کد برای حالت رایج چیست («ایده‌آل»)، بعد طرحی تمیز بجویید که به آن نزدیک باشد (صص. ۱۶۴–۱۶۵).</li>
+    </ul>
+
+    <h2>اندازه‌گیری خود کتاب (ص. ۱۷۰)</h2>
+    <table class="t" id="book"></table>
+
+    <h2>فهم خودتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/20-designing-for-performance.html"><small>درس</small>فصل ۲۰: طراحی برای performance</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  // row: [kind, Persian label, code, result]; kind: call | check | work | off | entry
+  var COMMON_OLD = [
+    ["entry", "ورودی", "Buffer::alloc(n)"],
+    ["call", "فراخوانی لایه‌ی دوم", "Buffer::allocateAppend"],
+    ["check", "آیا allocation وجود دارد؟", "allocations != NULL", "✓"],
+    ["call", "فراخوانی لایه‌ی سوم", "Allocation::allocateAppend"],
+    ["check", "آیا جای کافی هست؟", "chunkTop - appendTop >= size", "✓"],
+    ["check", "نتیجه‌ی برگشتی تهی نیست؟ بار دوم", "data != NULL", "✓"],
+    ["check", "آیا آخرین chunk وجود دارد؟", "lastChunk != NULL", "✓"],
+    ["check", "آیا آخرین chunk داخلی است؟", "lastChunk->isInternal()", "✓"],
+    ["check", "آیا فضای گرفته‌شده چسبیده به آخرین chunk است؟", "data - length == lastChunk->data", "✓"],
+    ["work", "آخرین chunk را بزرگ کن", "length += n; totalLength += n"]
+  ];
+  var SCEN = {
+    common: { name: "حالت رایج: آخرین chunk داخلی است و جا هست",
+      old: COMMON_OLD,
+      nw: [["check", "آیا بعد از آخرین chunk جای کافی هست؟", "availableAppendBytes >= n", "✓"],
+           ["work", "آخرین chunk را بزرگ کن", "length += n; availableAppendBytes -= n; totalLength += n"]] },
+    external: { name: "حالت خاص: آخرین chunk خارجی است",
+      old: [COMMON_OLD[0], COMMON_OLD[1], COMMON_OLD[2], COMMON_OLD[3], COMMON_OLD[4], COMMON_OLD[5], COMMON_OLD[6],
+            ["check", "آیا آخرین chunk داخلی است؟", "lastChunk->isInternal()", "✗"],
+            ["work", "chunk تازه بساز", "append(data, n)"]],
+      nw: [["check", "آیا بعد از آخرین chunk جای کافی هست؟", "availableAppendBytes >= n", "✗"],
+           ["off", "برو به کد جدا و خارج از مسیر بحرانی", "// chunk تازه بساز ..."]] },
+    full: { name: "حالت خاص: allocation پر است",
+      old: [COMMON_OLD[0], COMMON_OLD[1], COMMON_OLD[2], COMMON_OLD[3],
+            ["check", "آیا جای کافی هست؟", "chunkTop - appendTop >= size", "✗"],
+            ["check", "نتیجه‌ی برگشتی تهی نیست؟ بار دوم", "data != NULL", "✗"],
+            ["work", "allocation تازه بگیر", "newAllocation(0, size)"],
+            COMMON_OLD[6], COMMON_OLD[7],
+            ["check", "آیا فضای گرفته‌شده چسبیده به آخرین chunk است؟", "data - length == lastChunk->data", "✗"],
+            ["work", "chunk تازه بساز", "append(data, n)"]],
+      nw: [["check", "آیا بعد از آخرین chunk جای کافی هست؟", "availableAppendBytes >= n", "✗"],
+           ["off", "برو به کد جدا و خارج از مسیر بحرانی", "// allocation و chunk تازه بساز ..."]] }
+  };
+  var ORDER = ["common", "external", "full"];
+  var KIND = { entry: "ورودی", call: "فراخوانی", check: "check", work: "کار", off: "خارج از مسیر" };
+  var DEF = { scen: "common", oldN: 99, newN: 99 }, view = Object.assign({}, DEF), tour, msg, kind;
+  function at(o) { return function () { view = Object.assign({}, DEF, o); }; }
+
+  function count(rows, n) {
+    var c = { check: 0, call: 0 };
+    rows.slice(0, n).forEach(function (r) { if (r[0] === "check") c.check++; if (r[0] === "call") c.call++; });
+    return c;
+  }
+  function draw(mountId, rows, n) {
+    var ol = Kit.clear(document.getElementById(mountId));
+    rows.forEach(function (r, i) {
+      var shown = i < n, fail = r[3] === "✗";
+      ol.appendChild(Kit.el("li", { class: "row " + r[0] + (fail ? " fail" : "") + (shown ? "" : " hidden") },
+        Kit.el("span", { class: "k" }, KIND[r[0]]),
+        Kit.el("span", null, r[1]), Kit.el("code", null, r[2]),
+        Kit.el("span", { class: "res" }, shown && r[3] ? r[3] : "")));
+    });
+  }
+  function render() {
+    var s = SCEN[view.scen], oc = count(s.old, view.oldN), nc = count(s.nw, view.newN);
+    draw("old", s.old, view.oldN); draw("new", s.nw, view.newN);
+    var St = Kit.clear(document.getElementById("stats"));
+    [["checkهای کد اصلی", oc.check, oc.check > 1 ? "bad" : "ok"], ["callهای اضافه‌ی کد اصلی", oc.call, oc.call > 0 ? "bad" : "ok"],
+     ["checkهای طرح تازه", nc.check, "ok"], ["callهای اضافه‌ی طرح تازه", nc.call, "ok"]].forEach(function (x) {
+      St.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + x[2] }, String(x[1])))); });
+    var t = Kit.clear(document.getElementById("book"));
+    [["افزودن رشته‌ی ۱ بایتی", "8.8 → 4.75 ns"], ["ساختن، افزودن، نابود کردن", "24 → 12 ns"], ["اندازه‌ی کلاس", "1886 → 1476"]].forEach(function (x) {
+      t.appendChild(Kit.el("tr", null, Kit.el("td", null, x[0]), Kit.el("td", { class: "mono" }, x[1]))); });
+    sel.value = view.scen;
+    var full = view.oldN >= s.old.length && view.newN >= s.nw.length;
+    kind = nc.check < oc.check || !full ? "ok" : "warn";
+    msg = "«" + s.name + "»: کد اصلی " + oc.check + " check و " + oc.call + " call دارد، طرح تازه " + nc.check + " check و " + nc.call + " call.";
+  }
+  var sel = document.getElementById("scen");
+  ORDER.forEach(function (k) { sel.appendChild(Kit.el("option", { value: k }, SCEN[k].name)); });
+  sel.addEventListener("change", function () { view = Object.assign({}, DEF, { scen: sel.value }); render(); tour.free(msg, kind); });
+
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at({ oldN: 0, newN: 0 }), render: render, interval: 8000,
+    intro: "فراخوانی «n بایت فضا در انتهای buffer بده» را دنبال کنید. اول کد اصلی RAMCloud (شکل ۲۰.۲)، بعد طرح بازطراحی‌شده (شکل ۲۰.۳). صحنه و ردیف‌ها ساده‌شده‌ی vault از آن دو شکل‌اند (صص. ۱۶۷–۱۶۹).",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و حالت خاص را انتخاب کنید تا ببینید هر طرح با آن چه می‌کند.",
+    steps: [
+      { kind: "warn", run: at({ oldN: 4, newN: 0 }), say: "کد اصلی: Buffer::alloc صدا می‌زند allocateAppend را، که صدا می‌زند Allocation::allocateAppend را. هر سه signature یکسان و تقریباً abstraction یکسان دارند؛ کتاب این را red flag می‌نامد (صص. ۱۶۷–۱۶۹)." },
+      { kind: "warn", run: at({ oldN: 6, newN: 0 }), say: "حالت‌های خاص یکی‌یکی و حتی تکراری بررسی می‌شوند: allocation هست؟ جا هست؟ و بعد دوباره همان نتیجه تهی نیست؟ (صص. ۱۶۷–۱۶۹)." },
+      { kind: "bad", run: at({ oldN: 99, newN: 0 }), say: "در حالت رایج، کد اصلی شش check و دو call اضافه دارد: «۶ شرط مجزا» در مسیر بحرانی، به گفته‌ی کتاب (صص. ۱۶۷–۱۶۹)." },
+      { kind: "ok", run: at({ oldN: 99, newN: 1 }), say: "طرح تازه: متغیر availableAppendBytes می‌گوید بعد از آخرین chunk چقدر جا هست، و صفر است اگر جا نباشد یا آخرین chunk داخلی نباشد یا chunk نباشد. پس یک آزمون سه حالت خاص را می‌گیرد (صص. ۱۶۷–۱۶۹)." },
+      { kind: "ok", run: at({ oldN: 99, newN: 99 }), say: "کل مسیر در یک متد است: یک check و بعد کار. «کمترین کد ممکن برای حالت رایج»؛ و سریع‌تر، حدود دو برابر، در اندازه‌گیری کتاب (ص. ۱۷۰)." },
+      { kind: "ok", run: at({ scen: "external" }), say: "حالت خاص، آخرین chunk خارجی است: طرح تازه با همان یک check fail می‌شود و به کدی می‌پرد که بیرون از مسیر بحرانی است؛ آنجا می‌شود برای سادگی نوشت و نه سرعت (ص. ۱۶۵)." },
+      { kind: "ok", run: at({ scen: "full" }), say: "حالت خاص، allocation پر است: باز یک check. کد اصلی اینجا هم شش check و دو call می‌دهد، چون ساختارش برای رسیدگی همزمان به همه‌ی حالت‌ها چیده شده بود (ص. ۱۶۵)." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "در کد اصلی Buffer چند شرط مجزا در مسیر بحرانی آزموده می‌شد؟",
+      options: ["یک شرط", "شش شرط", "بیست شرط"], answer: 1,
+      explain: "کتاب شش شرط مجزا را می‌شمارد (صفحه‌های ۱۶۷ تا ۱۶۹)." },
+    { q: "متغیر availableAppendBytes چه کاری می‌کند؟",
+      options: ["طول کل Buffer را نگه می‌دارد", "با آزمودن یک مقدار، سه حالت خاص را می‌گیرد: جا نیست، آخرین chunk داخلی نیست، chunk نیست", "حافظه‌ی خارجی را آزاد می‌کند"], answer: 1,
+      explain: "صفر بودنش هر سه حالت را نشان می‌دهد (صفحه‌های ۱۶۷ تا ۱۶۹)." },
+    { q: "بازطراحی چه نتیجه‌ای داد؟",
+      options: ["حدود دو برابر سریع‌تر، با طراحی ساده‌تر و ۲۰ درصد کد کمتر", "سریع‌تر ولی پیچیده‌تر", "بی‌اثر بر سرعت"], answer: 0,
+      explain: "۸٫۸ ns به ۴٫۷۵ ns و ۱۸۸۶ خط به ۱۴۷۶ خط (صفحه‌های ۱۶۷ تا ۱۷۰)." }
+  ]);
+})();
+</script>
+</body>
+</html>
