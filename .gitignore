@@ -7,6 +7,7 @@ Thumbs.db
 
 # Source books: kept next to their notes for fact-checking, never committed
 content/books/*/*.pdf
+content/books/*/*.epub
 content/articles/*/*.pdf
 content/reports/**/sources/*.pdf
 

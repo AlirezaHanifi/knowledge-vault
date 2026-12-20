@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برنامه‌نویسی تاکتیکی در برابر استراتژیک</title>
+<meta name="description" content="سهم سرمایه‌گذاری در طراحی را بکشید و پیشرفت تجمعی برنامه‌نویسی تاکتیکی و استراتژیک را در یک مدل ساده ببینید؛ شکلی مثل شکل ۳.۱ کتاب A Philosophy of Software Design، با مدلی از خود vault و نه داده‌ی کتاب.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .chartbox svg { width: 100%; height: min(320px, 40vh); display: block; }
+  .note { font-size: .84rem; color: var(--ink-2); margin: 6px 0 0; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">APOSD</a><span aria-hidden="true">/</span>
+      <a href="../chapters/03-working-code-isnt-enough.html">فصل ۳</a><span aria-hidden="true">/</span>
+      <span aria-current="page">تاکتیکی و استراتژیک</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>برنامه‌نویسی تاکتیکی در برابر استراتژیک</h1>
+      <p class="lede">تیم تاکتیکی تمام تلاشش را صرف feature می‌کند و میان‌بر می‌گیرد؛ تیم استراتژیک سهمی را به طراحی می‌دهد. سهم را بکشید و ببینید پیشرفت تجمعی در طول ماه‌ها چه شکلی می‌گیرد.</p>
+      <p class="source-note">تصویری از بخش‌های ۳.۲ و ۳.۳ و شکل ۳.۱ (صص. ۱۵–۱۶): کتاب حدود ۱۰ تا ۲۰ درصد زمان را برای سرمایه‌گذاری پیشنهاد می‌کند (ص. ۱۵). منحنی‌ها داده‌ی کتاب نیستند: نویسنده می‌گوید از هیچ اندازه‌گیری تجربی شکل دقیق آن‌ها خبر ندارد (ص. ۱۶). مدل، یعنی این‌که هر میان‌بر هزینه‌ای دائمی روی هر feature بعدی می‌گذارد، و همه‌ی پارامترهایش مال خود vault است و فقط شکل کیفی را قابل بازی می‌کند.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="chartbox"><svg id="chart" role="img" aria-label="پیشرفت تجمعی تیم تاکتیکی و تیم با سهم سرمایه‌گذاری انتخاب‌شده بر حسب ماه"></svg></div>
+        <p class="note">محور افقی ماه است و محور عمودی پیشرفت تجمعی بر حسب featureهای ساخته‌شده. خط‌چین تیم تاکتیکی است و خط پر تیم با سهم انتخاب‌شده.</p>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group" id="g-share"></div>
+        <div class="tweak-group" id="g-tax"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>در ماه‌های اول تیم تاکتیکی جلوتر است</strong> و تیم استراتژیک عقب می‌افتد؛ شکل ۳.۱ همین را نشان می‌دهد (ص. ۱۶).</li>
+      <li><strong>سهم ۱۰ تا ۲۰ درصد</strong> بازه‌ی پیشنهادی کتاب است (ص. ۱۵). در این مدل، پیشرفت تجمعی با آن سهم‌ها بالاتر از تیم تاکتیکی می‌رود.</li>
+      <li><strong>سهم خیلی زیاد خوب نیست:</strong> نیمی از تلاش به طراحی می‌رود و در این افق جبران نمی‌شود. کتاب هم سرمایه‌گذاری بزرگ اولیه را رد می‌کند (ص. ۱۵).</li>
+      <li><strong>نقطه‌ی تلاقی این مدل را با «۶ تا ۱۸ ماه» نویسنده مقایسه نکنید.</strong> آن نظر شخصی نویسنده است و داده ندارد (صص. ۱۶–۱۷)؛ این‌جا با تغییر هزینه‌ی هر میان‌بر جابه‌جا می‌شود.</li>
+    </ul>
+
+    <h2>فهم خودتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/03-working-code-isnt-enough.html"><small>درس</small>فصل ۳: کد کار کند کافی نیست</a></li>
+      <li><a href="../lab/03-tactical-tax/README.md"><small>آزمایش</small>هزینه‌ی تاکتیکی</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  // the same model as lab/03-tactical-tax/tactical_tax.py
+  var MONTHS = 36, SHORTCUTS = 1.0, CLEAN = 0.25;
+  var DEF = { share: 15, tax: 4 }, view = Object.assign({}, DEF), tour, msg, kind;
+  function at(o) { return function () { view = Object.assign({}, DEF, o); }; }
+  function curve(share, tax) {
+    var debt = 0, total = 0, pts = [[0, 0]], last = 0, prev = 0;
+    for (var m = 1; m <= MONTHS; m++) {
+      prev = total;
+      total += (1 - share) / (1 + tax * debt);
+      debt += SHORTCUTS * Math.max(0, 1 - share / CLEAN);
+      pts.push([m, total]);
+    }
+    return pts;
+  }
+  function render() {
+    var s = view.share / 100, tax = view.tax / 100, tac = curve(0, tax), cur = curve(s, tax), cross = null;
+    for (var m = 1; m <= MONTHS; m++) { if (cur[m][1] >= tac[m][1] && s > 0) { cross = m; break; } }
+    var marks = cross ? [{ x: cross, label: "تلاقی: ماه " + cross }] : [];
+    Kit.lineChart(document.getElementById("chart"), { width: 520, height: 260, xMax: MONTHS, yMax: 36, xLabel: "ماه", yLabel: "پیشرفت تجمعی", yTicks: 6, xTicks: 6, marks: marks,
+      series: [{ points: tac, cls: "s2 dashed", label: "تاکتیکی" }, { points: s > 0 ? cur : [], cls: "s1", label: "با سرمایه‌گذاری" }] });
+    var lastTac = tac[MONTHS][1] - tac[MONTHS - 1][1], lastCur = (cur[MONTHS][1] - cur[MONTHS - 1][1]) / (1 - s);
+    var ahead = cur[MONTHS][1] - tac[MONTHS][1];
+    var st = Kit.clear(document.getElementById("stats"));
+    [["سهم سرمایه‌گذاری", view.share + "٪", view.share >= 10 && view.share <= 20 ? "ok" : ""],
+     ["پیشرفت تاکتیکی در ماه ۳۶", tac[MONTHS][1].toFixed(1), ""],
+     ["پیشرفت با سرمایه‌گذاری", cur[MONTHS][1].toFixed(1), ahead > 0 ? "ok" : "bad"],
+     ["ماه تلاقی در این مدل", cross ? cross : (s > 0 ? "نمی‌رسد" : "—"), ""],
+     ["سرعت ماه آخر تیم تاکتیکی", Math.round(lastTac * 100) + "٪", lastTac < 0.6 ? "bad" : ""]].forEach(function (x) {
+      st.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + (x[2] || "") }, Kit.digits(String(x[1]))))); });
+    kind = ahead > 0 ? "ok" : s === 0 ? "warn" : "bad";
+    msg = s === 0 ? "بدون سرمایه‌گذاری، هر ماه یک میان‌بر می‌آید و سرعت ماه آخر به " + Math.round(lastTac * 100) + " درصد سرعت اولیه می‌رسد." :
+      cross ? "با سهم " + view.share + " درصد، پیشرفت از ماه " + cross + " از تیم تاکتیکی جلو می‌افتد و در ماه ۳۶ " + ahead.toFixed(1) + " بیشتر است. این عدد مال مدل vault است و نه کتاب." :
+      "با سهم " + view.share + " درصد در ۳۶ ماه به تیم تاکتیکی نمی‌رسید؛ سرمایه‌گذاری بزرگ همیشه بهتر نیست (ص. ۱۵).";
+    shareS.set(view.share); taxS.set(view.tax);
+  }
+  function tw(f) { return function (v) { f(v); render(); tour.free(msg, kind); }; }
+  var shareS = Kit.slider({ label: "سهم سرمایه‌گذاری در طراحی", min: 0, max: 50, step: 1, value: view.share, unit: "٪", hint: "کتاب ۱۰ تا ۲۰ درصد را پیشنهاد می‌کند (ص. ۱۵).", onInput: tw(function (v) { view.share = v; }) });
+  var taxS = Kit.slider({ label: "هزینه‌ی دائمی هر میان‌بر", min: 0, max: 10, step: 1, value: view.tax, unit: "٪", hint: "درصدی که هر میان‌بر به هزینه‌ی هر feature بعدی می‌افزاید؛ مال vault.", onInput: tw(function (v) { view.tax = v; }) });
+  document.getElementById("g-share").appendChild(shareS.element);
+  document.getElementById("g-tax").appendChild(taxS.element);
+
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at({ share: 0 }), render: render, interval: 8000,
+    intro: "شکل کیفی ۳.۱ را در مدلی ساده بازسازی می‌کنیم. این منحنی‌ها داده‌ی کتاب نیستند؛ نویسنده می‌گوید داده‌ای درباره‌ی شکل دقیق‌شان ندارد (ص. ۱۶).",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و سهم سرمایه‌گذاری و هزینه‌ی میان‌بر را عوض کنید.",
+    steps: [
+      { kind: "warn", run: at({ share: 0 }), say: "فقط تیم تاکتیکی: ابتدا سریع پیش می‌رود، ولی هر میان‌بر هزینه‌ای دائمی روی featureهای بعدی می‌گذارد و منحنی صاف می‌شود (صص. ۱۳–۱۶)." },
+      { kind: "ok", run: at({ share: 10 }), say: "با سهم ۱۰ درصد، که کران پایین پیشنهاد کتاب است، ابتدا کمی عقب‌اید ولی بعد از چند ماه جلو می‌افتید (ص. ۱۵)." },
+      { kind: "ok", run: at({ share: 20 }), say: "با ۲۰ درصد در این مدل میان‌بر کمتری می‌ماند و تلاقی زودتر می‌آید. کتاب می‌گوید سرمایه‌گذاری‌ها بعد از مدتی «رایگان» می‌شوند (ص. ۱۵)." },
+      { kind: "bad", run: at({ share: 50 }), say: "با ۵۰ درصد دیگر میان‌بری نیست ولی نیمی از تلاش به طراحی می‌رود و در ۳۶ ماه به تیم تاکتیکی نمی‌رسید. کتاب سرمایه‌گذاری بزرگ را رد می‌کند و سرمایه‌گذاری‌های کوچک مداوم را می‌خواهد (ص. ۱۵)." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "کتاب چه سهمی از زمان توسعه را برای سرمایه‌گذاری در طراحی پیشنهاد می‌کند؟",
+      options: ["حدود ۱ تا ۲ درصد", "حدود ۱۰ تا ۲۰ درصد", "حدود ۵۰ درصد"], answer: 1,
+      explain: "صفحه‌ی ۱۵." },
+    { q: "منحنی‌های این شبیه‌ساز و شکل ۳.۱ چه جایگاهی دارند؟",
+      options: ["داده‌ی اندازه‌گیری‌شده‌ی کتاب‌اند", "تصویری کیفی‌اند؛ نویسنده از اندازه‌گیری تجربی دقیق خبر ندارد", "فقط برای startupها درست‌اند"], answer: 1,
+      explain: "صفحه‌ی ۱۶." },
+    { q: "چرا کتاب سرمایه‌گذاری بزرگ اولیه، مثل طراحی کل سیستم، را رد می‌کند؟",
+      options: ["چون همان waterfall است و جواب نمی‌دهد", "چون ارزان‌تر است", "چون سرمایه‌گذاری اصلاً لازم نیست"], answer: 0,
+      explain: "صفحه‌ی ۱۵." }
+  ]);
+})();
+</script>
+</body>
+</html>

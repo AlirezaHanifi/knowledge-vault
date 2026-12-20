@@ -28,7 +28,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TECH = ["data-engineering-design-patterns", "data-oriented-programming", "database-internals",
-        "designing-data-intensive-applications", "think-distributed-systems", "the-pragmatic-programmer"]
+        "designing-data-intensive-applications", "think-distributed-systems", "the-pragmatic-programmer",
+        "a-philosophy-of-software-design"]
 GROUPS = {"TECH": TECH, "DIST": ["data-engineering-design-patterns", "database-internals",
                                  "designing-data-intensive-applications", "think-distributed-systems"]}
 FA = "؀-ۿ"

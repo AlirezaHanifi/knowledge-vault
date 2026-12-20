@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرتب‌کننده‌ی commentها</title>
+<meta name="description" content="سیزده comment نمونه را در دسته‌های فصل ۱۳ کتاب بگذارید: تکرار کد، دقت سطح پایین، شهود سطح بالا، interface، implementation و interface آلوده.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  pre.code { direction: ltr; text-align: left; unicode-bidi: isolate; margin: 0 0 10px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-family: var(--mono); font-size: .86rem; line-height: 1.5; overflow-x: auto; white-space: pre; }
+  .origin { font-size: .8rem; color: var(--ink-3); margin: 0 0 6px; }
+  .cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .cats .btn { text-align: start; min-height: 40px; }
+  .cats .btn.right { background: var(--ok-soft); border-color: var(--ok); }
+  .cats .btn.wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .fb { min-height: 90px; font-size: .92rem; }
+  .fb .verdict { font-weight: 700; margin: 0 0 4px; }
+  .fb .verdict.ok { color: var(--ok); } .fb .verdict.bad { color: var(--bad); }
+  .fb .flag { margin: 6px 0 0; padding: 6px 10px; border-inline-start: 3px solid var(--warn); background: var(--warn-soft); border-radius: var(--radius-sm); }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  table.t { width: 100%; font-size: .88rem; border-collapse: collapse; } table.t td, table.t th { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+  @media (max-width: 720px) { .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">APOSD</a><span aria-hidden="true">/</span>
+      <a href="../chapters/13-comments-should-describe-things-that-arent-obvious-from-the-code.html">فصل ۱۳</a><span aria-hidden="true">/</span>
+      <span aria-current="page">مرتب‌کننده‌ی commentها</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>مرتب‌کننده‌ی commentها</h1>
+      <p class="lede">هر comment را به دسته‌ای بدهید که کتاب می‌گذارد: <strong>comment باید چیزی را بگوید که از کد پیدا نیست</strong>، با دقت بیشتر از کد یا از زاویه‌ای بالاتر.</p>
+      <p class="source-note">از فصل ۱۳ (صص. ۱۰۱–۱۲۰). نمونه‌های علامت‌خورده با «کتاب» از متن کتابند و کوتاه شده‌اند؛ بقیه را vault به سبک کتاب نوشته است. ساده‌سازی: هر نمونه یک دسته‌ی اصلی دارد، در حالی که در کد واقعی یک comment گاهی دو نقش دارد (کتاب در ص. ۱۰۹ نمونه‌ای دو کاره نشان می‌دهد).</p>
+    </header>
+
+    <div class="sim-stage">
+      <aside class="stage-side">
+        <div class="panel"><p class="panel-title">شمارنده‌ها</p><div class="stats" id="stats"></div></div>
+      </aside>
+      <div class="stage-scene">
+        <p class="origin" id="origin"></p>
+        <pre class="code" id="code" lang="en"></pre>
+        <div class="cats" id="cats" role="group" aria-label="دسته‌ی comment"></div>
+        <div class="fb" id="fb" aria-live="polite"></div>
+        <div class="row"><span id="pos"></span><button class="btn primary" id="next" type="button" disabled>نمونه‌ی بعد</button></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>دسته‌ها</h2>
+    <table class="t">
+      <tr><th>دسته</th><th>معنا در کتاب</th></tr>
+      <tr><td>تکرار کد</td><td>همه‌ی اطلاعات comment را می‌شود از کد کنار آن فهمید؛ red flag: Comment Repeats Code (ص. ۱۰۴).</td></tr>
+      <tr><td>دقت سطح پایین</td><td>واحد، مرز شامل یا غیرشامل، معنای null، مالک منبع، invariant (ص. ۱۰۶).</td></tr>
+      <tr><td>شهود سطح بالا</td><td>نیت کلی یا دلیل رسیدن به آن نقطه (صص. ۱۰۷–۱۰۹).</td></tr>
+      <tr><td>interface</td><td>چیزی که برای استفاده لازم است، بدون پیاده‌سازی (ص. ۱۱۰).</td></tr>
+      <tr><td>implementation: چه و چرا</td><td>داخل method؛ چه می‌کند و چرا، نه چطور (ص. ۱۱۶).</td></tr>
+      <tr><td>interface آلوده</td><td>red flag: Implementation Documentation Contaminates Interface (ص. ۱۱۴).</td></tr>
+    </table>
+
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>آزمون کتاب برای تکرار:</strong> آیا کسی که کد را ندیده می‌تواند comment را فقط با نگاه به کد کنار آن بنویسد؟ (ص. ۱۰۴)</li>
+      <li><strong>مبهم هم بد است:</strong> comment «Current offset» تکرار نیست ولی دقت ندارد؛ «current» معلوم نیست یعنی چه (ص. ۱۰۶).</li>
+      <li><strong>اسم، نه فعل:</strong> comment متغیر بگوید چه چیزی را نشان می‌دهد، نه کجا عوض می‌شود (ص. ۱۰۷).</li>
+    </ul>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/13-comments-should-describe-things-that-arent-obvious-from-the-code.html"><small>درس</small>فصل ۱۳: آنچه comment باید بگوید</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · نمونه‌های بدون برچسب «کتاب» و بازخوردها مال خود vault است.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CATS = [
+    ["repeat", "تکرار کد"], ["precision", "دقت سطح پایین"], ["intuition", "شهود سطح بالا"],
+    ["interface", "interface"], ["impl", "implementation: چه و چرا"], ["leak", "interface آلوده"]
+  ];
+  var FLAG_REPEAT = "red flag: Comment Repeats Code (ص. ۱۰۴).";
+  var FLAG_LEAK = "red flag: Implementation Documentation Contaminates Interface (ص. ۱۱۴).";
+  var ITEMS = [
+    { src: "کتاب، ص. ۱۰۳", code: "// Add a horizontal scroll bar\nhScrollBar = new JScrollBar(JScrollBar.HORIZONTAL);\nadd(hScrollBar, BorderLayout.SOUTH);",
+      ans: "repeat", why: "کد خودش روشن است و comment همان را به جمله تبدیل کرده؛ هر کس کد را ببیند همین را می‌نویسد.", flag: FLAG_REPEAT },
+    { src: "کتاب، ص. ۱۰۴", code: "/*\n * The horizontal padding of each line in the text.\n */\nprivate static final int textHorizontalPadding = 4;",
+      ans: "repeat", why: "فقط کلمه‌های نام را دوباره آورده. واحد را نمی‌گوید و هم نمی‌گوید padding یک طرف خط است یا هر دو (ص. ۱۰۵).", flag: FLAG_REPEAT },
+    { src: "کتاب، ص. ۱۰۵", code: "/*\n * The amount of blank space to leave on the left and\n * right sides of each line of text, in pixels.\n */\nprivate static final int textHorizontalPadding = 4;",
+      ans: "precision", why: "واحد (pixel) و این که هر دو طرف خط را می‌گیرد اضافه شده: دقتی که از نام و نوع پیدا نیست." },
+    { src: "کتاب، ص. ۱۰۶", code: "// Position in this buffer of the first object that hasn't\n// been returned to the client.\nuint32_t offset;",
+      ans: "precision", why: "معنای دقیق «current» را در کلمه‌های دیگر می‌گوید؛ نسخه‌ی مبهم «Current offset in resp Buffer» بود." },
+    { src: "vault", code: "# Rows older than the cutover have no `currency`;\n# treat them as USD.  Never null afterwards.\ncurrency = row.get(\"currency\") or \"USD\"",
+      ans: "impl", why: "داخل بدنه است و «چرا»ی کدی را می‌گوید که از خواندنش پیدا نیست (ص. ۱۱۶)." },
+    { src: "vault", code: "amount = row[4]   # in minor units (cents), never null;\n                  # -1 means the refund is still pending",
+      ans: "precision", why: "واحد، معنای مقدار ویژه و null بودن یا نبودن: همان فهرست دقتی که کتاب برای متغیرها می‌آورد (ص. ۱۰۶)." },
+    { src: "کتاب، ص. ۱۰۸", code: "// Try to append the current key hash onto an existing\n// RPC to the desired server that hasn't been sent yet.\nint readActiveRpcId = RPC_ID_NOT_ASSIGNED;\nfor (int i = 0; i < NUM_READ_RPC; i++) { ... }",
+      ans: "intuition", why: "هیچ جزئیاتی ندارد ولی نیت را می‌گوید؛ با آن، خواننده تقریباً همه‌ی شرط‌های حلقه را حدس می‌زند و می‌تواند درستی کد را بسنجد." },
+    { src: "کتاب، ص. ۱۱۶", code: "// Phase 1: Scan active RPCs to see if any have completed.",
+      ans: "impl", why: "implementation comment برای راه پیدا کردن در method بلند: می‌گوید این بلوک چه می‌کند، نه چطور (ص. ۱۱۶)." },
+    { src: "کتاب، ص. ۱۱۷", code: "// Fixes RAM-436, related to device driver crashes in Linux 2.4.x",
+      ans: "impl", why: "«چرا»ی کد اضافه‌شده برای اصلاح باگ، با ارجاع به bug tracker به‌جای تکرار جزئیات (ص. ۱۱۷)." },
+    { src: "کتاب، ص. ۱۱۴", code: "/*\n * This class is used by client applications to make range\n * queries using indexes. Each instance represents a single\n * range query.\n */\nclass IndexLookup { ... }",
+      ans: "interface", why: "می‌گوید class چه انتزاعی می‌دهد و هر instance چه چیزی است، بی نام RPCها و پارامترهای private (ص. ۱۱۴)." },
+    { src: "کتاب، ص. ۱۱۵", code: "/**\n * Check if the next object is RESULT_READY. This function is\n * implemented in a DCFT module, each execution of isReady()\n * tries to make small progress ...\n */\nbool IndexLookup::isReady() { ... }",
+      ans: "leak", why: "بیشتر متن پیاده‌سازی است، نه چیزی که caller لازم دارد؛ بهتر است داخل method برود. «RESULT_READY» هم مبهم است.", flag: FLAG_LEAK },
+    { src: "vault", code: "def load_orders(start, end):\n    \"\"\"Return orders with start <= order_date < end, oldest\n    first. Empty list if there are none or start > end.\n    Raises SourceUnavailable if the API cannot be reached.\"\"\"",
+      ans: "interface", why: "رفتار از دید caller، مرز شامل یا غیرشامل، حالت‌های ویژه و exception را می‌گوید، بی هیچ حرفی از نحوه‌ی خواندن API (صص. ۱۱۰–۱۱۱)." },
+    { src: "vault", code: "df = df.dropna()   # drop rows with nulls",
+      ans: "repeat", why: "همان چیزی است که کد می‌گوید. اگر نیاز به comment هست، باید بگوید چرا حذف می‌کنیم و کدام ستون‌ها مهم‌اند.", flag: FLAG_REPEAT }
+  ];
+  var i = 0, answered = 0, right = 0, done = false;
+  var codeEl = document.getElementById("code"), catsEl = document.getElementById("cats"), fb = document.getElementById("fb"),
+      nextBtn = document.getElementById("next"), origin = document.getElementById("origin"), pos = document.getElementById("pos"), stats = document.getElementById("stats");
+  function label(k) { return CATS.filter(function (c) { return c[0] === k; })[0][1]; }
+  function drawStats() {
+    Kit.clear(stats);
+    [["پاسخ داده‌شده", answered + " از " + ITEMS.length], ["درست", String(right)]].forEach(function (x) {
+      stats.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono" }, x[1])));
+    });
+  }
+  function show() {
+    var it = ITEMS[i]; done = false;
+    origin.textContent = "منبع نمونه: " + it.src;
+    codeEl.textContent = it.code;
+    pos.textContent = "نمونه‌ی " + (i + 1) + " از " + ITEMS.length;
+    Kit.clear(fb); Kit.clear(catsEl);
+    CATS.forEach(function (c) {
+      var b = Kit.el("button", { class: "btn", type: "button", "data-k": c[0] }, c[1]);
+      b.addEventListener("click", function () { pick(c[0], b); });
+      catsEl.appendChild(b);
+    });
+    nextBtn.disabled = true;
+    nextBtn.textContent = i === ITEMS.length - 1 ? "پایان" : "نمونه‌ی بعد";
+  }
+  function pick(k, btn) {
+    if (done) return;
+    done = true; answered++;
+    var it = ITEMS[i], ok = k === it.ans;
+    if (ok) right++;
+    Array.prototype.forEach.call(catsEl.children, function (b) {
+      b.disabled = true;
+      if (b.getAttribute("data-k") === it.ans) b.classList.add("right");
+    });
+    if (!ok) btn.classList.add("wrong");
+    Kit.clear(fb);
+    fb.appendChild(Kit.el("p", { class: "verdict " + (ok ? "ok" : "bad") }, ok ? "درست: " + label(it.ans) : "دسته‌ی درست: " + label(it.ans) + " (شما «" + label(k) + "» را انتخاب کردید)"));
+    fb.appendChild(Kit.el("p", null, it.why));
+    if (it.flag) fb.appendChild(Kit.el("p", { class: "flag" }, it.flag));
+    drawStats();
+    nextBtn.disabled = false;
+  }
+  nextBtn.addEventListener("click", function () {
+    if (i < ITEMS.length - 1) { i++; show(); return; }
+    Kit.clear(fb);
+    fb.appendChild(Kit.el("p", { class: "verdict" }, "تمام شد: " + right + " درست از " + ITEMS.length + "."));
+    fb.appendChild(Kit.el("p", null, "آزمون کتاب را برای commentهای خودتان هم امتحان کنید: کسی که کد را ندیده می‌تواند آن را فقط از روی کد بنویسد؟ (ص. ۱۰۴)"));
+    nextBtn.textContent = "از اول"; nextBtn.disabled = false;
+    nextBtn.onclick = function () { location.reload(); };
+  });
+  drawStats(); show();
+})();
+</script>
+</body>
+</html>

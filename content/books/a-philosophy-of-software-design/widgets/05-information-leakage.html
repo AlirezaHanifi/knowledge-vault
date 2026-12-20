@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نشت اطلاعات در سرور HTTP</title>
+<meta name="description" content="طراحی کلاس‌های دریافت درخواست HTTP را انتخاب کنید: خواندن و تجزیه در دو کلاس یا یکی، map خام یا getParameter، پیش‌فرض نسخه‌ی پاسخ. ببینید هر تکه دانش را کدام ماژول‌ها می‌دانند و کدام red flagها روشن می‌شوند. تصویری از فصل ۵ کتاب A Philosophy of Software Design.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .two { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; align-items: start; }
+  table.t { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  table.t th, table.t td { padding: 5px 7px; border: 1px solid var(--line); text-align: center; }
+  table.t td:first-child, table.t th:first-child { text-align: start; }
+  table.t td.k { background: var(--accent-soft); font-weight: 700; }
+  table.t td.leak { background: var(--bad-soft); font-weight: 700; }
+  table.t td.rowleak:first-child { color: var(--bad); font-weight: 700; }
+  .sub { font-size: .85rem; color: var(--ink-2); margin: 0 0 6px; font-weight: 600; }
+  .flags { display: grid; gap: 6px; margin-top: 10px; font-size: .88rem; }
+  .flags span { padding: 6px 9px; border: 1.5px solid var(--bad); background: var(--bad-soft); border-radius: var(--radius-sm); font-weight: 600; }
+  .flags span.none { border-color: var(--ok); background: var(--ok-soft); }
+  .fc { display: grid; gap: 8px; font-size: .88rem; } .fc label { display: flex; gap: 6px; align-items: baseline; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">APOSD</a><span aria-hidden="true">/</span>
+      <a href="../chapters/05-information-hiding-and-leakage.html">فصل ۵</a><span aria-hidden="true">/</span>
+      <span aria-current="page">نشت اطلاعات</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>نشت اطلاعات در سرور HTTP</h1>
+      <p class="lede">نشت اطلاعات یعنی یک تصمیم طراحی در بیش از یک ماژول منعکس شود. پنج تکه دانش از مثال HTTP کتاب را ببینید و بسنجید هر کدام را چند ماژول می‌دانند؛ هر ردیف با بیش از یک ماژول، نشت است.</p>
+      <p class="source-note">تصویری از بخش‌های ۵.۴ تا ۵.۷ (صص. ۳۱–۳۶): دو کلاس خواندن و تجزیه‌ی درخواست و mergeشان (صص. ۳۱–۳۴)، مدیریت پارامترها با getParams و getParameter (صص. ۳۴–۳۶) و نسخه‌ی پاسخ (ص. ۳۶). ماژول‌های جدول و پنج ردیف دانش و تصمیم برای این که یک ردیف «نشت» حساب شود، یعنی بیش از یک ماژول، مال خود vault است؛ کتاب این جدول را نمی‌دهد. پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div class="two">
+          <div>
+            <p class="sub">هر تکه دانش را کدام ماژول می‌داند؟</p>
+            <table class="t" id="tbl"></table>
+          </div>
+          <div>
+            <p class="sub">red flagهایی که روشن‌اند</p>
+            <div class="flags" id="flags" role="status"></div>
+          </div>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group"><p class="field-head">طراحی</p><div class="fc" id="opts"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>دو کلاس خواندن و تجزیه</strong> هر دو قالب درخواست را می‌دانند، چون بدون تجزیه‌ی headerها طول بدنه، یعنی Content-Length، معلوم نمی‌شود (ص. ۳۴). mergeشان نشت را کم می‌کند و فراخواننده را از دو فراخوانی به یکی می‌رساند.</li>
+      <li><strong>map خام</strong> نمایش داخلی را به همه‌ی فراخواننده‌ها می‌دهد؛ <strong>getParameter</strong> آن را می‌پوشاند (ص. ۳۵).</li>
+      <li><strong>نشت پشت‌در</strong> در جدول با رنگ قرمز دیده می‌شود: ماژول‌ها لازم نیست دانش را در interface نشان بدهند تا هر دو به آن وابسته باشند (ص. ۳۱).</li>
+    </ul>
+
+    <h2>فهم خودتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/05-information-hiding-and-leakage.html"><small>درس</small>فصل ۵: پنهان‌سازی اطلاعات و نشت آن</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var DEF = { split: true, raw: true, expose: true, ver: true };
+  var OPTS = [
+    ["split", "خواندن و تجزیه در دو کلاس جدا (temporal decomposition)", "یک کلاس: خواندن و تجزیه با هم"],
+    ["raw", "getParams: map داخلی را برمی‌گرداند", "getParameter و getIntParameter"],
+    ["expose", "فراخواننده محل پارامتر و encoding در URL را هم می‌داند", "کدگشایی و merge خط اول و بدنه پنهان است"],
+    ["ver", "فراخواننده نسخه‌ی پروتکل پاسخ را می‌دهد", "نسخه و تاریخ پاسخ پیش‌فرض دارد"]
+  ];
+  var ROWS = [["fmt", "قالب درخواست و Content-Length"], ["loc", "پارامتر در خط اول است یا بدنه"], ["enc", "encoding در URL مقدارها"], ["rep", "نمایش داخلی پارامترها (map)"], ["ver", "نسخه‌ی پروتکل پاسخ"]];
+  var view = Object.assign({}, DEF), tour, msg, kind, boxes = {};
+  function at(o) { return function () { view = Object.assign({}, DEF, o); }; }
+  function who(row) {
+    var w = [];
+    if (row === "fmt") w = view.split ? ["reader", "parser"] : ["request"];
+    if (row === "loc") { w = [view.split ? "parser" : "request"]; if (view.expose) w.push("caller"); }
+    if (row === "enc") { w = [view.split ? "parser" : "request"]; if (view.expose) w.push("caller"); }
+    if (row === "rep") { w = [view.split ? "parser" : "request"]; if (view.raw) w.push("caller"); }
+    if (row === "ver") { w = ["response"]; if (view.ver) w.push("caller"); }
+    return w;
+  }
+  function cols() { return (view.split ? [["reader", "کلاس خواندن"], ["parser", "کلاس تجزیه"]] : [["request", "کلاس درخواست"]]).concat([["response", "کلاس پاسخ"], ["caller", "کد سرور"]]); }
+  function render() {
+    var C = cols(), t = Kit.clear(document.getElementById("tbl")), leaks = 0, i;
+    var hr = Kit.el("tr", null, Kit.el("th", null, "دانش"));
+    C.forEach(function (c) { hr.appendChild(Kit.el("th", null, c[1])); });
+    t.appendChild(Kit.el("thead", null, hr));
+    var tb = Kit.el("tbody");
+    ROWS.forEach(function (r) {
+      var w = who(r[0]), leak = w.length > 1; if (leak) leaks++;
+      var tr = Kit.el("tr", null, Kit.el("td", { class: leak ? "rowleak" : "" }, r[1] + (leak ? " ✗ نشت" : "")));
+      C.forEach(function (c) { var k = w.indexOf(c[0]) >= 0; tr.appendChild(Kit.el("td", { class: k ? (leak ? "leak" : "k") : "" }, k ? "●" : "")); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    var fl = Kit.clear(document.getElementById("flags")), n = 0;
+    function flag(txt) { n++; fl.appendChild(Kit.el("span", null, "✗ " + txt)); }
+    if (leaks > 0) flag("Red Flag: Information Leakage (ص. ۳۱)");
+    if (view.split) flag("Red Flag: Temporal Decomposition (صص. ۳۱–۳۳)");
+    if (view.ver) flag("Red Flag: Overexposure (ص. ۳۶)");
+    if (!n) fl.appendChild(Kit.el("span", { class: "none" }, "✓ هیچ red flagی روشن نیست"));
+    var calls = (view.split ? 2 : 1) + (view.raw ? 2 : 1);
+    var St = Kit.clear(document.getElementById("stats"));
+    [["ردیف دانشِ نشت‌کرده", leaks, leaks ? "bad" : "ok"], ["red flag روشن", n, n ? "bad" : "ok"], ["فراخوانی برای گرفتن درخواست و یک پارامتر", calls, calls > 2 ? "warn" : "ok"]].forEach(function (x) {
+      St.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + x[2] }, String(x[1])))); });
+    OPTS.forEach(function (o) { boxes[o[0]].checked = !view[o[0]] ? false : true; });
+    kind = leaks === 0 && !n ? "ok" : leaks > 2 ? "bad" : "warn";
+    msg = leaks === 0 ? "هیچ تکه دانشی بین بیش از یک ماژول نیست." : leaks + " تکه دانش بین چند ماژول پخش شده است.";
+  }
+  function tw(f) { return function () { f(); render(); tour.free(msg, kind); }; }
+  var c = document.getElementById("opts");
+  OPTS.forEach(function (o) {
+    var cb = Kit.el("input", { type: "checkbox", id: "o-" + o[0] }); boxes[o[0]] = cb;
+    cb.addEventListener("change", tw(function () { view[o[0]] = cb.checked; }));
+    c.appendChild(Kit.el("label", { for: "o-" + o[0] }, cb, Kit.el("span", null, o[1] + " (برداشتن تیک: " + o[2] + ")")));
+  });
+
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at({}), render: render, interval: 8000,
+    intro: "طراحی بد دانشجوها: دو کلاس خواندن و تجزیه، map خام، و نسخه‌ی پاسخ از فراخواننده. هر ردیف قرمز یک تکه دانش است که در چند ماژول تکرار شده. جدول و شمارش مال vault است.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و تیک هر انتخاب را بردارید.",
+    steps: [
+      { kind: "bad", run: at({}), say: "هر چهار انتخاب بد: همه‌ی red flagها روشن‌اند و بیشتر ردیف‌ها نشت دارند." },
+      { kind: "warn", run: at({ split: false }), say: "خواندن و تجزیه را در یک کلاس بگذارید: قالب درخواست دیگر در دو کلاس نیست و فراخواننده یک متد صدا می‌زند. کتاب همین را پیشنهاد می‌کند (ص. ۳۴)." },
+      { kind: "warn", run: at({ split: false, raw: false }), say: "به‌جای getParams از getParameter و getIntParameter استفاده کنید: نمایش داخلی دیگر بیرون نیست (ص. ۳۵)." },
+      { kind: "warn", run: at({ split: false, raw: false, expose: false }), say: "تفاوت خط اول و بدنه و encoding در URL را از فراخواننده پنهان کنید؛ این دو انتخاب خوب بیشتر دانشجوها بود (صص. ۳۴–۳۵)." },
+      { kind: "ok", run: at({ split: false, raw: false, expose: false, ver: false }), say: "نسخه‌ی پاسخ را خود کتابخانه از درخواست بردارد و Date را هم پیش‌فرض بدهد: هیچ نشتی و هیچ red flagی نمی‌ماند (ص. ۳۶)." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "چرا کلاس خواندن درخواست و کلاس تجزیه‌ی آن در مثال کتاب نشت اطلاعات داشتند؟",
+      options: ["چون هر دو کلاس بزرگ بودند", "چون خواندن درخواست بدون تجزیه‌ی headerها ممکن نیست و هر دو قالب را می‌فهمیدند", "چون از دو زبان مختلف بودند"], answer: 1, explain: "صفحه‌ی ۳۴، با مثال Content-Length." },
+    { q: "تفاوت getParams با getParameter در چیست؟",
+      options: ["getParams نمایش داخلی را فاش می‌کند و getParameter آن را می‌پوشاند", "getParameter کندتر است", "فقط در نام فرق دارند"], answer: 0, explain: "صفحه‌ی ۳۵." },
+    { q: "نشت پشت‌در چه فرقی با نشت از راه interface دارد؟",
+      options: ["کم‌خطرتر است", "در interface دیده نمی‌شود، پس موذی‌تر است", "فقط در Java رخ می‌دهد"], answer: 1, explain: "صفحه‌ی ۳۱." }
+  ]);
+})();
+</script>
+</body>
+</html>

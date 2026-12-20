@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خطا با تعریف از میان می‌رود</title>
+<meta name="description" content="مثال‌های فصل ۱۰ کتاب A Philosophy of Software Design، یعنی unset در Tcl، حذف فایل در Windows و Unix، substring در Java، NFS، Web server و ckalloc، را با «پرتاب خطا» و «تعریف دوباره» اجرا کنید و ببینید caller در چند جا باید خطا را اداره کند.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .sub { font-size: .85rem; color: var(--ink-2); margin: 0 0 6px; font-weight: 600; }
+  .callers { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .caller { border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 8px; background: var(--surface-2); font-size: .82rem; min-height: 58px; }
+  .caller.h { background: var(--bad-soft); border-color: var(--bad); }
+  .caller b { display: block; }
+  .central { margin-top: 12px; border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius-sm); padding: 10px; font-size: .88rem; }
+  .central.none { border-color: var(--line-strong); background: var(--surface-2); color: var(--ink-3); }
+  .note { margin-top: 10px; font-size: .88rem; color: var(--ink-2); }
+  .warn { margin-top: 10px; padding: 8px 10px; border: 1.5px solid var(--bad); background: var(--bad-soft); border-radius: var(--radius-sm); font-size: .88rem; }
+  .fc { display: grid; gap: 6px; font-size: .88rem; } .fc label { display: flex; gap: 6px; align-items: baseline; }
+  select { width: 100%; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">فلسفه‌ی طراحی نرم‌افزار</a><span aria-hidden="true">/</span>
+      <a href="../chapters/10-define-errors-out-of-existence.html">فصل ۱۰</a><span aria-hidden="true">/</span>
+      <span aria-current="page">خطا با تعریف از میان می‌رود</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>خطا با تعریف از میان می‌رود</h1>
+      <p class="lede">کتاب می‌گوید پیچیدگی exception از کد اداره‌ی آن می‌آید و هدف کم کردن <strong>شمار جاهایی</strong> است که exception باید اداره شود. یکی از شش مثال فصل را بردارید، بین «پرتاب خطا» و راه‌حل کتاب جابه‌جا شوید و جاهای اداره را بشمارید.</p>
+      <p class="source-note">تصویری از فصل ۱۰ (صص. ۷۷–۹۰): unset در Tcl (ص. ۸۱)، حذف فایل (صص. ۸۱–۸۲)، substring (صص. ۸۲–۸۳)، NFS (صص. ۸۳–۸۴)، Web server و شکل‌های ۱۰.۱ و ۱۰.۲ (صص. ۸۴–۸۷) و ckalloc (صص. ۸۸–۸۹). تعداد callerها و دو پارامتر برای هر handler فرض vault است؛ کتاب شمار نمی‌دهد.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <p class="sub" id="st"></p>
+        <div class="callers" id="callers"></div>
+        <div id="central"></div>
+        <p class="note" id="note"></p>
+        <div id="warn"></div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group"><label class="field-head" for="ex">مثال کتاب</label><select id="ex"></select></div>
+        <div class="tweak-group"><label class="field-head" for="mode">رویکرد</label><select id="mode"></select></div>
+        <div class="tweak-group"><label class="field-head" for="n">شمار callerها</label><select id="n"></select></div>
+        <div class="tweak-group"><div class="fc"><label for="need"><input type="checkbox" id="need">caller واقعاً به این اطلاعات نیاز دارد</label></div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>با تعریف دوباره</strong> شمار جاهای اداره در callerها صفر می‌شود، چون خطایی نمی‌ماند: unset تضمین می‌کند متغیر نیست، و substring بازه را کلیپ می‌کند.</li>
+      <li><strong>mask و aggregation و crash</strong> خطا را حذف نمی‌کنند ولی اداره‌اش را به یک جا می‌برند: NFS در لایه‌ی پایین، handler بالای dispatcher، یا ckalloc.</li>
+      <li><strong>تیک «caller به اطلاعات نیاز دارد»</strong> را بزنید: وقتی اطلاعات بیرون ماژول لازم است، پنهان کردنش زیاده‌روی است، مثل ماژول شبکه‌ی دانشجویی که همه‌ی خطاها را خورد (صص. ۸۹–۹۰).</li>
+    </ul>
+
+    <h2>فهم خودتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/10-define-errors-out-of-existence.html"><small>درس</small>فصل ۱۰: خطاها را با تعریف از میان بردارید</a></li>
+      <li><a href="../lab/10-exception-aggregation/README.md"><small>آزمایش</small>exception aggregation در یک dispatcher</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  // per example: names of the two modes, how many handler sites sit in callers, and where the single place lives
+  var EX = [
+    { id: "unset", name: "فرمان unset در Tcl", pages: "صص. ۸۰–۸۱", unit: "catch دور unset",
+      modes: ["پرتاب خطا: اگر متغیر نباشد", "تعریف دوباره: تضمین کن متغیر نیست"], tech: "تعریف از میان برداشتن",
+      sites: function (n, m) { return m ? 0 : n; }, central: function (m) { return 0; }, centralText: "جایی لازم نیست",
+      txt: ["هر caller که state موقت را پاک می‌کند باید خطای unset را در catch بگیرد و نادیده بگیرد (ص. ۸۰).", "unset فقط برمی‌گردد: کارش از قبل انجام شده و حالت خطایی نمانده (ص. ۸۱)."] },
+    { id: "delete", name: "حذف فایل: Windows و Unix", pages: "صص. ۸۱–۸۲", unit: "جای اداره‌ی «فایل در حال استفاده است»",
+      modes: ["سیستم‌عامل Windows: فایل باز حذف نمی‌شود", "سیستم‌عامل Unix: نام برداشته می‌شود و داده می‌ماند"], tech: "تعریف از میان برداشتن",
+      sites: function (n, m) { return m ? 0 : n; }, central: function (m) { return 0; }, centralText: "جایی لازم نیست",
+      txt: ["هر caller حذف باید خطای «در حال استفاده» را اداره کند و کاربر دنبال process بگردد یا reboot کند (ص. ۸۱).", "Unix دو خطا را از میان برمی‌دارد: delete خطا نمی‌دهد و processهای دارای فایل هم exceptionای نمی‌بینند (ص. ۸۲)."] },
+    { id: "substring", name: "متد substring در Java", pages: "صص. ۸۲–۸۳", unit: "کد گرد کردن اندیس‌ها، ۵ تا ۱۰ خط",
+      modes: ["پرتاب خطا: اندیس بیرون بازه، IndexOutOfBoundsException", "تعریف دوباره: نویسه‌های هم‌پوشان با بازه"], tech: "تعریف از میان برداشتن",
+      sites: function (n, m) { return m ? 0 : n; }, central: function (m) { return 0; }, centralText: "جایی لازم نیست",
+      txt: ["هر caller باید اندیس‌ها را بیازماید و به صفر یا انتهای رشته گرد کند: یک خط می‌شود ۵ تا ۱۰ خط (ص. ۸۲).", "API می‌شود «نویسه‌های با اندیس از beginIndex تا پیش از endIndex»؛ متد عمیق‌تر است (ص. ۸۲)."] },
+    { id: "nfs", name: "سیستم NFS و خرابی server", pages: "صص. ۸۳–۸۴", unit: "کد برخورد با server از کار افتاده",
+      modes: ["پرتاب خطا: abort با exception به برنامه", "رویکرد mask: retry در لایه‌ی NFS و hang"], tech: "mask کردن",
+      sites: function (n, m) { return m ? 0 : n; }, central: function (m) { return m ? 1 : 0; }, centralText: "یک جا: retry در لایه‌ی NFS",
+      txt: ["هر برنامه باید به خطا واکنش نشان دهد، و چون callerها هم نمی‌دانند چه کنند، abort به بالا می‌رود و محیط کاربر فرومی‌پاشد (ص. ۸۴).", "NFS خطا را mask می‌کند و برنامه‌ها hang می‌کنند؛ آسان‌تر است یک بار در لایه‌ی NFS retry شود (ص. ۸۴)."] },
+    { id: "web", name: "مثال Web server و getParameter", pages: "صص. ۸۴–۸۷", unit: "try/catch دور getParameter",
+      modes: ["شکل ۱۰.۱: handler برای هر فراخوانی", "شکل ۱۰.۲: یک handler در dispatcher"], tech: "aggregation",
+      sites: function (n, m) { return m ? 0 : n * 2; }, central: function (m) { return m ? 1 : 0; }, centralText: "یک catch در dispatcher",
+      txt: ["هر فراخوانی getParameter در try/catch جدای خودش است و همه‌شان یک کار می‌کنند: ساختن پاسخ خطا (ص. ۸۴).", "exception تا dispatcher بالا می‌رود و یک handler همه را با پیام خود exception به پاسخ تبدیل می‌کند (صص. ۸۵–۸۶)."] },
+    { id: "alloc", name: "تابع malloc و out of memory", pages: "صص. ۸۸–۸۹", unit: "آزمودن نتیجه‌ی malloc",
+      modes: ["تابع malloc: NULL برگردان", "تابع ckalloc: بیازما و abort کن"], tech: "crash",
+      sites: function (n, m) { return m ? 0 : n; }, central: function (m) { return m ? 1 : 0; }, centralText: "یک جا: ckalloc",
+      txt: ["هر caller باید نتیجه را بیازماید و اگر یکی فراموش کند، null pointer dereference مشکل اصلی را استتار می‌کند (ص. ۸۸).", "برنامه فقط ckalloc را صدا می‌زند و ckalloc در کمبود حافظه با پیام خطا abort می‌کند (ص. ۸۹)."] }
+  ];
+  var DEF = { ex: "unset", mode: 0, n: 6, need: false }, view = Object.assign({}, DEF), tour, msg, kind;
+  function at(o) { return function () { view = Object.assign({}, DEF, o); }; }
+  function cur() { return EX.filter(function (e) { return e.id === view.ex; })[0]; }
+  function render() {
+    var e = cur(), sites = e.sites(view.n, view.mode), cen = e.central(view.mode);
+    document.getElementById("st").textContent = e.name + " (" + e.pages + ") · " + (view.mode ? e.tech : "پرتاب خطا");
+    var box = Kit.clear(document.getElementById("callers"));
+    var per = e.id === "web" ? 2 : 1;
+    for (var i = 1; i <= view.n; i++) {
+      var h = !view.mode;
+      box.appendChild(Kit.el("div", { class: "caller" + (h ? " h" : "") }, Kit.el("b", null, "caller " + i), h ? "✗ " + (per === 2 ? "دو handler" : "یک handler") : "✓ بی handler"));
+    }
+    var c = Kit.clear(document.getElementById("central"));
+    c.appendChild(Kit.el("div", { class: "central" + (cen ? "" : " none") }, cen ? "● " + e.centralText : "— " + e.centralText));
+    document.getElementById("note").textContent = e.txt[view.mode];
+    var w = Kit.clear(document.getElementById("warn")), over = view.mode && view.need;
+    if (over) w.appendChild(Kit.el("p", { class: "warn", role: "status" }, "✗ زیاده‌روی: caller به این اطلاعات نیاز دارد، ولی ماژول آن را پنهان کرده است؛ کتاب می‌گوید چیز مهم باید دیده شود (صص. ۸۹–۹۰)."));
+    kind = over ? "bad" : view.mode ? "ok" : "warn";
+    msg = e.name + ": " + (view.mode ? (sites === 0 ? "هیچ callerای handler لازم ندارد" + (cen ? " و اداره در یک جای مرکزی است." : ".") : "") : sites + " جا در callerها باید خطا را اداره کنند.") + (over ? " ولی اطلاعات لازم پنهان شده است." : "");
+    var St = Kit.clear(document.getElementById("stats"));
+    [["handler در callerها", sites, sites > 0 ? "bad" : "ok"], ["اداره در یک جای مرکزی", cen, null], ["شمار callerها", view.n, null]].forEach(function (x) {
+      St.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + (x[2] || "") }, String(x[1])))); });
+    exSel.value = view.ex; modeSel.value = String(view.mode); nSel.value = String(view.n); need.checked = view.need;
+  }
+  function tw(f) { return function () { f(); render(); tour.free(msg, kind); }; }
+  var exSel = document.getElementById("ex"), modeSel = document.getElementById("mode"), nSel = document.getElementById("n"), need = document.getElementById("need");
+  EX.forEach(function (e) { exSel.appendChild(Kit.el("option", { value: e.id }, e.name)); });
+  [3, 6, 12].forEach(function (k) { nSel.appendChild(Kit.el("option", { value: String(k) }, String(k))); });
+  function fillModes() { Kit.clear(modeSel); cur().modes.forEach(function (m, i) { modeSel.appendChild(Kit.el("option", { value: String(i) }, m)); }); }
+  exSel.addEventListener("change", tw(function () { view.ex = exSel.value; view.mode = 0; fillModes(); }));
+  modeSel.addEventListener("change", tw(function () { view.mode = +modeSel.value; }));
+  nSel.addEventListener("change", tw(function () { view.n = +nSel.value; }));
+  need.addEventListener("change", tw(function () { view.need = need.checked; }));
+  fillModes();
+  var origRender = render; render = function () { fillModes(); origRender(); };
+
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at({}), render: render, interval: 8000,
+    intro: "درس فصل ۱۰: شمار جاهایی را که exception باید اداره شود کم کنید (ص. ۷۷). شش مثال کتاب، شمار callerها و معیار «جای اداره» را این صحنه فرض کرده است.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید: مثال و رویکرد و شمار callerها را عوض کنید.",
+    steps: [
+      { kind: "warn", run: at({ ex: "unset", mode: 0 }), say: "unset در Tcl خطا می‌داد: هر کسی که state موقت را پاک می‌کند باید catch بگذارد، شش caller یعنی شش handler (ص. ۸۰)." },
+      { kind: "ok", run: at({ ex: "unset", mode: 1 }), say: "تعریف دوباره: «تضمین کن متغیر نیست». حالا هیچ handlerای لازم نیست (ص. ۸۱)." },
+      { kind: "ok", run: at({ ex: "substring", mode: 1 }), say: "substring بی‌خطا هم همین است: نویسه‌های هم‌پوشان با بازه را برمی‌گرداند و ۵ تا ۱۰ خط گرد کردن اندیس در هر caller حذف می‌شود (ص. ۸۲)." },
+      { kind: "warn", run: at({ ex: "web", mode: 0, n: 6 }), say: "Web server با شکل ۱۰.۱: هر handler دو پارامتر می‌خواهد، پس شش handler یعنی دوازده try/catch که همه یک کار می‌کنند (ص. ۸۴)." },
+      { kind: "ok", run: at({ ex: "web", mode: 1, n: 6 }), say: "شکل ۱۰.۲: یک catch در dispatcher. شمار handlerها در callerها صفر و یک جای مرکزی (صص. ۸۵–۸۶)." },
+      { kind: "bad", run: at({ ex: "nfs", mode: 1, need: true }), say: "اما اگر caller واقعاً به اطلاعات نیاز دارد، پنهان کردن آن زیاده‌روی است: ماژول شبکه‌ی دانشجویی همه‌ی خطاها را خورد و برنامه‌ها نمی‌دانستند پیام گم شده (صص. ۸۹–۹۰)." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "تعریف دوباره‌ی unset در Tcl چه بود؟",
+      options: ["unset متغیر را حذف کند و اگر نبود خطا بدهد", "unset تضمین کند متغیر دیگر وجود ندارد", "unset همیشه یک warning چاپ کند"], answer: 1,
+      explain: "صفحه‌ی ۸۱." },
+    { q: "در Web server کدام نسخه از شکل‌های ۱۰.۱ و ۱۰.۲ یک handler دارد؟",
+      options: ["شکل ۱۰.۱", "شکل ۱۰.۲", "هیچ‌کدام"], answer: 1,
+      explain: "صفحه‌های ۸۵ و ۸۶: exception تا dispatcher بالا می‌رود و یک handler همه را می‌گیرد." },
+    { q: "چه وقت mask کردن یا حذف کردن خطا زیاده‌روی است؟",
+      options: ["وقتی اطلاعات خطا بیرون از ماژول لازم است", "وقتی خطا نادر است", "وقتی ماژول عمیق می‌شود"], answer: 0,
+      explain: "صفحه‌های ۸۹ و ۹۰." }
+  ]);
+})();
+</script>
+</body>
+</html>

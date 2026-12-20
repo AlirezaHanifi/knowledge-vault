@@ -9,7 +9,7 @@ The vault's first rule is never to fabricate book content. Fluent paraphrase is 
 
 ## Steps
 
-1. **Get the text once:** `python3 scripts/pdf.py text content/books/<slug>/book.pdf /tmp/book.txt` (the page offset is in the book README's `source_file`).
+1. **Get the text once:** `python3 scripts/pdf.py text content/books/<slug>/book.pdf /tmp/book.txt` (the page offset is in the book README's `source_file`). For an EPUB source use `python3 scripts/pdf.py epub content/books/<slug>/book.epub /tmp/book.txt` and `--offset 1`.
 2. **List the checkable claims** in what you wrote: numbers and units, example values and names, named systems and papers, figure/table numbers, quotations, and every page reference.
 3. **Search them**, restricted to the chapter's printed page range:
 

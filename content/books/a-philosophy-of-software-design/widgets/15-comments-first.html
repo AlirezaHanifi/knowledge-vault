@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طراحی یک class با comment اول</title>
+<meta name="description" content="class کوچکی را به ترتیب کتاب طراحی کنید: comment خود class، بعد interface و signature متدها، بعد متغیر instance، و در آخر بدنه‌ها. در هر گام ببینید comment چه چیزی را درباره‌ی طراحی لو می‌دهد و red flag «Hard to Describe» کجا روشن می‌شود. تصویری از فصل ۱۵ کتاب A Philosophy of Software Design.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .cf-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  .cf-code { margin: 0; padding: 6px 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: .8rem; line-height: 1.3; overflow: hidden; white-space: pre-wrap; }
+  .cf-code .cm { color: var(--ink-3); }
+  .cf-code .cur { background: var(--accent-soft); }
+  .cf-code .badl { background: var(--bad-soft); }
+  .cf-side { display: grid; gap: 8px; font-size: .88rem; }
+  .cf-box { border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 8px 10px; background: var(--surface-2); }
+  .cf-box.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .cf-box.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .cf-box b { display: block; margin-bottom: 2px; }
+  .cf-steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 6px; padding: 0; list-style: none; font-size: .8rem; line-height: 1.3; }
+  .cf-steps li { padding: 1px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); }
+  .cf-steps li.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight: 650; }
+  .cf-steps li.off { opacity: .55; }
+  .sim-stage:has(.stage-tweak:not([hidden])) .cf-code { font-size: .74rem; line-height: 1.22; }
+  .sim-stage:has(.stage-tweak:not([hidden])) .cf-grid { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+  .cf-pick { display: grid; gap: 4px; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">فلسفه‌ی طراحی نرم‌افزار</a><span aria-hidden="true">/</span>
+      <a href="../chapters/15-write-the-comments-first.html">فصل ۱۵</a><span aria-hidden="true">/</span>
+      <span aria-current="page">comment اول</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>طراحی یک class با comment اول</h1>
+      <p class="lede">comment را پیش از کد بنویسید و ببینید چه چیزی را لو می‌دهد: comment کوتاه و کامل یعنی abstraction جا افتاده، و comment بلند red flag «Hard to Describe» است.</p>
+      <p class="source-note">تصویری از فصل ۱۵ (صص. ۱۳۲–۱۳۴): ترتیب کار در بخش ۱۵.۲ و red flag در بخش ۱۵.۳. class <code>Deduplicator</code> و نسخه‌های «ساده» و «طولانی» هر comment مثال ساختگی خود vault است و در کتاب نیست، و نمایش بدنه‌ها یک ساده‌سازی است. پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <ol class="cf-steps" id="steps"></ol>
+        <div class="cf-grid">
+          <pre class="cf-code" id="code" dir="ltr" lang="en"></pre>
+          <div class="cf-side" id="side"></div>
+        </div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group"><p class="field-head">مرحله‌ای که تا آن پیش رفته‌اید</p><div id="stageSel"></div></div>
+        <div class="tweak-group"><p class="field-head">comment class</p><div id="p1"></div></div>
+        <div class="tweak-group"><p class="field-head">comment متد</p><div id="p2"></div></div>
+        <div class="tweak-group"><p class="field-head">comment متغیر</p><div id="p3"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>comment ساده و کامل</strong> یعنی جوهر چیز پیدا شده؛ کتاب می‌گوید باید این را زود بکنید وگرنه فقط کد هک می‌کنید (ص. ۱۳۳).</li>
+      <li><strong>comment بلند برای متد</strong> یعنی comment باید پیاده‌سازی را بازگو کند و متد سطحی است (ص. ۱۳۳).</li>
+      <li><strong>comment بلند برای متغیر</strong> یعنی شاید تجزیه‌ی متغیرها را درست انتخاب نکرده‌اید (ص. ۱۳۳).</li>
+      <li><strong>متد تازه‌ای که حین نوشتن بدنه کشف می‌شود</strong> باز هم اول comment می‌گیرد (ص. ۱۳۲).</li>
+    </ul>
+
+    <h2>فهم خودتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/15-write-the-comments-first.html"><small>درس</small>فصل ۱۵: اول comment را بنویسید</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var DEF = { stage: 1, d: { 1: "good", 2: "good", 3: "good" } };
+  var view = { stage: 1, d: { 1: "good", 2: "good", 3: "good" } }, tour, msg, kind, seg = {};
+  var STAGES = ["comment class", "متدها", "متغیر", "بدنه‌ها"];
+
+  var DRAFT = {
+    1: {
+      good: ['"""Keeps one row per key: the one with the newest updated_at."""'],
+      bad: ['"""Dedup for both sources. Rows with the same key collapse to one,', 'but for source B a null key is dropped and for source A it is kept,', 'and equal updated_at values are broken by load order unless', 'the batch was replayed."""']
+    },
+    2: {
+      good: ['def add(self, row: dict) -> None:', '    """Offers a row. It replaces the stored row with the same key', '    only if its updated_at is newer. The row must have a key."""', '', 'def rows(self) -> list[dict]:', '    """Returns the surviving rows, one per key."""'],
+      bad: ['def process(self, rows, mode="latest", source=None, strict=False):', '    """Runs the dedup. mode "latest" keeps the newest row, "first" the', '    oldest. source picks null-key handling. strict raises on bad rows,', '    otherwise they are skipped and counted in self.stats. Returns a', '    list, or a dict when mode is "first" and source is given."""']
+    },
+    3: {
+      good: ['_latest: dict  # key -> newest row seen so far'],
+      bad: ['_state: dict  # key -> row; or (row, n_dupes) once a key repeats;', '             # or None once a delete marker arrives; reset by rows()']
+    }
+  };
+  var WHY = {
+    1: { good: ["comment class کوتاه و کامل است", "یک جمله کار class را می‌گوید. جوهر پیدا شده و می‌شود به مرحله‌ی بعد رفت (ص. ۱۳۳)."],
+         bad: ["red flag: Hard to Describe", "comment فهرستی از استثناهاست، چون class دو کار را قاطی کرده: قاعده‌ی dedup و پاک‌سازی ویژه‌ی هر منبع. توصیف سخت یعنی abstraction درست نیست (ص. ۱۳۳)."] },
+    2: { good: ["interface ساده و کامل است", "comment هر متد همه‌ی اطلاعات لازم برای صدا زدنش را می‌دهد و کوتاه است؛ یعنی interface ساده است (ص. ۱۳۳)."],
+         bad: ["red flag: Hard to Describe، متد سطحی", "comment باید همه‌ی ویژگی‌های اصلی پیاده‌سازی را بازگو کند. کتاب می‌گوید در این حالت متد سطحی است (ص. ۱۳۳)."] },
+    3: { good: ["comment متغیر یک خط است", "جوهر متغیر در یک خط می‌گنجد، پس تجزیه‌ی داده درست انتخاب شده (ص. ۱۳۳)."],
+         bad: ["red flag: متغیر بلند توصیف می‌شود", "اگر برای توصیف کامل یک متغیر comment بلند لازم باشد، شاید تجزیه‌ی متغیرها را درست انتخاب نکرده‌اید (ص. ۱۳۳)."] }
+  };
+
+  function words(arr) { return arr.join(" ").replace(/[#"\->:=_,.()\[\]]/g, " ").split(/\s+/).filter(Boolean).length; }
+  function anyBad() { return view.d[1] === "bad" || view.d[2] === "bad" || view.d[3] === "bad"; }
+  function esc(s) { return s; }
+  function line(text, cls) { return Kit.el("span", { class: cls || "" }, text + "\n"); }
+
+  function render() {
+    var code = Kit.clear(document.getElementById("code"));
+    function add(arr, cls) { arr.forEach(function (t) { code.appendChild(line(t, cls)); }); }
+    var s = view.stage, d = view.d;
+    function mark(n) { return n === s ? (d[n] === "bad" ? "badl" : "cur") : ""; }
+    code.appendChild(line("class Deduplicator:"));
+    var c1 = DRAFT[1][d[1]].map(function (t) { return "    " + t; });
+    add(c1, mark(1));
+    code.appendChild(line(""));
+    if (s >= 3) { add(DRAFT[3][d[3]].map(function (t) { return "    " + t; }), mark(3)); code.appendChild(line("")); }
+    if (s >= 2) { add(DRAFT[2][d[2]].map(function (t) { return "    " + t; }), mark(2)); }
+    else code.appendChild(line("    ...  # methods: not designed yet", "cm"));
+    if (s >= 4) {
+      code.appendChild(line(""));
+      if (anyBad()) {
+        add(["    # body: has to keep every promise the comments made:", "    # modes, sources, strict handling, replay rules ..."], "badl");
+      } else {
+        add(["    def add(self, row):", "        old = self._latest.get(row[\"key\"])", "        if old is None or self._is_newer(row, old):", "            self._latest[row[\"key\"]] = row", "", "    def _is_newer(self, a, b):", "        \"\"\"True if a is later than b by updated_at; a tie is not newer.\"\"\"", "        return a[\"updated_at\"] > b[\"updated_at\"]"], "cur");
+      }
+    }
+    var st = Kit.clear(document.getElementById("steps"));
+    STAGES.forEach(function (n, k) { st.appendChild(Kit.el("li", { class: k + 1 === s ? "on" : k + 1 > s ? "off" : "" }, (k + 1) + ". " + n)); });
+
+    var side = Kit.clear(document.getElementById("side"));
+    var tot = words([].concat(s >= 1 ? DRAFT[1][d[1]] : [], s >= 2 ? DRAFT[2][d[2]] : [], s >= 3 ? DRAFT[3][d[3]] : []));
+    var flags = 0, notes = [];
+    for (var k = 1; k <= Math.min(s, 3); k++) { if (d[k] === "bad") flags++; }
+    if (s <= 3) {
+      var w = WHY[s][d[s]];
+      side.appendChild(Kit.el("div", { class: "cf-box " + (d[s] === "bad" ? "bad" : "ok") }, Kit.el("b", null, (d[s] === "bad" ? "✗ " : "✓ ") + w[0]), w[1]));
+      kind = d[s] === "bad" ? "bad" : "ok";
+    } else {
+      side.appendChild(Kit.el("div", { class: "cf-box " + (anyBad() ? "bad" : "ok") }, Kit.el("b", null, anyBad() ? "✗ بدنه همه‌ی وعده‌های comment را اجرا می‌کند" : "✓ بدنه‌ها کوتاه‌اند و comment هم‌زمان کامل شد"),
+        anyBad() ? "هر استثنایی که comment لو داد، حالا در بدنه شاخه‌ی تازه است؛ ریشه‌ی مشکل در طراحی بود و نه در کد (ص. ۱۳۳)." : "هنگام نوشتن بدنه، متد کمکی تازه‌ی _is_newer لازم شد و comment interface آن پیش از بدنه نوشته شد. وقتی کد تمام شد، comment هم تمام است (ص. ۱۳۲)."));
+      kind = anyBad() ? "bad" : "ok";
+    }
+    side.appendChild(Kit.el("div", { class: "cf-box" }, Kit.el("b", null, "ترتیب کتاب"), "comment class، بعد interface و signature متدها، بعد متغیرها، آخر بدنه‌ها (ص. ۱۳۲)."));
+    var sv = Kit.clear(document.getElementById("stats"));
+    [["مرحله", s + " از ۴", ""], ["کلمه‌های comment", tot, tot > 45 ? "bad" : "ok"], ["red flag", flags, flags ? "bad" : "ok"]].forEach(function (x) {
+      sv.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + x[2] }, String(x[1])))); });
+    msg = (s <= 3 ? "مرحله‌ی " + STAGES[s - 1] + ": " + WHY[s][d[s]][0] + ". " : "مرحله‌ی بدنه‌ها: ") + (s === 4 ? (anyBad() ? "بدنه باید همه‌ی وعده‌ها را پیاده کند." : "comment و کد با هم تمام شدند.") : "");
+    seg.stage.set(String(s)); [1, 2, 3].forEach(function (n) { seg[n].set(d[n]); });
+  }
+
+  function mk(n, id) {
+    seg[n] = Kit.segmented({ label: "نسخه‌ی comment " + n, value: "good", options: [{ value: "good", label: "ساده" }, { value: "bad", label: "طولانی" }],
+      onChange: function (v) { view.d[n] = v; render(); tour.free(msg, kind); } });
+    document.getElementById(id).appendChild(seg[n].element);
+  }
+  seg.stage = Kit.segmented({ label: "مرحله", value: "1", options: [{ value: "1", label: "۱" }, { value: "2", label: "۲" }, { value: "3", label: "۳" }, { value: "4", label: "۴" }],
+    onChange: function (v) { view.stage = +v; render(); tour.free(msg, kind); } });
+  document.getElementById("stageSel").appendChild(seg.stage.element);
+  mk(1, "p1"); mk(2, "p2"); mk(3, "p3");
+
+  function at(st, d) { return function () { view = { stage: st, d: Object.assign({ 1: "good", 2: "good", 3: "good" }, d || {}) }; }; }
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at(1), render: render, interval: 8000,
+    intro: "چهار مرحله‌ی کتاب برای class تازه: comment class، متدها، متغیر، بدنه‌ها (ص. ۱۳۲). مثال ساختگی vault است.",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و برای هر مرحله comment ساده یا طولانی بگذارید.",
+    steps: [
+      { kind: "ok", run: at(1), say: "مرحله‌ی ۱: comment خود class. یک جمله کافی است، پس جوهر class روشن است (صص. ۱۳۲–۱۳۳)." },
+      { kind: "bad", run: at(2, { 2: "bad" }), say: "مرحله‌ی ۲، نسخه‌ی بد: comment متد باید همه‌ی حالت‌های پیاده‌سازی را بگوید. red flag «Hard to Describe» و متد سطحی (ص. ۱۳۳)." },
+      { kind: "ok", run: at(2), say: "همان مرحله پس از بازطراحی: دو متد کوچک که هر کدام را می‌شود در دو جمله گفت. هنوز بدنه‌ای نوشته نشده و طراحی درست شد (ص. ۱۳۲)." },
+      { kind: "bad", run: at(3, { 3: "bad" }), say: "مرحله‌ی ۳، نسخه‌ی بد: برای متغیر comment بلند لازم است؛ شاید تجزیه‌ی متغیرها را درست انتخاب نکرده‌ایم (ص. ۱۳۳)." },
+      { kind: "ok", run: at(3), say: "با یک dict از کلید به جدیدترین ردیف، comment متغیر یک خط است (ص. ۱۳۳)." },
+      { kind: "ok", run: at(4), say: "مرحله‌ی ۴: بدنه‌ها کوتاه‌اند. متد کمکی تازه‌ی _is_newer اول comment گرفت. وقتی کد تمام شد، comment هم تمام است (ص. ۱۳۲)." }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "در ترتیب کتاب، comment متغیرهای instance کِی نوشته می‌شود؟",
+      options: ["بعد از comment متدهای مهم و پیش از بدنه‌ها", "بعد از تمام شدن بدنه‌ها", "پیش از comment خود class"], answer: 0,
+      explain: "صفحه‌ی ۱۳۲." },
+    { q: "اگر برای متدی comment بلند لازم است که پیاده‌سازی را بازگو کند، نتیجه چیست؟",
+      options: ["comment خوب و کامل است", "متد سطحی است و red flag «Hard to Describe» روشن می‌شود", "باید comment را بعد از کد نوشت"], answer: 1,
+      explain: "صفحه‌ی ۱۳۳." },
+    { q: "متدی تازه هنگام نوشتن بدنه لازم شد. comment آن کِی نوشته می‌شود؟",
+      options: ["پیش از بدنه‌ی همان متد", "بعد از commit", "هرگز؛ نام متد کافی است"], answer: 0,
+      explain: "صفحه‌ی ۱۳۲." }
+  ]);
+})();
+</script>
+</body>
+</html>

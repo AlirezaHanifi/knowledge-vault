@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pass-through در لایه‌ها</title>
+<meta name="description" content="متغیر cert را از main تا m3 پایین بفرستید و راه‌های کتاب را بسنجید: pass-through، شیء مشترک، متغیر سراسری و context object؛ با افزودن متغیر تازه ببینید کدام متدها باید عوض شوند. شکل ۷.۱ و decorator هم هست. تصویری از فصل ۷ کتاب A Philosophy of Software Design.">
+<link rel="stylesheet" href="../../../../assets/kit.css">
+<style>
+  .chain { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .lay { border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 8px; background: var(--surface-2); min-width: 0; min-height: 84px; }
+  .lay b { display: block; font-family: var(--mono); direction: ltr; unicode-bidi: isolate; text-align: left; font-size: .9rem; }
+  .lay .sig { font-family: var(--mono); font-size: .74rem; direction: ltr; unicode-bidi: isolate; text-align: left; margin: 4px 0; overflow-wrap: anywhere; }
+  .lay small { display: block; color: var(--ink-2); font-size: .8rem; }
+  .lay.pt { border-color: var(--bad); background: var(--bad-soft); }
+  .lay.home { border-color: var(--accent); background: var(--accent-soft); }
+  .lay.edit { outline: 2px dashed var(--bad); }
+  .extra { margin-top: 10px; border: 1.5px dashed var(--line-strong); border-radius: var(--radius-sm); padding: 8px 10px; background: var(--surface); font-size: .86rem; min-height: 56px; }
+  .extra .fld { font-family: var(--mono); font-size: .8rem; direction: ltr; unicode-bidi: isolate; display: inline-block; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0 7px; margin: 2px 3px 2px 0; background: var(--surface-2); }
+  .extra .fld.nw { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+  .note { margin: 8px 0 0; font-size: .85rem; color: var(--ink-2); }
+  .cls { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+  .cls > b { font-family: var(--mono); min-width: 2.4em; direction: ltr; }
+  .sg { display: inline-block; min-width: 3.2em; text-align: center; border: 1.5px solid var(--line-strong); border-radius: 6px; padding: 3px 8px; background: var(--surface-2); font-size: .95rem; }
+  .sg.pt { border-color: var(--bad); background: var(--bad-soft); text-decoration: underline wavy var(--bad); }
+  .sg.call { border-style: dashed; }
+  .box { border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 6px 10px; margin-bottom: 8px; background: var(--surface-2); }
+  .dtable { width: 100%; font-size: .88rem; border-collapse: collapse; } .dtable td, .dtable th { padding: 4px 8px; border-top: 1px solid var(--line); text-align: start; }
+  .field-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body class="stage-page">
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
+      <a href="../index.html">APOSD</a><span aria-hidden="true">/</span>
+      <a href="../chapters/07-different-layer-different-abstraction.html">فصل ۷</a><span aria-hidden="true">/</span>
+      <span aria-current="page">pass-through در لایه‌ها</span>
+    </nav>
+    <span data-kit-theme></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="stage-screen">
+    <header class="stage-head">
+      <h1>pass-through در لایه‌ها</h1>
+      <p class="lede">اگر لایه‌ها abstraction یکسان داشته باشند، چیزی از یکی به دیگری فقط «رد می‌شود». متغیر <code>cert</code> را از <code>main</code> تا <code>m3</code> بفرستید، راه‌های کتاب را بسنجید و ببینید با متغیر تازه کدام متدها عوض می‌شوند.</p>
+      <p class="source-note">تصویری از بخش‌های ۷.۱ و ۷.۳ تا ۷.۵ (صص. ۵۲–۵۹): شکل ۷.۱ برای pass-through method، شکل ۷.۲ برای pass-through variable و ۷.۳ برای decorator. متغیر تازه‌ی <code>timeout</code> و شمارش‌ها و مدل decorator با n متد مال vault است؛ کتاب درباره‌ی decorator فقط می‌گوید boilerplate زیاد برای functionality کم می‌آورد (ص. ۵۵). پیاده‌سازی مال خود vault است.</p>
+    </header>
+
+    <div class="sim-stage">
+      <div class="stage-caption" id="caption"></div>
+      <div class="stage-scene">
+        <div id="scene"></div>
+      </div>
+      <aside class="stage-side">
+        <div class="panel">
+          <p class="panel-title">شمارنده‌ها</p>
+          <div class="stats" id="stats"></div>
+        </div>
+      </aside>
+      <div class="stage-bar" id="bar"></div>
+      <div class="stage-tweak" id="tweak">
+        <div class="tweak-group" id="g-topic"></div>
+        <div class="tweak-group" id="g-mode"></div>
+        <div class="tweak-group" id="g-new"><label class="field-row"><input type="checkbox" id="newvar"> متغیر تازه‌ی <code>timeout</code> هم لازم شود</label></div>
+        <div class="tweak-group" id="g-fig"></div>
+        <div class="tweak-group" id="g-n"></div>
+        <div class="tweak-group" id="g-merge"><label class="field-row"><input type="checkbox" id="merge"> functionality تازه را به کلاس اصلی بیفزایید و decorator نسازید</label></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage-more">
+    <h2>به چه چیزی دقت کنید</h2>
+    <ul class="notice-list">
+      <li><strong>در حالت pass-through</strong> متدهای <code>m1</code> و <code>m2</code> از <code>cert</code> خبر دارند و آن را به کار نمی‌برند؛ با متغیر تازه هر دو باید عوض شوند (ص. ۵۷).</li>
+      <li><strong>هر راه بدی خودش را دارد:</strong> شیء مشترک شاید خودش pass-through باشد، متغیر سراسری دو نمونه‌ی مستقل را در یک process ناممکن می‌کند، و context ممکن است به کیسه‌ی داده بدل شود (صص. ۵۷–۵۹).</li>
+      <li><strong>در شکل ۷.۱</strong> pass-through methodها با بازتوزیع یا merge یا در دسترس گذاشتن کلاس پایین از بین می‌روند؛ شمار متدهای interface هم کم می‌شود (ص. ۵۳).</li>
+      <li><strong>decorator</strong> با هر متد کلاس زیرین یک pass-through می‌سازد؛ merge این را نمی‌کند (صص. ۵۵–۵۶).</li>
+    </ul>
+
+    <h2>فهم خودتان را بسنجید</h2>
+    <div id="quiz"></div>
+
+    <h2 class="no-embed">مرتبط</h2>
+    <ul class="related no-embed">
+      <li><a href="../chapters/07-different-layer-different-abstraction.html"><small>درس</small>فصل ۷: لایه‌ی دیگر، abstraction دیگر</a></li>
+    </ul>
+    <p class="footer">شبیه‌سازی Knowledge Vault · پیاده‌سازی مال خود vault است · کلیدها: <kbd>Space</kbd> پخش و توقف، <kbd>←</kbd> و <kbd>→</kbd> قدم بعد و قبل، <kbd>R</kbd> از اول.</p>
+  </section>
+</main>
+
+<script src="../../../../assets/kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var DEF = { topic: "var", mode: "a", newvar: false, fig: "a", n: 6, merge: false }, S = Object.assign({}, DEF), tour, msg, kind, ctl = {};
+  function at(o) { return function () { S = Object.assign({}, DEF, o); }; }
+  var MODES = [["a", "(الف) pass-through"], ["b", "(ب) شیء مشترک"], ["c", "(ج) متغیر سراسری"], ["d", "(د) context object"]];
+  var METHODS = ["main", "m1", "m2", "m3"];
+  // Figure 7.1: which signatures each class holds, and which the callers invoke on each class.
+  var G = { "□": "□", "★": "★", "●": "●", "⬟": "⬟", "✶": "✶" };
+  var FIG = {
+    a: { c1: ["□", "★", "●", "⬟"], c2: ["★", "●", "⬟", "✶"], calls1: ["□", "★", "●", "⬟"], calls2: ["✶"], name: "(الف) سه pass-through" },
+    b: { c1: ["□"], c2: ["★", "●", "⬟", "✶"], calls1: ["□"], calls2: ["★", "●", "⬟", "✶"], name: "(ب) فراخواننده‌ها مستقیم به C2" },
+    c: { c1: ["□", "★"], c2: ["●", "⬟", "✶"], calls1: ["□", "★"], calls2: ["●", "⬟", "✶"], name: "(ج) بازتوزیع" },
+    d: { c1: ["□", "★", "●", "⬟", "✶"], c2: [], calls1: ["□", "★", "●", "⬟", "✶"], calls2: [], name: "(د) merge" }
+  };
+  function sig(name) {
+    var tail = S.newvar && S.mode === "a" ? ", timeout" : "";
+    if (name === "main") return "main(argc, argv)";
+    if (S.mode === "a") return name + "(…, cert" + tail + ", …)" + (name === "m3" ? " { openSocket(cert) }" : "");
+    if (name === "m3") return "m3(…) { openSocket(" + ({ b: "obj.cert", c: "cert", d: "context.cert" }[S.mode]) + ") }";
+    return name + "(…)";
+  }
+  function drawVar() {
+    var sc = document.getElementById("scene"), row = Kit.el("div", { class: "chain" });
+    METHODS.forEach(function (m) {
+      var pt = S.mode === "a" && (m === "m1" || m === "m2"), edit = S.newvar && S.mode === "a" && m !== "main";
+      var cls = "lay" + (pt ? " pt" : m === "m3" ? " home" : "") + (edit && pt ? " edit" : "");
+      var tag = m === "main" ? "فقط مقدار را می‌دهد" : m === "m3" ? "تنها کسی که واقعاً به cert نیاز دارد" : pt ? "✗ cert را می‌داند و به کار نمی‌برد" : "✓ از cert بی‌خبر";
+      row.appendChild(Kit.el("div", { class: cls }, Kit.el("b", null, m), Kit.el("div", { class: "sig" }, sig(m)), Kit.el("small", null, tag)));
+    });
+    var ex = Kit.el("div", { class: "extra" });
+    function fld(t, nw) { return Kit.el("span", { class: "fld" + (nw ? " nw" : "") }, t); }
+    var note = "";
+    if (S.mode === "a") { ex.appendChild(Kit.el("span", null, "هیچ شیء مشترکی نیست؛ cert فقط در signatureها حرکت می‌کند.")); note = "هر متد میانی باید از وجود cert خبر داشته باشد، حتی وقتی نیازی ندارد (ص. ۵۷)."; }
+    if (S.mode === "b") { ex.appendChild(Kit.el("span", null, "شیء مشترک بین main و m3: ")); ["x", "y", "cert"].forEach(function (f) { ex.appendChild(fld(f)); }); if (S.newvar) ex.appendChild(fld("timeout", true)); note = "اگر چنین شیئی هست، شاید خودش pass-through باشد: m3 چطور به آن رسیده؟ (ص. ۵۷)"; }
+    if (S.mode === "c") { ex.appendChild(Kit.el("span", null, "متغیر سراسری: ")); ex.appendChild(fld("cert")); if (S.newvar) ex.appendChild(fld("timeout", true)); note = "لازم نیست چیزی از متدی به متد دیگر برود، ولی متغیر سراسری دو نمونه‌ی مستقل از سیستم را در یک process ناممکن می‌کند، و در تست اغلب لازم‌اند (ص. ۵۷)."; }
+    if (S.mode === "d") { ex.appendChild(Kit.el("span", null, "context object، یکی برای هر نمونه‌ی سیستم: ")); ["timeout", "metrics", "cert"].forEach(function (f) { ex.appendChild(fld(f)); }); if (S.newvar) ex.appendChild(fld("…", true)); note = "مرجع context در objectهای اصلی نگه داشته می‌شود و فقط در constructorها آرگومان صریح است؛ متغیر تازه فقط به خود context اضافه می‌شود (ص. ۵۹). بدی: ممکن است به کیسه‌ی داده بدل شود و thread-safety بخواهد، پس ترجیحاً immutable (ص. ۵۹)."; }
+    sc.appendChild(row); sc.appendChild(ex); sc.appendChild(Kit.el("p", { class: "note" }, note));
+  }
+  function drawMethod() {
+    var sc = document.getElementById("scene"), f = FIG[S.fig];
+    function sg(glyph, pt, call) { return Kit.el("span", { class: "sg" + (pt ? " pt" : "") + (call ? " call" : "") }, glyph); }
+    var box1 = Kit.el("div", { class: "box" }, Kit.el("div", { class: "cls" }, Kit.el("b", null, "C1"), f.c1.length ? f.c1.map(function (g) { return sg(g, f.c2.indexOf(g) >= 0); }) : Kit.el("small", null, "—")));
+    var box2 = Kit.el("div", { class: "box" }, Kit.el("div", { class: "cls" }, Kit.el("b", null, "C2"), f.c2.length ? f.c2.map(function (g) { return sg(g, false); }) : Kit.el("small", null, "کلاسی نمانده")));
+    var calls = Kit.el("div", { class: "box" },
+      Kit.el("div", { class: "cls" }, Kit.el("span", null, "فراخواننده‌ها در C1 صدا می‌زنند:"), f.calls1.map(function (g) { return sg(g, false, true); })),
+      f.c2.length ? Kit.el("div", { class: "cls" }, Kit.el("span", null, "فراخواننده‌ها در C2 صدا می‌زنند:"), f.calls2.length ? f.calls2.map(function (g) { return sg(g, false, true); }) : Kit.el("small", null, "—")) : null);
+    sc.appendChild(Kit.el("p", { class: "note" }, "شکل ۷.۱ " + f.name + ". هر نماد یک signature است؛ نماد زیرخط‌دار موج‌دار یعنی pass-through (ص. ۵۴)."));
+    sc.appendChild(calls); sc.appendChild(box1); if (f.c2.length) sc.appendChild(box2);
+  }
+  function drawDecor() {
+    var sc = document.getElementById("scene"), n = S.n;
+    var t = Kit.el("table", { class: "dtable" });
+    t.appendChild(Kit.el("tr", null, Kit.el("th", null, ""), Kit.el("th", null, "Window + ScrollableWindow"), Kit.el("th", null, "Window با نوار پیمایش")));
+    var d = S.merge ? { cls: 1, pt: 0, own: 1 } : { cls: 2, pt: n, own: 1 };
+    t.appendChild(Kit.el("tr", null, Kit.el("td", null, "کلاس‌ها"), Kit.el("td", { class: S.merge ? "" : "now" }, "۲"), Kit.el("td", null, "۱")));
+    t.appendChild(Kit.el("tr", null, Kit.el("td", null, "pass-through methodها"), Kit.el("td", null, String(n)), Kit.el("td", null, "۰")));
+    t.appendChild(Kit.el("tr", null, Kit.el("td", null, "functionality تازه"), Kit.el("td", null, "۱ (نوارهای پیمایش)"), Kit.el("td", null, "۱ (نوارهای پیمایش)")));
+    sc.appendChild(Kit.el("p", { class: "note" }, "مثال کتاب: Window پنجره‌ی ساده است و ScrollableWindow با افزودن نوار پیمایش آن را decorate می‌کند (ص. ۵۵). اینجا فرض می‌کنیم Window " + n + " متد عمومی دارد که decorator همه را باید برساند؛ این فرض مال vault است."));
+    sc.appendChild(t);
+    sc.appendChild(Kit.el("p", { class: "note" }, S.merge ? "افزودن به کلاس اصلی: هیچ boilerplate نیست. کتاب این را برای functionality نسبتاً عام یا مرتبط با کلاس پیشنهاد می‌کند (ص. ۵۵)، و نوار پیمایش را شاید حتی مستقل بشود ساخت (ص. ۵۶)." : "decorator برای هر متد کلاس زیرین یک متد pass-through می‌سازد تا API یکسان بماند، و کتاب می‌گوید decoratorها boilerplate زیاد برای functionality کم دارند (ص. ۵۵)."));
+    return d;
+  }
+  function render() {
+    var sc = Kit.clear(document.getElementById("scene")), stats, d;
+    if (S.topic === "var") {
+      drawVar();
+      var inter = S.mode === "a" ? 2 : 0, edits = S.newvar ? (S.mode === "a" ? 2 : 0) : 0;
+      stats = [["متدهای میانی که cert را می‌دانند", inter, inter ? "bad" : "ok"], ["signatureهای بی‌دلیل برای تغییر با متغیر تازه", S.newvar ? edits : "—", edits ? "bad" : ""], ["دو نمونه‌ی مستقل در یک process", S.mode === "c" ? "✗ نه" : "✓ بله", S.mode === "c" ? "bad" : "ok"]];
+      msg = ({ a: "pass-through: m1 و m2 از cert خبر دارند و به کارش نمی‌برند" + (S.newvar ? "؛ با متغیر تازه باید signature هر دو عوض شود." : "."), b: "شیء مشترک: m1 و m2 بی‌خبرند" + (S.newvar ? "، و متغیر تازه فقط به آن شیء می‌رود." : "؛ ولی m3 چطور به شیء رسیده؟"), c: "متغیر سراسری: متدها بی‌خبرند، ولی دو نمونه‌ی مستقل از سیستم در یک process تداخل می‌کنند.", d: "context object: متغیر تازه فقط به context اضافه می‌شود و هیچ متد میانی عوض نمی‌شود." })[S.mode];
+      kind = S.mode === "a" ? "bad" : S.mode === "c" ? "warn" : "ok";
+    } else if (S.topic === "method") {
+      drawMethod();
+      var f = FIG[S.fig], pts = f.c1.filter(function (g) { return f.c2.indexOf(g) >= 0; }).length, tot = f.c1.length + f.c2.length;
+      stats = [["pass-through methodها", pts, pts ? "bad" : "ok"], ["جمع signatureها در interfaceهای دو کلاس", tot, tot > 5 ? "bad" : "ok"], ["کلاس‌ها", f.c2.length ? 2 : 1, ""]];
+      msg = "شکل ۷.۱ " + f.name + ": " + pts + " pass-through، و " + tot + " signature در interfaceها." ; kind = pts ? "bad" : "ok";
+    } else {
+      d = drawDecor();
+      stats = [["pass-through methodها", S.merge ? 0 : S.n, S.merge ? "ok" : "bad"], ["کلاس‌ها", S.merge ? 1 : 2, ""], ["functionality تازه", 1, ""]];
+      msg = S.merge ? "بی decorator همان functionality تازه بی هیچ pass-through آمد." : "decorator برای هر یک از " + S.n + " متد کلاس زیرین یک pass-through ساخت و فقط یک functionality تازه آورد."; kind = S.merge ? "ok" : "warn";
+    }
+    var St = Kit.clear(document.getElementById("stats"));
+    stats.forEach(function (x) { St.appendChild(Kit.el("div", { class: "stat" }, Kit.el("span", { class: "stat-label" }, x[0]), Kit.el("span", { class: "stat-value mono " + (x[2] || "") }, String(x[1])))); });
+    ["topic", "mode", "new", "fig", "n", "merge"].forEach(function (g) { document.getElementById("g-" + g).hidden = !(g === "topic" || { mode: S.topic === "var", "new": S.topic === "var", fig: S.topic === "method", n: S.topic === "decor", merge: S.topic === "decor" }[g]); });
+    ctl.topic.set(S.topic); ctl.mode.set(S.mode); ctl.fig.set(S.fig); ctl.n.set(S.n);
+    document.getElementById("newvar").checked = S.newvar; document.getElementById("merge").checked = S.merge;
+  }
+  function tw(f) { return function (v) { f(v); render(); tour.free(msg, kind); }; }
+  ctl.topic = Kit.segmented({ label: "موضوع", value: S.topic, options: [{ value: "var", label: "pass-through variable (شکل ۷.۲)" }, { value: "method", label: "pass-through method (شکل ۷.۱)" }, { value: "decor", label: "decorator" }], onChange: tw(function (v) { S.topic = v; }) });
+  ctl.mode = Kit.segmented({ label: "راه‌حل", value: S.mode, options: MODES.map(function (m) { return { value: m[0], label: m[1] }; }), onChange: tw(function (v) { S.mode = v; }) });
+  ctl.fig = Kit.segmented({ label: "شکل ۷.۱", value: S.fig, options: ["a", "b", "c", "d"].map(function (k) { return { value: k, label: FIG[k].name }; }), onChange: tw(function (v) { S.fig = v; }) });
+  ctl.n = Kit.slider({ label: "شمار متدهای کلاس زیرین", min: 2, max: 10, step: 1, value: S.n, onInput: tw(function (v) { S.n = v; }) });
+  document.getElementById("g-topic").appendChild(ctl.topic.element); document.getElementById("g-mode").appendChild(ctl.mode.element);
+  document.getElementById("g-fig").appendChild(ctl.fig.element); document.getElementById("g-n").appendChild(ctl.n.element);
+  document.getElementById("newvar").addEventListener("change", function () { S.newvar = this.checked; render(); tour.free(msg, kind); });
+  document.getElementById("merge").addEventListener("change", function () { S.merge = this.checked; render(); tour.free(msg, kind); });
+
+  tour = Kit.tour({
+    captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
+    reset: at({}), render: render, interval: 8500,
+    intro: "مثال شکل ۷.۲: آرگومان خط فرمان certificate را می‌گوید و فقط m3 که socket باز می‌کند به آن نیاز دارد، ولی از main تا m3 در همه‌ی متدها می‌گذرد (ص. ۵۷).",
+    end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید: موضوع و راه‌حل را عوض کنید و متغیر تازه بیفزایید.",
+    steps: [
+      { kind: "bad", run: at({}), say: function () { return "(الف) cert از m1 و m2 می‌گذرد؛ هر دو از وجودش خبر دارند و به کارش نمی‌برند. کتاب این را پیچیدگی می‌داند (ص. ۵۷)."; } },
+      { kind: "bad", run: at({ newvar: true }), say: function () { return "متغیر تازه‌ای می‌آید، مثل پشتیبانی تازه از certificate: signature هر متد میانی باید عوض شود تا متغیر از همه‌ی مسیرها بگذرد (ص. ۵۷)."; } },
+      { kind: "ok", run: at({ mode: "b", newvar: true }), say: function () { return "(ب) اگر شیئی بین main و m3 مشترک است، cert را در آن بگذارید. m1 و m2 بی‌خبر می‌مانند؛ ولی m3 چطور به آن شیء رسیده، شاید خودش pass-through باشد (ص. ۵۷)."; } },
+      { kind: "warn", run: at({ mode: "c", newvar: true }), say: function () { return "(ج) متغیر سراسری: چیزی از متدی به متد دیگر نمی‌رود. ولی دو نمونه‌ی مستقل از سیستم در یک process ناممکن می‌شود، و در تست اغلب لازم‌اند (ص. ۵۷)."; } },
+      { kind: "ok", run: at({ mode: "d", newvar: true }), say: function () { return "(د) context object: متغیر تازه فقط به context اضافه می‌شود. بهترین راهی است که اوسترهوت یافته، ولی ایده‌آل نیست: ممکن است کیسه‌ی داده شود (ص. ۵۹)."; } },
+      { kind: "bad", run: at({ topic: "method", fig: "a" }), say: function () { return "شکل ۷.۱(الف): C1 سه pass-through دارد که فقط متد هم‌signature در C2 را صدا می‌زنند. interface بزرگ‌تر می‌شود، بی functionality تازه (ص. ۵۳)."; } },
+      { kind: "ok", run: at({ topic: "method", fig: "d" }), say: function () { return "اگر کلاس‌ها از هم جدا نمی‌شوند، merge (د) بهترین راه است؛ (ب) و (ج) هم pass-through را برمی‌دارند (ص. ۵۳)."; } },
+      { kind: "warn", run: at({ topic: "decor" }), say: function () { return "decorator هم API را در لایه‌ها تکرار می‌کند: برای هر متد کلاس زیرین یک pass-through. پیش از ساختنش merge با کلاس اصلی را بسنجید (صص. ۵۵–۵۶)."; } }
+    ]
+  });
+
+  Kit.quiz(document.getElementById("quiz"), [
+    { q: "کدام یک از راه‌های شکل ۷.۲ دو نمونه‌ی مستقل از سیستم را در یک process ناممکن می‌کند؟",
+      options: ["شیء مشترک", "متغیر سراسری", "context object"], answer: 1,
+      explain: "دسترسی‌ها به متغیرهای سراسری تداخل می‌کنند (ص. ۵۷)." },
+    { q: "در شکل ۷.۱ اگر کلاس‌ها نتوانند از هم جدا شوند، کتاب چه می‌گوید؟",
+      options: ["یک pass-through دیگر بیفزایید", "mergeشان بهترین راه است", "یک decorator بسازید"], answer: 1,
+      explain: "شکل ۷.۱(د) (ص. ۵۳)." },
+    { q: "چرا decoratorها اغلب shallow‌اند؟",
+      options: ["چون کند هستند", "چون boilerplate زیاد و pass-through methodهای زیاد برای functionality تازه‌ی کم دارند", "چون به interface کلاس نیاز ندارند"], answer: 1,
+      explain: "ص. ۵۵." }
+  ]);
+})();
+</script>
+</body>
+</html>

@@ -12,6 +12,17 @@
     python3 scripts/pdf.py figure content/books/<slug> --all             # re-render every figure in figures.tsv
     python3 scripts/pdf.py figure content/reports/<sector>/<co> 18-1 --page 18 --box … --pdf content/reports/<sector>/<co>/sources/X.pdf
 
+    python3 scripts/pdf.py epub BOOK.epub OUT.txt                # an EPUB with a print page map: text by printed page
+    python3 scripts/pdf.py figure content/books/<slug> 4.1 --page 23 --image OEBPS/img.jpg   # copy an EPUB's figure
+
+An EPUB source (`book.epub`) has no PDF, but if it carries the print edition's
+page map (page-map.xml or an EPUB 3 page-list), `epub` writes its text split
+at the printed page breaks: chunk 1 is the front matter and chunk N+1 is
+printed page N, so `find` takes `--offset 1` and every "PDF page" is a printed
+page + 1. It also prints the outline with printed pages and marks each image
+as `[image PATH]`, the path `figure --image` takes (the image is copied
+uncropped, as PNG; needs `sips` or ImageMagick).
+
 `--offset` is PDF page minus printed page (record it in the book README).
 In `find`, "a|b" matches either alternative; matching ignores case, line
 breaks and hyphenation. Printed results are the evidence for a page reference.
@@ -82,6 +93,99 @@ def find(txt: str, offset: int, pages: str | None, phrases: list[str]) -> int:
         missing += not hits
         print(f"{'OK' if hits else 'XX'}  {phrase}: {hits[:12]}{' …' if len(hits) > 12 else ''}")
     return 1 if missing else 0
+
+
+# ---------------------------------------------------------------- EPUB
+
+def epub(src: str, out: str) -> None:
+    import posixpath
+    import zipfile
+    z = zipfile.ZipFile(src)
+    names = set(z.namelist())
+    opf_path = re.search(r'full-path="([^"]+)"', z.read("META-INF/container.xml").decode()).group(1)
+    base = posixpath.dirname(opf_path)
+    full = lambda href: posixpath.normpath(posixpath.join(base, href)) if base else href
+    opf = z.read(opf_path).decode("utf-8")
+    items = {m.group(1): m.group(2) for m in
+             (re.search(r'id="([^"]+)"[^>]*href="([^"]+)"|href="([^"]+)"[^>]*id="([^"]+)"', t) for t in re.findall(r"<item\b[^>]*>", opf))
+             if m and m.group(1)}
+    spine = [full(items[i]) for i in re.findall(r'<itemref[^>]*idref="([^"]+)"', opf) if i in items]
+    doc, anchors, images = [], {}, 0
+    length = 0
+    for f in spine:
+        if not f.endswith(("html", "htm")) or f not in names:
+            continue
+        raw = z.read(f).decode("utf-8")
+        body = raw.split("<body", 1)[-1].split(">", 1)[-1].rsplit("</body>", 1)[0]
+        anchors[f] = length
+        pos = 0
+        for m in re.finditer(r"<[^>]+>", body):
+            piece = html.unescape(body[pos:m.start()]).replace("\n", " ")
+            tag = m.group(0)
+            idm = re.search(r'\bid="([^"]+)"', tag)
+            if idm:
+                anchors[f"{f}#{idm.group(1)}"] = length + len(piece)
+            im = re.search(r'<img[^>]*src="([^"]+)"', tag)
+            if im:
+                piece += f"[image {posixpath.normpath(posixpath.join(posixpath.dirname(f), im.group(1)))}]"
+                images += 1
+            if re.match(r"</(p|div|h\d|li|pre|tr|blockquote)>|<br", tag):
+                piece += "\n"
+            doc.append(piece); length += len(piece)
+            pos = m.end()
+        tail = html.unescape(body[pos:]) + "\n"
+        doc.append(tail); length += len(tail)
+    text_ = "".join(doc)
+    pagemap = next((n for n in names if n.endswith("page-map.xml")), None)
+    if pagemap:
+        pm_base = posixpath.dirname(pagemap)
+        pages = [(n, posixpath.normpath(posixpath.join(pm_base, h))) for n, h in
+                 re.findall(r'<page name="([^"]+)" href="([^"]+)"', z.read(pagemap).decode("utf-8"))]
+    else:
+        nav = next((full(h) for h in items.values() if "nav" in h), None)
+        navx = z.read(nav).decode("utf-8") if nav in names else ""
+        pl = re.search(r'epub:type="page-list".*?</nav>', navx, re.S)
+        pages = [(n, posixpath.normpath(posixpath.join(posixpath.dirname(nav), h))) for h, n in
+                 re.findall(r'href="([^"]+)"[^>]*>([^<]+)<', pl.group(0))] if pl else []
+    starts = {}
+    for name, href in pages:
+        if name.isdigit() and href in anchors:
+            starts.setdefault(int(name), anchors[href])
+    if not starts:
+        sys.exit("This EPUB has no print page map (page-map.xml or a page-list); cite its section headings instead.")
+    last = max(starts)
+    # Where the map gives several pages the same break (it lost the breaks between them),
+    # each of those pages gets the whole run's text, so `find` reports the run, not a guess.
+    group = {n: [m for m in range(1, last + 1) if starts.get(m) == starts.get(n)] for n in starts}
+    chunks = [text_[:min(starts.values())]]
+    for n in range(1, last + 1):
+        s0 = starts.get(n)
+        end = next((v for v in sorted(set(starts.values())) if s0 is not None and v > s0), len(text_))
+        chunks.append(text_[s0:end] if s0 is not None else "")
+    Path(out).write_text("\f".join(chunks), encoding="utf-8")
+    def page_at(pos):
+        v = max((v for v in starts.values() if v <= pos), default=None)
+        run = sorted(k for k, w in starts.items() if w == v) if v is not None else []
+        return "" if not run else f" — p. {run[0]}" if len(run) == 1 else f" — pp. {run[0]}–{run[-1]}"
+    folded = sorted({tuple(g) for g in group.values() if len(g) > 1})
+    ncx = next((n for n in names if n.endswith(".ncx")), None)
+    if ncx:
+        xml = z.read(ncx).decode("utf-8")
+        depth = 0
+        for tok in re.finditer(r"<navPoint\b|</navPoint>|<text>([^<]*)</text>\s*</navLabel>\s*<content src=\"([^\"]+)\"", xml):
+            if tok.group(0).startswith("<navPoint"):
+                depth += 1
+            elif tok.group(0) == "</navPoint>":
+                depth -= 1
+            else:
+                href = posixpath.normpath(posixpath.join(posixpath.dirname(ncx), tok.group(2)))
+                pos = anchors.get(href)
+                printed = page_at(pos) if pos is not None else ""
+                print("  " * (depth - 1) + f"- {html.unescape(tok.group(1)).strip()}{printed}")
+    print(f"Wrote {out}: front matter + {last} printed pages, {images} images marked; use --offset 1")
+    if folded:
+        print("The page map folds these runs (each page holds the run's text): "
+              + ", ".join(f"{g[0]}–{g[-1]}" for g in folded))
 
 
 # ---------------------------------------------------------------- figures
@@ -291,9 +395,39 @@ def find_caption_page(pdf: str, label: str) -> int:
     raise SystemExit(f"Figure {label}: caption not found; pass --page and --box")
 
 
+def epub_figure(folder: Path, jobs: list[tuple[str, str, int, str]]) -> None:
+    """Copy figures out of FOLDER/book.epub as PNG; the manifest's box column holds `epub:PATH`."""
+    import shutil
+    import zipfile
+    z = zipfile.ZipFile(folder / "book.epub")
+    rows = manifest(folder)
+    tool = shutil.which("sips") or shutil.which("magick")
+    if not tool:
+        sys.exit("Converting an EPUB image to PNG needs sips (macOS) or ImageMagick")
+    for file, label, p, image in jobs:
+        out = folder / "figures" / file
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / Path(image).name
+            src.write_bytes(z.read(image))
+            cmd = ([tool, "-s", "format", "png", str(src), "--out", str(out)] if tool.endswith("sips")
+                   else [tool, str(src), str(out)])
+            subprocess.run(cmd, check=True, capture_output=True)
+        rows[file] = [file, label, str(p), f"epub:{image}"]
+        print(f"{out}  Figure {label}  page {p} (printed {p - 1})  from {image}  {out.stat().st_size // 1024} KB")
+    save_manifest(folder, rows)
+
+
 def figure(book: str, labels: list[str], page: int | None, box: str | None, name: str | None, redo: bool,
-           source: str | None = None) -> None:
+           source: str | None = None, image: str | None = None) -> None:
     folder = Path(book)
+    if (folder / "book.epub").exists() and not (folder / "book.pdf").exists() and not source:
+        (folder / "figures").mkdir(exist_ok=True)
+        jobs = [(r[0], r[1], int(r[2]), r[3][5:]) for r in manifest(folder).values() if redo and r[3].startswith("epub:")]
+        for label in labels:
+            if not (image and page):
+                sys.exit("An EPUB figure needs --image PATH (from the [image …] marks of `epub`) and --page (printed page + 1)")
+            jobs.append((name or file_for(label), label, page, image))
+        return epub_figure(folder, jobs)
     pdf = source or str(folder / "book.pdf")
     (folder / "figures").mkdir(exist_ok=True)
     rows = manifest(folder)
@@ -325,6 +459,8 @@ def main() -> int:
     fg.add_argument("--page", type=int); fg.add_argument("--box"); fg.add_argument("--name")
     fg.add_argument("--all", action="store_true")
     fg.add_argument("--pdf", help="source PDF when it is not FOLDER/book.pdf (a report's sources/*.pdf)")
+    fg.add_argument("--image", help="for an EPUB source: the image's path inside book.epub")
+    ep = sub.add_parser("epub"); ep.add_argument("epub"); ep.add_argument("out")
     a = ap.parse_args()
     if a.cmd == "outline":
         outline(a.pdf, a.offset)
@@ -333,7 +469,9 @@ def main() -> int:
     elif a.cmd == "figures":
         figures_list(a.book, a.offset, a.pages)
     elif a.cmd == "figure":
-        figure(a.book, a.labels, a.page, a.box, a.name, a.all, a.pdf)
+        figure(a.book, a.labels, a.page, a.box, a.name, a.all, a.pdf, a.image)
+    elif a.cmd == "epub":
+        epub(a.epub, a.out)
     else:
         return find(a.txt, a.offset, a.pages, a.phrases)
     return 0
