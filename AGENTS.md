@@ -77,3 +77,5 @@ A knowledge vault turns technical books and article series into interactive less
 ## Source PDFs
 
 Each book's PDF sits at `content/books/<slug>/book.pdf` and stays out of git (`.gitignore`: `content/books/*/*.pdf`, and the same for articles and report sources). With poppler installed, `scripts/pdf.py` prints the bookmark outline with printed page numbers, extracts the text, finds the printed pages on which phrases occur, lists figure captions and crops figures into `figures/` — see the `add-book`, `fact-check` and `add-figures` skills.
+
+A book bought as an EPUB sits at `content/books/<slug>/book.epub` (also gitignored). If it carries the print edition's page map, `python3 scripts/pdf.py epub book.epub OUT.txt` prints the outline with printed pages and writes the text split at the printed page breaks (`find` then takes `--offset 1`), and `pdf.py figure … --image PATH --page N` copies a figure out of the EPUB uncropped. Without a page map, cite section headings as an article series does.
