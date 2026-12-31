@@ -150,7 +150,7 @@ sequenceDiagram
 >
 > **Your turn:** task که Gold یک روز را می‌سازد با `INSERT INTO … SELECT` نوشته شده. اگر کسی آن را clear کند چه می‌شود و چطور idempotentش می‌کنید؟
 >
-> *Answer:* ردیف‌های آن روز دو برابر می‌شوند. partition آن روز را از نو بسازید و با `REPLACE PARTITION` جایگزین کنید، یا Gold را `ReplacingMergeTree` با کلید طبیعی کنید. exactly-once فقط «at-least-once به‌علاوه‌ی پردازش idempotent» است (pp. 62–63).
+> *Answer:* ردیف‌های آن روز دو برابر می‌شوند. partitionها ماهانه‌اند، پس کل آن ماه را در یک جدول staging از نو بسازید و با `REPLACE PARTITION` جایگزین کنید؛ اگر staging فقط همان روز را داشته باشد، بقیه‌ی ماه از دست می‌رود. راه دیگر Gold با `ReplacingMergeTree` و کلید طبیعی است، که تکراری‌ها را تازه هنگام merge حذف می‌کند. exactly-once فقط «at-least-once به‌علاوه‌ی پردازش idempotent» است (pp. 62–63).
 
 ### ۴.۶ مطالعه‌ی موردی: شارژ کردن کارت اعتباری
 

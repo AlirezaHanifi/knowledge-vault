@@ -123,9 +123,9 @@ flowchart LR
 
 > **In practice:** دو task که هم‌زمان در یک جدول ClickHouse می‌نویسند shared state دارند.
 >
-> **Your turn:** دو DAG، یکی شبانه و یکی backfill، هم‌زمان partition یک روز را با `REPLACE PARTITION` می‌نویسند. چه می‌شود؟
+> **Your turn:** دو DAG، یکی شبانه و یکی backfill، هم‌زمان partition یک ماه را با `REPLACE PARTITION` می‌نویسند. چه می‌شود؟
 >
-> *Answer:* هر کدام آخر بنویسد برنده است و نتیجه به زمان‌بندی بستگی دارد. با pool یا `max_active_runs` آن‌ها را سریالی کنید، یا هر DAG را مالک partitionهای جدا کنید. state مشترک بدون هماهنگی همیشه نادرست است (pp. 299–308).
+> *Answer:* هر کدام آخر بنویسد برنده است و نتیجه به زمان‌بندی بستگی دارد؛ حتی اگر هر DAG روز دیگری از آن ماه را اصلاح کرده باشد، چون کل partition جایگزین می‌شود. با pool یا `max_active_runs` آن‌ها را سریالی کنید، یا هر DAG را مالک partitionهای جدا کنید. state مشترک بدون هماهنگی همیشه نادرست است (pp. 299–308).
 
 ### موضوع ۳۵. actorها و processها
 

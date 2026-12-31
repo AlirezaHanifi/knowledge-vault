@@ -18,6 +18,8 @@ Checks:
   9. Persian books use the English technical term, not a coined Persian one
      (scripts/fa_terms.tsv), no Persian Markdown line opens with a Latin word, and
      page references in Persian Markdown keep the (p. N) form.
+ 10. Every quiz question carries an "*Answer:*" and at most one right option, and
+     no generated page links to another page's Markdown source.
 
 Hidden folders (.claude skills and templates, local sources) are skipped.
 Stdlib only. Exit 0 = healthy, 1 = problems found.
@@ -169,6 +171,23 @@ def check_html_links(p: Path) -> None:
                 err(f"{rel(p)}:{no}: href/src target not found: {target}")
             else:
                 link_targets.add(resolved)
+                # A page links to its own source note by bare name; any other link must open the page.
+                page = resolved.with_name("index.html") if resolved.name == "README.md" else resolved.with_suffix(".html")
+                if "/" in target and resolved.suffix == ".md" and page.exists():
+                    err(f"{rel(p)}:{no}: links to the Markdown source {target}, not to its page (page_link in scripts/build.py)")
+
+
+def check_quiz(f: Path) -> None:
+    """Every *Check yourself* question has the `*Answer:*` paragraph the lesson shows, and one right option."""
+    text = f.read_text(encoding="utf-8")
+    body = "\n".join(section_lines(text, "Check yourself") or section_lines(text, "خودتان را بسنجید"))
+    for block in re.split(r"(?m)^(?=\d+\.\s)", body)[1:]:
+        n = block.split(".", 1)[0]
+        if not re.search(r"\*Answer:\*\s*\S", block):
+            err(f"{rel(f)}: question {n} of the quiz has no '*Answer:*' paragraph, so the lesson would show an empty answer")
+        marks = re.findall(r"(?m)^\s+- \[( |x)\] ", block)
+        if marks and marks.count("x") != 1:
+            err(f"{rel(f)}: question {n} of the quiz must mark exactly one option [x]")
 
 
 def check_book(d: Path) -> None:
@@ -225,6 +244,7 @@ def check_book(d: Path) -> None:
             if cfm.get("lang", "en") not in ("en", "fa"):
                 err(f"{rel(f)}: lang must be 'en' or 'fa' (the languages scripts/build.py has labels for)")
             check_practice_callouts(f)
+            check_quiz(f)
     if chapters_dir.exists() and chapter_files and len(chapter_files) != len(rows):
         err(f"{rel(readme)}: Chapters table has {len(rows)} rows "
             f"but chapters/ has {len(chapter_files)} files")

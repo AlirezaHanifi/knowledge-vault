@@ -559,7 +559,7 @@
 
   /* ---------- knowledge check ---------- */
 
-  // quiz(mount, [{q, options:[...], answer: index, explain}])
+  // quiz(mount, [{q, options:[...], answer: index, explain}]) — options are shown in a new order each time
   function quiz(mount, questions) {
     mount.classList.add("quiz");
     questions.forEach(function (item, qi) {
@@ -578,7 +578,11 @@
         });
         return label;
       });
-      mount.appendChild(el("fieldset", null, el("legend", null, digits(qi + 1) + ". " + item.q), labels, verdict));
+      // "None of these" stays last; the others are shuffled, so the right one cannot be learned by its place.
+      var last = labels.filter(function (l, oi) { return /^(هیچ‌?کدام|همه‌?ی (موارد|این)|none of|all of)/i.test(item.options[oi]); });
+      var order = labels.filter(function (l) { return last.indexOf(l) < 0; });
+      for (var i = order.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), x = order[i]; order[i] = order[k]; order[k] = x; }
+      mount.appendChild(el("fieldset", null, el("legend", null, digits(qi + 1) + ". " + item.q), order.concat(last), verdict));
     });
   }
 
