@@ -219,17 +219,30 @@ sequenceDiagram
 
 ## خودتان را بسنجید
 
-1. اصل ۳ از DOP را بگویید، و «داده immutable است، ولی ارجاع state mutable» را توضیح دهید.
-   <details><summary>پاسخ</summary>داده immutable است (p. 71). هر versionی از داده‌ی سیستم هیچ‌وقت عوض نمی‌شود؛ مقدار state سیستم ارجاعی به یک version است، و mutationی آن ارجاع را به versionی تازه می‌برد (p. 73).</details>
-2. دو فاز یک mutation کدامند، و کدام باstate است؟
-   <details><summary>پاسخ</summary>حساب version پسین را حساب می‌کند؛ بی‌state است و ویژه‌ی هر mutationی. commit مقدار state سیستم را پیش می‌برد؛ باstate است و میان همه‌ی mutationها مشترک (جدول ۴.۱، ص. ۷۲).</details>
-3. وقتی سال نشر *Watchmen* immutable گذاشته می‌شود، کدام mapها تازه‌اند و کدام شریک؟
-   <details><summary>پاسخ</summary>تازه: خود `Library` و `Catalog`ش و `booksByIsbn` و رکورد *Watchmen*. شریک: `UserManagement` و `authorsById` و هر فیلد دیگری از آن کتاب (pp. 77–78).</details>
-4. چرا listing ۴.۵ برای `nextBooks` مقدار `dave-chester-gibbons` چاپ می‌کند؟
-   <details><summary>پاسخ</summary>آرایه‌ی `authorIds` میان آن دو version شریک است، و کد با setterی بومی mutationش داد. همین است که setterهای بومی ممنوعند و همه‌ی دست‌کاری باید از تابع‌های immutable کار بکشد (p. 82).</details>
-5. ساختارهای داده‌ی persistent چه می‌افزایند، و چرا جو از آغاز به کارشان نمی‌برد؟
-   <details><summary>پاسخ</summary>در سطح داده تغییرناپذیرند، پس حتی به اشتباه هم mutation‌دادنی نیستند، و حتی کارآمدترند. ولی بومی نیستند، پس به آن‌ها و از آن‌ها بدل می‌کنید. جو تابع‌های immutable را برای بازی کردن و ساختارهای persistent را برای production پیش می‌گذارد (pp. 82–83).</details>
-6. چرا DOP می‌تواند داده را در یک جا اعتبارسنجی کند، و چرا `validate` هر دو `previous` و `next` را می‌گیرد؟
-   <details><summary>پاسخ</summary>فاز commit میان همه‌ی mutationها مشترک است، پس اعتبارسنجی همان‌جا برای کل سیستم پیش از جابه‌جا شدن ارجاع اجرا می‌شود. داشتن هر دو version می‌گذارد بهینه کند؛ مثلاً با اعتبارسنجی تنها چیز عوض‌شده (pp. 85–86).</details>
-7. با یک ارجاع `previousSystemData`، پس از یک commit و بعد یک undo چه می‌شود؟
-   <details><summary>پاسخ</summary>از V12 که آغاز شود و پیشینش V11 باشد، آن commit مقدار `systemData` را V13 و پیشین را V12 می‌کند؛ و آن undo `systemData` را روی V12 می‌گذارد، پس هر دو به V12 ارجاع می‌دهند. چند undo پشته‌ای از ارجاع‌ها می‌خواهد (pp. 87–88).</details>
+1. **اصل ۳ از DOP را بگویید، و «داده immutable است، ولی ارجاع state mutable» را توضیح دهید.**
+
+   *Answer:* داده immutable است (p. 71). هر versionی از داده‌ی سیستم هیچ‌وقت عوض نمی‌شود؛ مقدار state سیستم ارجاعی به یک version است، و mutationی آن ارجاع را به versionی تازه می‌برد (p. 73).
+
+2. **دو فاز یک mutation کدامند، و کدام باstate است؟**
+
+   *Answer:* حساب version پسین را حساب می‌کند؛ بی‌state است و ویژه‌ی هر mutationی. commit مقدار state سیستم را پیش می‌برد؛ باstate است و میان همه‌ی mutationها مشترک؛ جدول ۴.۱ (p. 72).
+
+3. **وقتی سال نشر *Watchmen* immutable گذاشته می‌شود، کدام mapها تازه‌اند و کدام شریک؟**
+
+   *Answer:* تازه: خود `Library` و `Catalog`ش و `booksByIsbn` و رکورد *Watchmen*. شریک: `UserManagement` و `authorsById` و هر فیلد دیگری از آن کتاب (pp. 77–78).
+
+4. **چرا listing ۴.۵ برای `nextBooks` مقدار `dave-chester-gibbons` چاپ می‌کند؟**
+
+   *Answer:* آرایه‌ی `authorIds` میان آن دو version شریک است، و کد با setterی بومی mutationش داد. همین است که setterهای بومی ممنوعند و همه‌ی دست‌کاری باید از تابع‌های immutable کار بکشد (p. 82).
+
+5. **ساختارهای داده‌ی persistent چه می‌افزایند، و چرا جو از آغاز به کارشان نمی‌برد؟**
+
+   *Answer:* در سطح داده تغییرناپذیرند، پس حتی به اشتباه هم mutation‌دادنی نیستند، و حتی کارآمدترند. ولی بومی نیستند، پس به آن‌ها و از آن‌ها بدل می‌کنید. جو تابع‌های immutable را برای بازی کردن و ساختارهای persistent را برای production پیش می‌گذارد (pp. 82–83).
+
+6. **چرا DOP می‌تواند داده را در یک جا اعتبارسنجی کند، و چرا `validate` هر دو `previous` و `next` را می‌گیرد؟**
+
+   *Answer:* فاز commit میان همه‌ی mutationها مشترک است، پس اعتبارسنجی همان‌جا برای کل سیستم پیش از جابه‌جا شدن ارجاع اجرا می‌شود. داشتن هر دو version می‌گذارد بهینه کند؛ مثلاً با اعتبارسنجی تنها چیز عوض‌شده (pp. 85–86).
+
+7. **با یک ارجاع `previousSystemData`، پس از یک commit و بعد یک undo چه می‌شود؟**
+
+   *Answer:* از V12 که آغاز شود و پیشینش V11 باشد، آن commit مقدار `systemData` را V13 و پیشین را V12 می‌کند؛ و آن undo `systemData` را روی V12 می‌گذارد، پس هر دو به V12 ارجاع می‌دهند. چند undo پشته‌ای از ارجاع‌ها می‌خواهد (pp. 87–88).

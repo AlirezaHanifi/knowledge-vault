@@ -179,17 +179,30 @@ lang: fa
 
 ## خودتان را بسنجید
 
-1. «به‌جای اجازه، بخشش خواستن» این‌جا چه معنا دارد؟
-   <details><summary>پاسخ</summary>همه‌ی mutationها پیش از حساب کردن قفل نمی‌گیرند. فاز حساب چنان اجرا می‌شود که گویی تنهاست، و فاز commit با mutationهای concurrent reconciliation می‌دهد، یا اگر ناساز بودند abort می‌کند (p. 93).</details>
-2. سه version موجود سر commit را نام ببرید، و بگویید `current` کِی از `previous` فرق دارد.
-   <details><summary>پاسخ</summary>مفهوم version `previous` پایه‌ی حساب است، `current` همان state سر commit، و `next` خروجی حساب. مقدار `current` وقتی از `previous` فرق دارد که mutationهای دیگری concurrent commit کرده باشند (p. 95).</details>
-3. آن commit کِی تند پیش می‌رود، کِی درهم می‌آمیزد و کِی abort می‌کند؟
-   <details><summary>پاسخ</summary>اگر `current` همان `previous` باشد تند پیش می‌رود. وگرنه اگر diff(previous, current) و diff(previous, next) هیچ مسیر خبری را شریک نبودند درهم می‌آمیزد، و اگر بودند abort (pp. 95–96).</details>
-4. چرا سنجیدن `current == previous` با ارجاع این‌جا درست است؟
-   <details><summary>پاسخ</summary>داده immutable است، پس همان ارجاع یعنی همان داده، و آن سنجش فوق‌تند است (p. 107).</details>
-5. چرا آن diff ساختاری روی داده‌ی سیستم ارزان است، گرچه به‌طور کلی به همه‌ی برگ‌ها سر می‌زند؟
-   <details><summary>پاسخ</summary>همه‌ی versionهایی که با شریک شدن ساختاری از همان یک map ساخته شده‌اند بیشتر nodeها را شریکند، پس `diffObjects` معمولاً همان‌جا برمی‌گردد چون هر دو آرگومانش همان یک شیءاند (p. 102).</details>
-6. آن diff این فصل چه را نمی‌تواند بگوید؟
-   <details><summary>پاسخ</summary>برداشتن فیلدها یا عضوهای آرایه؛ تنها جانشینی و افزودن پشتیبانی می‌شوند (pp. 99–100).</details>
-7. چرا `SystemConsistency` این فصل thread-safe نیست، و کِی اشکالی ندارد؟
-   <details><summary>پاسخ</summary>عوض شدن زمینه میان سنجیدن state و به‌روز کردنش می‌تواند بگذارد mutationی تغییرهای mutationی دیگر را از رو بنویسد. در JavaScript single-threaded با حلقه‌ی رویدادش اشکالی ندارد؛ و فصل ۸ آن را برای محیط‌های multi-threaded درست می‌کند (p. 108).</details>
+1. **«به‌جای اجازه، بخشش خواستن» این‌جا چه معنا دارد؟**
+
+   *Answer:* همه‌ی mutationها پیش از حساب کردن قفل نمی‌گیرند. فاز حساب چنان اجرا می‌شود که گویی تنهاست، و فاز commit با mutationهای concurrent reconciliation می‌دهد، یا اگر ناساز بودند abort می‌کند (p. 93).
+
+2. **سه version موجود سر commit را نام ببرید، و بگویید `current` کِی از `previous` فرق دارد.**
+
+   *Answer:* مفهوم version `previous` پایه‌ی حساب است، `current` همان state سر commit، و `next` خروجی حساب. مقدار `current` وقتی از `previous` فرق دارد که mutationهای دیگری concurrent commit کرده باشند (p. 95).
+
+3. **آن commit کِی تند پیش می‌رود، کِی درهم می‌آمیزد و کِی abort می‌کند؟**
+
+   *Answer:* اگر `current` همان `previous` باشد تند پیش می‌رود. وگرنه اگر diff(previous, current) و diff(previous, next) هیچ مسیر خبری را شریک نبودند درهم می‌آمیزد، و اگر بودند abort (pp. 95–96).
+
+4. **چرا سنجیدن `current == previous` با ارجاع این‌جا درست است؟**
+
+   *Answer:* داده immutable است، پس همان ارجاع یعنی همان داده، و آن سنجش فوق‌تند است (p. 107).
+
+5. **چرا آن diff ساختاری روی داده‌ی سیستم ارزان است، گرچه به‌طور کلی به همه‌ی برگ‌ها سر می‌زند؟**
+
+   *Answer:* همه‌ی versionهایی که با شریک شدن ساختاری از همان یک map ساخته شده‌اند بیشتر nodeها را شریکند، پس `diffObjects` معمولاً همان‌جا برمی‌گردد چون هر دو آرگومانش همان یک شیءاند (p. 102).
+
+6. **آن diff این فصل چه را نمی‌تواند بگوید؟**
+
+   *Answer:* برداشتن فیلدها یا عضوهای آرایه؛ تنها جانشینی و افزودن پشتیبانی می‌شوند (pp. 99–100).
+
+7. **چرا `SystemConsistency` این فصل thread-safe نیست، و کِی اشکالی ندارد؟**
+
+   *Answer:* عوض شدن زمینه میان سنجیدن state و به‌روز کردنش می‌تواند بگذارد mutationی تغییرهای mutationی دیگر را از رو بنویسد. در JavaScript single-threaded با حلقه‌ی رویدادش اشکالی ندارد؛ و فصل ۸ آن را برای محیط‌های multi-threaded درست می‌کند (p. 108).

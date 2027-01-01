@@ -129,11 +129,22 @@
 
   /* ---------- quizzes ---------- */
 
+  /* Options in a new order each time, so the right one cannot be learned by its place; an option that
+     speaks of the others ("none of these") stays last. The inputs keep their values, so marking is unaffected. */
+  function shuffleOptions(fs) {
+    var labels = Array.prototype.slice.call(fs.querySelectorAll("label")), after = fs.querySelector(".verdict");
+    var last = labels.filter(function (l) { return /^(هیچ‌?کدام|همه‌?ی (موارد|این)|none of|all of)/i.test(l.textContent.trim()); });
+    var rest = labels.filter(function (l) { return last.indexOf(l) < 0; });
+    for (var i = rest.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), x = rest[i]; rest[i] = rest[k]; rest[k] = x; }
+    rest.concat(last).forEach(function (l) { fs.insertBefore(l, after); });
+  }
+
   function quizzes() {
     Array.prototype.forEach.call(document.querySelectorAll(".mcq"), function (fs) {
       var answer = parseInt(fs.getAttribute("data-answer"), 10);
       var labels = Array.prototype.slice.call(fs.querySelectorAll("label"));
       var verdict = fs.querySelector(".verdict");
+      shuffleOptions(fs); // `labels` keeps the written order, which the values follow
       fs.addEventListener("change", function (e) {
         var chosen = parseInt(e.target.value, 10);
         var right = chosen === answer;
@@ -201,7 +212,7 @@
         Array.prototype.forEach.call(li.querySelectorAll(".verdict"), function (v) { v.hidden = true; });
         Array.prototype.forEach.call(li.querySelectorAll("details"), function (d) { d.open = false; });
       });
-      pick.forEach(function (li) { list.appendChild(li); });
+      pick.forEach(function (li) { list.appendChild(li); Array.prototype.forEach.call(li.querySelectorAll(".mcq"), shuffleOptions); });
       var n = items.length, show = function (v) { return fa ? String(v).replace(/[0-9]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }) : v; };
       status.textContent = fa ? show(pick.length) + " پرسش از " + show(n) : pick.length + " of " + n + " questions";
     }
@@ -346,6 +357,22 @@
       if (it.nt === toks.join(" ")) total += 10;
       return total + (KIND_BONUS[it.kind] || 0) * (total >= toks.length * 4 ? 1 : 0) - it.nt.length / 400;
     }
+    /* The part of a result's text to show: around the first searched word found only in the text, else its opening. */
+    function excerpt(it, toks) {
+      var SIZE = 180, LEAD = 50, at = -1, raw = it.text.toLowerCase();
+      for (var i = 0; i < toks.length && at < 0; i++) {
+        if (it.nt.indexOf(toks[i]) >= 0 || it.nx.indexOf(toks[i]) < 0) continue;
+        at = raw.indexOf(toks[i]);
+        if (at < 0) { // spelled differently (digits, ZWNJ): walk to the same place in the original
+          var goal = it.nx.indexOf(toks[i]), seen = 0;
+          for (at = 0; at < it.text.length && seen < goal; at++) seen += norm(it.text.charAt(at)).length;
+        }
+      }
+      var from = at > LEAD ? it.text.indexOf(" ", at - LEAD) + 1 : 0;
+      if (from > at) from = Math.max(at, 0); // no space before the word
+      var to = from + SIZE < it.text.length ? Math.max(it.text.lastIndexOf(" ", from + SIZE), from + SIZE / 2) : it.text.length;
+      return (from ? "… " : "") + it.text.slice(from, to) + (to < it.text.length ? " …" : "");
+    }
     function run() {
       if (!items) return;
       var q = norm(input.value).trim();
@@ -372,7 +399,7 @@
         head.appendChild(kind); head.appendChild(title);
         var ctx = document.createElement("span"); ctx.className = "sr-ctx"; ctx.textContent = it.ctx; ctx.dir = dirOf(it.ctx);
         a.appendChild(head); a.appendChild(ctx);
-        if (it.text) { var tx = document.createElement("span"); tx.className = "sr-text"; tx.textContent = it.text; tx.dir = dirOf(it.text); a.appendChild(tx); }
+        if (it.text) { var tx = document.createElement("span"); tx.className = "sr-text"; tx.textContent = excerpt(it, toks); tx.dir = dirOf(it.text); a.appendChild(tx); }
         li.appendChild(a);
         li.addEventListener("mousemove", function () { if (active !== k) mark(k, false); });
         frag.appendChild(li);
