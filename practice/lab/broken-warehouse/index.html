@@ -26,12 +26,12 @@
     
   </section>
   <div class="problem-grid">
-    <nav class="problem-nav" aria-label="فهرست"><ul><li><a href="#اجرا">اجرا</a></li><li><a href="#خروجی-مورد-انتظار">خروجی مورد انتظار</a></li><li><a href="#چه-چیزی-در-اختیار-دارید">چه چیزی در اختیار دارید</a></li><li><a href="#به-چه-چیزی-نگاه-کنید">به چه چیزی نگاه کنید</a></li><li><a href="#یک-جواب">یک جواب</a></li><li><a href="#پیوندها">پیوندها</a></li></ul></nav>
+    <nav class="problem-nav" aria-label="فهرست"><ul><li><a href="#اجرا">اجرا</a></li><li><a href="#خروجی-مورد-انتظار">خروجی مورد انتظار</a></li><li><a href="#چه-چیزی-در-اختیار-دارید">چه چیزی در اختیار دارید</a></li><li><a href="#به-چه-چیزی-نگاه-کنید">به چه چیزی نگاه کنید</a></li><li><a href="#یک-جواب">یک جواب</a></li><li><a href="#دور-دوم-شبهای-سختتر">دور دوم:‏ شب‌های سخت‌تر</a></li><li><a href="#محدودیتها">محدودیت‌ها</a></li><li><a href="#پیوندها">پیوندها</a></li></ul></nav>
     <article class="problem-body"><p>این‌جا یک warehouse کوچک هست که SQL آن عمداً غلط نوشته شده.‏ شش شب پشت سر هم داده از منبع به Bronze می‌آید و از آن Silver و Gold ساخته می‌شود.‏ کار شما تعمیر سه فایل SQL است تا Gold با منبع بخواند.</p>
 <p>در این شش شب همان چیزهایی رخ می‌دهد که در کار واقعی می‌بینید:‏ یک load وسط کار می‌میرد و retry می‌شود،‏ مبلغی اصلاح می‌شود،‏ یک batch دیر می‌رسد،‏ ردیفی در منبع حذف می‌شود،‏ segment یک مشتری عوض می‌شود و کسی taskی را که تمام شده clear می‌کند.‏ داده ساختگی است و آزمایش از خود vault است.</p>
 <h2 id="اجرا">اجرا</h2>
 <pre class="code"><code>python3 practice/lab/broken-warehouse/run.py</code></pre>
-<p>بعد فایل‌های پوشه‌ی <code>models/</code> را عوض کنید و دوباره اجرا کنید،‏ تا هر پنج سنجش <code>pass</code> شوند.‏ به <code>run.py</code> دست نزنید.‏ برای برگشتن به نقطه‌ی شروع:</p>
+<p>بعد فایل‌های پوشه‌ی <code>models/</code> را عوض کنید و دوباره اجرا کنید،‏ تا هر پنج سنجش <code>pass</code> شوند.‏ بعد از آن <a href="#دور-دوم-شبهای-سختتر">دور دوم</a> همان SQL را با شب‌های سخت‌تر می‌سنجد.‏ به <code>run.py</code> دست نزنید.‏ برای برگشتن به نقطه‌ی شروع:</p>
 <pre class="code"><code>git checkout practice/lab/broken-warehouse/models</code></pre>
 <h2 id="خروجی-مورد-انتظار">خروجی مورد انتظار</h2>
 <p>خروجی انگلیسی است،‏ چون بیشتر terminalها متن راست‌به‌چپ را بد نشان می‌دهند.‏ پیش از تعمیر:</p>
@@ -63,8 +63,40 @@ day           source    gold    diff
 <details class="fold"><summary>راهنمای ۳:‏ روزی که کمی زیاد دارد</summary><p>یک پرداخت در <code>silver_payments</code> هست که در <code>source_payment_keys</code> نیست.</p></details>
 <details class="fold"><summary>راهنمای ۴:‏ segmentها</summary><p>مشتری ۳ در ظهر ۳۰ نوامبر vip شد.‏ فروش روزهای قبل او باید زیر segment قبلی بماند،‏ پس به هر دو نسخه و بازه‌ی اعتبارشان نیاز دارید.</p></details>
 <h2 id="یک-جواب">یک جواب</h2>
-<p>پوشه‌ی <code>solution/</code> یک نسخه‌ی تعمیرشده دارد و تنها جواب ممکن نیست:</p>
+<p>پوشه‌ی <code>solution/</code> یک نسخه‌ی تعمیرشده برای دور اول دارد و تنها جواب ممکن نیست:</p>
 <pre class="code"><code>python3 practice/lab/broken-warehouse/run.py --solution</code></pre>
+<h2 id="دور-دوم-شبهای-سختتر">دور دوم:‏ شب‌های سخت‌تر</h2>
+<p>جواب دور اول روی یک فرض پنهان ایستاده:‏ همه‌ی مواد خام در Bronze هست و فهرست کلیدهای منبع همیشه کامل می‌رسد.‏ در دور دوم هیچ‌کدام برقرار نیست.‏ همان سه فایل شما روی چهار شب دیگر اجرا می‌شوند:</p>
+<ul><li><strong>نوامبر بسته است.</strong> عددهایش منتشر شده و ردیف‌های خامش دیگر در Bronze نیست.‏ دو پرداخت از همان ماه،‏ دیر و در شب سوم دسامبر می‌رسند.</li><li><strong>فهرست کلیدها نصفه می‌رسد.</strong> شب آخر کوئری کلیدها وسط کار می‌میرد و <code>source_payment_keys</code> فقط نیمی از کلیدها را دارد.</li></ul>
+<pre class="code"><code>python3 practice/lab/broken-warehouse/run.py --round 2</code></pre>
+<p>هر شش سنجش باید <code>pass</code> شوند و دور اول هم سالم بماند.‏ اگر جواب پوشه‌ی <code>solution/</code> را در <code>models/</code> بگذارید،‏ خروجی این است:</p>
+<pre class="code"><code>models: models/ (round 2)
+
+day           source    gold    diff
+2026-11-28      5230       0   -5230
+2026-11-29      5390       0   -5390
+2026-11-30      4650       0   -4650
+2026-12-01      5100    4570    -530
+2026-12-02      4440    4440      ok
+2026-12-03      5200    1060   -4140
+2026-12-04      4010       0   -4010
+
+[FAIL] the closed month is as it was published
+[FAIL] rows too late for the closed month are listed once
+[FAIL] half a key list deletes nothing that lives
+[pass] the payment deleted two nights ago stays deleted
+[FAIL] every open day and segment matches the source
+[pass] running the last night again changes nothing
+
+2 of 6 checks pass.</code></pre>
+<p>چهار جدول برای این دور هست:</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>جدول</th><th>یک ردیف یعنی</th></tr></thead><tbody><tr><td><code>closed_months</code></td><td>ماهی که عددش منتشر شده و نباید عوض شود</td></tr><tr><td><code>source_key_count</code></td><td>تعداد کلیدهای منبع،‏ که جدا از خود فهرست شمرده شده</td></tr><tr><td><code>silver_deleted_payments</code></td><td>پرداختی که می‌دانید در منبع حذف شده؛‏ خالی است و پر کردنش با شماست</td></tr><tr><td><code>gold_after_close</code></td><td>پرداختی که برای ماه بسته دیر رسیده؛‏ خالی است و پر کردنش با شماست</td></tr></tbody></table></div>
+<details class="fold"><summary>راهنمای ۵:‏ ماهی که خالی شد</summary><p>بازسازی یک ماه فقط وقتی امن است که همه‌ی ورودی‌اش را داشته باشید.‏ پاک کردن کل Gold و ساختن دوباره‌اش در دور اول جواب می‌داد،‏ چون Bronze همه‌چیز را داشت.‏ ماه بسته را از فهرست ماه‌های دست‌خورده کنار بگذارید و ردیف دیررسیده را جایی بنویسید که کسی درباره‌اش تصمیم بگیرد.</p></details>
+<details class="fold"><summary>راهنمای ۶:‏ پرداخت‌هایی که بی‌دلیل ناپدید شدند</summary><p>نبودن یک کلید در فهرست دو معنا دارد:‏ ردیف حذف شده،‏ یا فهرست ناقص است.‏ پیش از حذف بپرسید کدام است.</p></details>
+<details class="fold"><summary>راهنمای ۷:‏ پرداختی که دوباره زنده شد</summary><p>اگر شب ناقص را فقط نادیده بگیرید،‏ حذفی را هم که دو شب پیش دیده بودید فراموش می‌کنید.‏ چیزی را که در یک شب کامل یاد گرفته‌اید نگه دارید.</p></details>
+<p>پوشه‌ی <code>solution-round2/</code> یک جواب دارد که هر دو دور را می‌گذراند:</p>
+<pre class="code"><code>python3 practice/lab/broken-warehouse/run.py --round 2 --solution</code></pre>
+<h2 id="محدودیتها">محدودیت‌ها</h2>
 <p>این آزمایش با SQLite کار می‌کند و ClickHouse را تقلید نمی‌کند.‏ <code>DELETE</code> و <code>INSERT</code> پشت سر هم جای <code>REPLACE PARTITION</code> نشسته‌اند؛‏ در ClickHouse این دو یک حرکت اتمی نیستند و باید از staging و جابه‌جایی partition استفاده کرد.</p>
 <h2 id="پیوندها">پیوندها</h2>
 <ul><li><strong>مسئله‌های کاری:</strong> <a href="../../problems/rerun-and-backfill.html">اجرای دوباره و backfill</a>،‏ <a href="../../problems/late-data.html">داده‌ای که late می‌رسد</a>،‏ <a href="../../problems/rows-deleted-at-source.html">ردیفی که در منبع حذف شده</a> و <a href="../../problems/history-of-a-dimension.html">تاریخچه‌ی dimension</a>.</li><li><strong>فصل‌ها:</strong> <a href="../../../content/books/data-engineering-design-patterns/chapters/04-idempotency-design-patterns.html#بازنویسی">DEDP ۴:‏ ویژگی idempotency</a> و <a href="../../../content/books/the-data-warehouse-toolkit/chapters/05-procurement.html#مبانی-slowly-changing-dimension">Kimball ۵:‏ تدارکات و SCD</a>.</li></ul></article>
