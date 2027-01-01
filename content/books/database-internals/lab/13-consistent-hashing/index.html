@@ -26,7 +26,7 @@
     <p class="row"><a class="btn" href="../../chapters/13-distributed-transactions.html">فصل ۱۳: <bdi>تراکنش توزیع‌شده</bdi></a></p>
   </section>
   <div class="problem-grid">
-    <nav class="problem-nav" aria-label="فهرست"><ul><li><a href="#اجرا">اجرا</a></li><li><a href="#خروجی-چشمداشته">خروجی چشم‌داشته</a></li><li><a href="#به-چه-چیزی-نگاه-کنید">به چه چیزی نگاه کنید</a></li><li><a href="#مرتبط">مرتبط</a></li></ul></nav>
+    <nav class="problem-nav" aria-label="فهرست"><ul><li><a href="#اجرا">اجرا</a></li><li><a href="#خروجی-چشمداشته">خروجی چشم‌داشته</a></li><li><a href="#به-چه-چیزی-نگاه-کنید">به چه چیزی نگاه کنید</a></li><li><a href="#تمرین-حلقه-را-خودتان-بنویسید">تمرین:‏ حلقه را خودتان بنویسید</a></li><li><a href="#مرتبط">مرتبط</a></li></ul></nav>
     <article class="problem-body"><p>وقتی nodeی می‌پیوندد چقدر داده جابه‌جا می‌شود؟‏ این آزمایش ۱۰۰٬۰۰۰ کلید را به ۱۰ node می‌سپارد،‏ node یازدهمی می‌افزاید،‏ و کلیدهایی را که مالکشان عوض می‌شود می‌شمارد.‏ سه شیوه را می‌سنجد:‏ <code>hash mod N</code>،‏ حلقه‌ای consistent hashing با یک جایگاه برای هر گره،‏ و حلقه‌ای با ۱۰۰ node مجازی برای هر node.‏ گزارش می‌دهد که پس از آن کلیدها چه یکنواخت پهن شده‌اند.</p>
 <p><em>تصویری از «پارتیشن‌بندی پایگاه داده» و «روش consistent hashing» کتاب Database Internals،‏ صص.‏ ۲۷۰–۲۷۱:‏ شیوه‌ی mod N وقتی N عوض شود بیشتر کلیدها را از نو می‌سپارد،‏ در حالی که حلقه حدود K/n را جابه‌جا می‌کند.‏ nodeهای مجازی افزوده‌ی vault است،‏ تا توازن بار را نشان دهد.‏ گزینش hash و نام کلیدها و پیاده‌سازی مال vault است.</em></p>
 <h2 id="اجرا">اجرا</h2>
@@ -41,6 +41,18 @@ ring, 1 token per node           1,162    1.2%           3.12     0.82
 ring, 100 vnodes per node        9,515    9.5%           1.15     0.09</code></pre>
 <h2 id="به-چه-چیزی-نگاه-کنید">به چه چیزی نگاه کنید</h2>
 <ul><li>شیوه‌ی <code>hash mod N</code> حدود ۹۱ درصد کلیدها را جابه‌جا می‌کند،‏ تقریباً همه را،‏ همان‌طور که ص.‏ ۲۷۱ هشدار می‌دهد.</li><li>حلقه‌ای با یک token برای هر node تنها کلیدهایی را جابه‌جا می‌کند که node تازه به دست می‌گیرد.‏ اینجا همین ۱٫۲ درصد است،‏ ولی بار خیلی نایکنواخت است و شلوغ‌ترین node سه برابر میانگین را نگه داشته.</li><li>با ۱۰۰ node مجازی برای هر گره،‏ حدود ۹٫۵ درصد کلیدها جابه‌جا می‌شوند،‏ نزدیک به آرمان K/n یعنی ۹٫۱ درصد،‏ و بار یکنواخت می‌شود.</li><li>مقدار load CV ضریب تغییرات کلیدهای هر node است.‏ پایین‌تر یعنی یکنواخت‌تر.</li></ul>
+<h2 id="تمرین-حلقه-را-خودتان-بنویسید">تمرین:‏ حلقه را خودتان بنویسید</h2>
+<p>در <code>exercise.py</code> دو متد <code>Ring.add_node()</code> و <code>Ring.owner()</code> را بنویسید.‏ تابع‌های <code>point()</code> و <code>positions()</code> آماده‌اند و می‌گویند هر کلید و هر node کجای حلقه می‌نشیند.</p>
+<pre class="code"><code>python3 check.py</code></pre>
+<p>پیش از نوشتن تابع،‏ خروجی این است:</p>
+<pre class="code"><code>Nothing to check yet: write Ring.add_node() and Ring.owner() in exercise.py, then run this again.</code></pre>
+<p>برای برگشتن به نقطه‌ی شروع:</p>
+<pre class="code"><code>git checkout content/books/database-internals/lab/13-consistent-hashing/exercise.py</code></pre>
+<details class="fold"><summary>راهنمای ۱:‏ چه چیزی را نگه دارید</summary><p>برای پاسخ دادن به <code>owner()</code> باید بدانید روی حلقه چه جایگاه‌هایی پر است و هر جایگاه مال کدام node است.‏ تعداد nodeها در این پاسخ نقشی ندارد.</p></details>
+<details class="fold"><summary>راهنمای ۲:‏ ترتیب و انتهای حلقه</summary><p>جایگاه‌ها را مرتب نگه دارید و اولین جایگاهی را پیدا کنید که از نقطه‌ی کلید کوچک‌تر نیست.‏ بعد بپرسید اگر چنین جایگاهی نباشد،‏ حلقه چه جوابی می‌دهد.</p></details>
+<details class="fold"><summary>راهنمای ۳:‏ جست‌وجوی دودویی</summary><p>فهرستی مرتب از زوج‌های جایگاه و نام بسازید.‏ ماژول <code>bisect</code> اندیس اولین جایگاه مناسب را می‌دهد و باقی‌مانده‌ی تقسیم آن اندیس بر طول فهرست،‏ دور زدن حلقه را می‌سازد.</p></details>
+<p>فایل <code>check.py</code> جواب را در خود دارد.‏ پس اول خودتان بنویسید و بعد آن را با سنجش‌ها اجرا کنید:</p>
+<pre class="code"><code>python3 check.py --solution</code></pre>
 <h2 id="مرتبط">مرتبط</h2>
 <ul><li>یادداشت فصل:‏ <a href="../../chapters/13-distributed-transactions.html">فصل ۱۳:‏ تراکنش توزیع‌شده</a> — «پارتیشن‌بندی پایگاه داده»،‏ صص.‏ ۲۷۰–۲۷۱</li></ul></article>
   </div>

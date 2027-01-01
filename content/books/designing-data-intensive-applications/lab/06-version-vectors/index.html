@@ -26,7 +26,7 @@
     <p class="row"><a class="btn" href="../../chapters/06-replication.html">فصل ۶: <bdi>مفهوم replication</bdi></a></p>
   </section>
   <div class="problem-grid">
-    <nav class="problem-nav" aria-label="فهرست"><ul><li><a href="#اجرا">اجرا</a></li><li><a href="#خروجی-مورد-انتظار">خروجی مورد انتظار</a></li><li><a href="#به-چه-چیزی-نگاه-کنید">به چه چیزی نگاه کنید</a></li><li><a href="#پیوندها">پیوندها</a></li></ul></nav>
+    <nav class="problem-nav" aria-label="فهرست"><ul><li><a href="#اجرا">اجرا</a></li><li><a href="#خروجی-مورد-انتظار">خروجی مورد انتظار</a></li><li><a href="#به-چه-چیزی-نگاه-کنید">به چه چیزی نگاه کنید</a></li><li><a href="#تمرین-قاعدهی-نوشتن-در-replica">تمرین:‏ قاعده‌ی نوشتن در replica</a></li><li><a href="#پیوندها">پیوندها</a></li></ul></nav>
     <article class="problem-body"><p>بخش اول مثال سبد خرید کتاب را،‏ در شکل‌های ۶-۱۵ و ۶-۱۶،‏ با الگوریتم تک‌replica که کتاب توصیف می‌کند دوباره اجرا می‌کند:‏ سرور برای هر کلید نسخه نگه می‌دارد،‏ هر مقداری را که هنوز بازنویسی نشده به شکل sibling نگه می‌دارد،‏ و clientها پیش از نوشتن siblingها را merge می‌کنند.‏ بخش دوم همین را با version vector به دو replica تعمیم می‌دهد.</p>
 <p><em>این آزمایش بخش «تشخیص نوشتن‌های concurrent» از ویراست دوم DDIA را نشان می‌دهد (صص.‏ ۲۳۷–۲۴۳).‏ پیاده‌سازی مال خود vault است.</em></p>
 <h2 id="اجرا">اجرا</h2>
@@ -52,6 +52,19 @@ Part 2 - two replicas, version vectors
   replicate to B: applied; B holds [eggs, flour, milk]</code></pre>
 <h2 id="به-چه-چیزی-نگاه-کنید">به چه چیزی نگاه کنید</h2>
 <ul><li>هر نوشتن دقیقاً siblingهایی را بازنویسی می‌کند که client آن‌ها را دیده بود و siblingهای هم‌زمان را نگه می‌دارد؛‏ سرور هیچ‌وقت لازم ندارد مقدارها را بفهمد.</li><li>عمل merge کردن siblingها با اجتماع مجموعه‌ها هیچ آیتمی را گم نمی‌کند؛‏ برای حذف کردن tombstone لازم است،‏ که در یادداشت فصل آمده.</li><li>مفهوم version vector تشخیص می‌دهد دو نوشتن روی replicaهای مختلف concurrent هستند،‏ هر دو را نگه می‌دارد،‏ و اجازه می‌دهد یک نوشتن merge‌شده‌ی بعدی جای هر دو را بگیرد.</li></ul>
+<h2 id="تمرین-قاعدهی-نوشتن-در-replica">تمرین:‏ قاعده‌ی نوشتن در replica</h2>
+<p>دو تابع <code>compare</code> و <code>store</code> را در <code>exercise.py</code> بنویسید:‏ اولی رابطه‌ی دو version vector را تشخیص می‌دهد و دومی تصمیم می‌گیرد بعد از رسیدن یک نوشتن کدام siblingها بمانند (صص.‏ ۲۳۸–۲۴۲).‏ فایل <code>cart.py</code> همین قاعده را پیاده کرده است،‏ پس تا حل نکرده‌اید بازش نکنید.</p>
+<p>این مدل ساده دو نوشتن روی یک replica را همیشه پشت سر هم می‌بیند؛‏ در سنجش‌ها نوشتن‌های concurrent از replicaهای جدا می‌آیند.</p>
+<pre class="code"><code>python3 check.py</code></pre>
+<p>پیش از نوشتن تابع،‏ خروجی این است:</p>
+<pre class="code"><code>exercise.py is not written yet: write compare() and store(), then run python3 check.py again.</code></pre>
+<p>برای برگشتن به نقطه‌ی شروع:</p>
+<pre class="code"><code>git checkout exercise.py</code></pre>
+<details class="fold"><summary>راهنمای ۱:‏ مقایسه‌ی دو vector</summary><p>یک vector وقتی پیش از دیگری است که در هیچ خانه‌ای از آن جلو نزده باشد.‏ کلیدهای هر دو dict را ببینید،‏ نه فقط کلیدهای مشترک را.</p></details>
+<details class="fold"><summary>راهنمای ۲:‏ چه چیزی کنار می‌رود؟</summary><p>نوشتن تازه فقط siblingهایی را بازنویسی می‌کند که نویسنده‌اش دیده بوده.‏ زمان رسیدن نوشتن چیزی درباره‌ی دیدن نمی‌گوید.</p></details>
+<details class="fold"><summary>راهنمای ۳:‏ نوشتنی که نباید اضافه شود</summary><p>پیش از اضافه کردن،‏ جهت دیگر را هم بپرسید:‏ آیا چیزی که همین حالا دارید برابر نوشتن تازه است یا بعد از آن ساخته شده؟</p></details>
+<p>برای اجرای همین سنجش‌ها روی قاعده‌ی <code>cart.py</code>:</p>
+<pre class="code"><code>python3 check.py --solution</code></pre>
 <h2 id="پیوندها">پیوندها</h2>
 <ul><li>یادداشت فصل:‏ <a href="../../chapters/06-replication.html">فصل ۶:‏ مفهوم replication</a>،‏ بخش «تشخیص نوشتن‌های concurrent»،‏ صص.‏ ۲۳۷–۲۴۳</li><li>در مرورگر:‏ <a href="../../widgets/06-concurrent-writes.html">نوشتن‌های concurrent</a> و <a href="../../widgets/06-replication.html">مفهوم replication lag و quorum</a></li></ul></article>
   </div>

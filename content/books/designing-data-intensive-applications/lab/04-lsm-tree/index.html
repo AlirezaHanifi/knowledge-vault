@@ -26,7 +26,7 @@
     <p class="row"><a class="btn" href="../../chapters/04-storage-and-retrieval.html">فصل ۴: <bdi>ذخیره‌سازی و بازیابی</bdi></a></p>
   </section>
   <div class="problem-grid">
-    <nav class="problem-nav" aria-label="فهرست"><ul><li><a href="#اجرا">اجرا</a></li><li><a href="#خروجی-مورد-انتظار">خروجی مورد انتظار</a></li><li><a href="#به-چه-چیزی-نگاه-کنید">به چه چیزی نگاه کنید</a></li><li><a href="#پیوندها">پیوندها</a></li></ul></nav>
+    <nav class="problem-nav" aria-label="فهرست"><ul><li><a href="#اجرا">اجرا</a></li><li><a href="#خروجی-مورد-انتظار">خروجی مورد انتظار</a></li><li><a href="#به-چه-چیزی-نگاه-کنید">به چه چیزی نگاه کنید</a></li><li><a href="#تمرین-نوشتن-compaction">تمرین:‏ نوشتن compaction</a></li><li><a href="#پیوندها">پیوندها</a></li></ul></nav>
     <article class="problem-body"><p>یک storage engine کامل و کوچک LSM در حدود ۲۰۰ خط:‏ write-ahead log،‏ memtable،‏ SSTableهایی که به شکل فایل مرتب با sparse index نوشته می‌شوند،‏ یعنی یک ورودی برای هر بلوک ۱۶ کلیدی،‏ Bloom filter برای هر SSTable،‏ compaction از نوع size-tiered،‏ tombstone برای حذف،‏ و بازیابی بعد از crash با replay کردن WAL.‏ یک workload نامتوازن هر خواندن را با یک dict مرجع مقایسه می‌کند.</p>
 <p><em>این آزمایش بخش «ذخیره‌سازی log-structured» از ویراست دوم DDIA را نشان می‌دهد (صص.‏ ۱۱۸–۱۲۵).‏ پیاده‌سازی مال خود vault است.</em></p>
 <h2 id="اجرا">اجرا</h2>
@@ -45,6 +45,18 @@
 Crash: lost 245 memtable entries; replayed 258 WAL records; all 4901 keys correct after recovery: True</code></pre>
 <h2 id="به-چه-چیزی-نگاه-کنید">به چه چیزی نگاه کنید</h2>
 <ul><li>مقدار write amplification حدود ۴ برابر است:‏ هر نوشتن منطقی یک بار در WAL،‏ یک بار در SSTable هنگام flush و دوباره در هر compactionی که بازنویسی‌اش می‌کند نوشته می‌شود.</li><li>فیلتر Bloom تعداد SSTableهایی را که هر جست‌وجو می‌خواند حدود ۴ برابر کم می‌کند؛‏ بیشتر این صرفه‌جویی از کلیدهایی می‌آید که وجود ندارند.</li><li>نرخ false positive اندازه‌گیری‌شده،‏ حدود ۱٪،‏ با عدد کتاب برای ۱۰ بیت به ازای هر کلید می‌خواند.</li><li>بعد از یک crash شبیه‌سازی‌شده،‏ memtable از روی WAL دوباره ساخته می‌شود و همه‌ی کلیدها درست خوانده می‌شوند.</li></ul>
+<h2 id="تمرین-نوشتن-compaction">تمرین:‏ نوشتن compaction</h2>
+<p>تابع <code>compact</code> در <code>exercise.py</code> چند segment مرتب را به یک segment تبدیل می‌کند (ص.‏ ۱۲۱).‏ قاعده‌ها در docstring همان فایل آمده‌اند؛‏ آن را بنویسید تا همه‌ی سنجش‌ها <code>pass</code> شوند.‏ فایل‌های <code>lsm.py</code> و <code>check.py</code> بخشی از جواب را در خود دارند،‏ پس تا حل نکرده‌اید بازشان نکنید.</p>
+<pre class="code"><code>python3 check.py</code></pre>
+<p>پیش از نوشتن تابع،‏ خروجی این است:</p>
+<pre class="code"><code>exercise.py is not written yet: write compact(), then run python3 check.py again.</code></pre>
+<p>برای برگشتن به نقطه‌ی شروع:</p>
+<pre class="code"><code>git checkout exercise.py</code></pre>
+<details class="fold"><summary>راهنمای ۱:‏ کدام مقدار برنده است؟</summary><p>ترتیب لیست <code>segments</code> تنها چیزی است که سن هر مقدار را می‌گوید.‏ برای هر کلید فقط یک رکورد باید بماند،‏ و خروجی هم خودش یک segment است.</p></details>
+<details class="fold"><summary>راهنمای ۲:‏ مفهوم tombstone</summary><p>رکورد حذف هم یک مقدار است و مثل بقیه با مقدارهای قدیمی‌تر رقابت می‌کند.‏ اگر زود کنارش بگذارید،‏ مقدار قدیمی‌تر دوباره دیده می‌شود.</p></details>
+<details class="fold"><summary>راهنمای ۳:‏ کی می‌شود tombstone را دور ریخت؟</summary><p>تنها کار tombstone پوشاندن مقدارهای قدیمی‌تر است.‏ بپرسید آیا بیرون از این merge هنوز چیزی قدیمی‌تر هست؛‏ پارامتر <code>includes_oldest</code> همین را می‌گوید.</p></details>
+<p>برای اجرای همین سنجش‌ها روی جوابی که در <code>check.py</code> آمده:</p>
+<pre class="code"><code>python3 check.py --solution</code></pre>
 <h2 id="پیوندها">پیوندها</h2>
 <ul><li>یادداشت فصل:‏ <a href="../../chapters/04-storage-and-retrieval.html">فصل ۴:‏ ذخیره‌سازی و بازیابی</a>،‏ بخش «ذخیره‌سازی log-structured»،‏ صص.‏ ۱۱۸–۱۲۵</li><li>در مرورگر:‏ <a href="../../widgets/04-lsm-tree.html">درون یک LSM-tree</a></li></ul></article>
   </div>
