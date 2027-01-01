@@ -21,6 +21,17 @@ An experiment lives in `content/books/<slug>/lab/NN-slug/` (NN = the chapter): o
 3. **Link it** from the chapter note's *Connections* as `**Run it:**` (the lesson shows the command automatically).
 4. **Verify:** run it twice — the output must be identical and match the README — then `python3 scripts/build.py && python3 scripts/validate.py`.
 
+## A coding exercise in a lab
+
+When the mechanism fits in one or two functions of 5–25 lines, let the reader write it. `03-dedup-window` in Data Engineering Design Patterns is the model; the lab gets a *coding exercise* mark on the hub and in the lesson.
+
+1. **`exercise.py`:** everything around the function is given, its docstring holds every rule the checks rely on, and the body raises `NotImplementedError`. Nothing in it gives the answer away.
+2. **`check.py`:** 4–7 checks from the easiest to the classic mistake. A failure prints the symptom (input, what came out, what was expected), never the fix. `--solution` checks the answer it holds. Exit 0 only when all pass; an unwritten function gets a friendly line and exit 1.
+3. **README:** a `## تمرین: …` section (`## Exercise: …` in English) with the command, the output before writing, how to reset with `git checkout`, and 2–3 hints in `<details>`, from a nudge to nearly the idea.
+4. **Prove the checker:** run at least four plausible wrong implementations from a scratch folder, each must fail; then solve it from the docstring alone in a different style, which must pass. Commit the exercise unsolved: the validator fails otherwise.
+
+SQL exercises follow `05-scd-three-steps` in The Data Warehouse Toolkit: a `steps/` folder for the reader, a `solution/` folder and one `run.py`, with less help at each step.
+
 ## Done when
 
 - A fresh run matches *Expected output* exactly.
