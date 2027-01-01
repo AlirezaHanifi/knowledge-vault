@@ -41,6 +41,50 @@ Waiting longer reduces dropped stragglers but delays every result by the grace p
 - مهلت طولانی‌تر late eventها کمتری دور می‌ریزد، اما همه‌ی نتیجه‌ها را دیرتر می‌کند.
 - انتشار اصلاحیه به شمارش‌های واقعی می‌رسد، به این قیمت که نتیجه‌ها بعد از اولین انتشار عوض می‌شوند.
 
+## تمرین: شمارش event time و late event
+
+تابع `count_events` را در `exercise.py` بنویسید: هر رویداد را در window یک‌دقیقه‌ای خودش بشمارید و رویدادی را که بعد از بسته شدن window می‌رسد در شمارنده‌ی جدا ثبت کنید (صص. ۵۱۸–۵۲۳). اصطلاح watermark را کتاب برای این کار به کار نمی‌برد؛ این‌جا همان ساعت consumer منهای مهلت است. فایل `windows.py` همین کار را انجام می‌دهد، پس تا حل نکرده‌اید بازش نکنید.
+
+```sh
+python3 check.py
+```
+
+پیش از نوشتن تابع، خروجی این است:
+
+```text
+exercise.py is not written yet: write count_events(), then run python3 check.py again.
+```
+
+برای برگشتن به نقطه‌ی شروع:
+
+```sh
+git checkout exercise.py
+```
+
+<details><summary>راهنمای ۱: کدام ساعت؟</summary>
+
+هر رویداد دو زمان دارد. یکی می‌گوید در کدام window است و دیگری می‌گوید آن window هنوز باز است یا نه.
+
+</details>
+
+<details><summary>راهنمای ۲: مرزها</summary>
+
+ابتدای هر window را با گرد کردن `event_time` به پایین به دست بیاورید. رویداد ثانیه‌ی ۶۰ مال دقیقه‌ی دوم است.
+
+</details>
+
+<details><summary>راهنمای ۳: لحظه‌ی بسته شدن</summary>
+
+پایان window برابر ابتدایش به‌علاوه‌ی `WINDOW` است. مقدار `arrival - grace` را با آن مقایسه کنید و مراقب حالت تساوی باشید.
+
+</details>
+
+برای اجرای همین سنجش‌ها روی سیاست drop در `windows.py`:
+
+```sh
+python3 check.py --solution
+```
+
 ## پیوندها
 
 - یادداشت فصل: [فصل ۱۲: پردازش stream](../../chapters/12-stream-processing.md)، بخش «استدلال درباره‌ی زمان»، صص. ۵۱۸–۵۲۳

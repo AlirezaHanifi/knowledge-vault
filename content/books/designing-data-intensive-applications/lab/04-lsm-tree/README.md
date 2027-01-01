@@ -35,6 +35,50 @@ Crash: lost 245 memtable entries; replayed 258 WAL records; all 4901 keys correc
 - نرخ false positive اندازه‌گیری‌شده، حدود ۱٪، با عدد کتاب برای ۱۰ بیت به ازای هر کلید می‌خواند.
 - بعد از یک crash شبیه‌سازی‌شده، memtable از روی WAL دوباره ساخته می‌شود و همه‌ی کلیدها درست خوانده می‌شوند.
 
+## تمرین: نوشتن compaction
+
+تابع `compact` در `exercise.py` چند segment مرتب را به یک segment تبدیل می‌کند (ص. ۱۲۱). قاعده‌ها در docstring همان فایل آمده‌اند؛ آن را بنویسید تا همه‌ی سنجش‌ها `pass` شوند. فایل‌های `lsm.py` و `check.py` بخشی از جواب را در خود دارند، پس تا حل نکرده‌اید بازشان نکنید.
+
+```sh
+python3 check.py
+```
+
+پیش از نوشتن تابع، خروجی این است:
+
+```text
+exercise.py is not written yet: write compact(), then run python3 check.py again.
+```
+
+برای برگشتن به نقطه‌ی شروع:
+
+```sh
+git checkout exercise.py
+```
+
+<details><summary>راهنمای ۱: کدام مقدار برنده است؟</summary>
+
+ترتیب لیست `segments` تنها چیزی است که سن هر مقدار را می‌گوید. برای هر کلید فقط یک رکورد باید بماند، و خروجی هم خودش یک segment است.
+
+</details>
+
+<details><summary>راهنمای ۲: مفهوم tombstone</summary>
+
+رکورد حذف هم یک مقدار است و مثل بقیه با مقدارهای قدیمی‌تر رقابت می‌کند. اگر زود کنارش بگذارید، مقدار قدیمی‌تر دوباره دیده می‌شود.
+
+</details>
+
+<details><summary>راهنمای ۳: کی می‌شود tombstone را دور ریخت؟</summary>
+
+تنها کار tombstone پوشاندن مقدارهای قدیمی‌تر است. بپرسید آیا بیرون از این merge هنوز چیزی قدیمی‌تر هست؛ پارامتر `includes_oldest` همین را می‌گوید.
+
+</details>
+
+برای اجرای همین سنجش‌ها روی جوابی که در `check.py` آمده:
+
+```sh
+python3 check.py --solution
+```
+
 ## پیوندها
 
 - یادداشت فصل: [فصل ۴: ذخیره‌سازی و بازیابی](../../chapters/04-storage-and-retrieval.md)، بخش «ذخیره‌سازی log-structured»، صص. ۱۱۸–۱۲۵

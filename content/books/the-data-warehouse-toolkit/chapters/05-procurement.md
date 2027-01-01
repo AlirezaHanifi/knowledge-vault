@@ -174,6 +174,7 @@ lang: fa
 ## پیوندها
 
 - **فصل‌های مرتبط:** [فصل ۴](04-inventory.md) bus و انواع fact را معرفی می‌کند، [فصل ۶](06-order-management.md) نقش‌های date و pipeline را اجرا می‌کند، [فصل ۸](08-customer-relationship-management.md) ویژگی مشتری و segmentation و [فصل ۱۹](19-etl-subsystems-and-techniques.md) تشخیص تغییر و نگاشت surrogate را شرح می‌دهند.
+- **Run it:** [تغییر dimension در سه گام](../lab/05-scd-three-steps/README.md) — یک overwrite کامل، یک load نوع ۲ با سه جای خالی و یک تغییر دیررسیده که SQL آن را خودتان می‌نویسید.
 
 > **In practice:** در reference stack، قرارداد جدول Gold باید برای هر ویژگی‌ی dimension رفتار SCD را بگوید. تاریخ type 2 گذشته فقط برای جدولی بازساخته می‌شود که Bronze آن از ابتدا append-only بوده؛ بیشتر جدول‌ها فقط آخرین نسخه را نگه می‌دارند و بستن ردیف قبلی با dbt snapshot در ClickHouse ارزان نیست. گزارش as-is و as-was نام و view جدا دارند تا کاربر بدون دانستن پیاده‌سازی، دو معنای تاریخ را مخلوط نکند.
 >
