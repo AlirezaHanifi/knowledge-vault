@@ -18,11 +18,11 @@ lang: fa
 ## نکته‌های کلیدی
 
 - **رویداد policy و درآمد premium دو فرایند مکمل‌اند**: جمع transactionها به‌تنهایی revenue را نمی‌سازد، چون بیمه پیش از ارائه‌ی پوشش پول می‌گیرد و درآمد در گذر زمان earned می‌شود (pp. 377–378).
-- **یادآوری:** **Transaction date و effective date نقش متفاوت دارند**: نخستین زمان ورود به operational system و دومین زمان اثر قانونی است و هر دو به یک date dimension فیزیکی وصل می‌شوند (p. 380).
-- **یادآوری:** **Snapshot ماهانه منبعی جدا از transaction دارد**: grain آن یک ردیف برای هر coverage و covered item روی policy در هر ماه است و written و earned را مستقیم از سیستم revenue recognition می‌گیرد (pp. 385–387).
-- **یادآوری:** **Claim سه دید لازم دارد**: transaction برای هر task، accumulating snapshot برای وضعیت و lag کل خسارت، و در خسارت چندساله periodic snapshot برای هر بازه (pp. 390–395).
-- **یادآوری:** **Supertype/subtype تفاوت محصول را کنترل می‌کند**: attribute اختصاصی به subtype dimension و fact ناسازگار خط کسب‌وکار به snapshot جداگانه می‌رود، بی‌آن‌که enterprise view از بین برود (pp. 384–388).
-- **یادآوری:** **Grain و conformity مهم‌ترین مرزهای طراحی‌اند**: مجموع دوره یا منطقه را نباید در fact اتمی نشاند و revenue هم‌نام با تعریف ناهمگون نباید conformed تلقی شود (pp. 399–401).
+- **دو تاریخ transaction و effective نقش متفاوت دارند**: نخستین زمان ورود به operational system و دومین زمان اثر قانونی است و هر دو به یک date dimension فیزیکی وصل می‌شوند (p. 380).
+- **جدول snapshot ماهانه منبعی جدا از transaction دارد**: grain آن یک ردیف برای هر coverage و covered item روی policy در هر ماه است و written و earned را مستقیم از سیستم revenue recognition می‌گیرد (pp. 385–387).
+- **فرایند claim سه دید لازم دارد**: transaction برای هر task، accumulating snapshot برای وضعیت و lag کل خسارت، و در خسارت چندساله periodic snapshot برای هر بازه (pp. 390–395).
+- **مدل supertype/subtype تفاوت محصول را کنترل می‌کند**: attribute اختصاصی به subtype dimension و fact ناسازگار خط کسب‌وکار به snapshot جداگانه می‌رود، بی‌آن‌که enterprise view از بین برود (pp. 384–388).
+- **دو مرز مهم طراحی grain و conformity‌اند**: مجموع دوره یا منطقه را نباید در fact اتمی نشاند و revenue هم‌نام با تعریف ناهمگون نباید conformed تلقی شود (pp. 399–401).
 
 ## فهرست بخش‌ها
 
@@ -83,53 +83,53 @@ lang: fa
 
 #### زنجیره‌ی ارزش بیمه
 
-زنجیره‌ی اصلی صدور policy و دریافت premium و پردازش claim است. تحلیل باید coverage و covered item و policyholder و sales distribution channel را هم در نمای enterprise و هم در ویژگی‌های هر خط کسب‌وکار پوشش دهد (pp. 377–378).
+زنجیره‌ی اصلی بیمه سه حلقه دارد: صدور policy، دریافت premium و رسیدگی به claim. تحلیل باید پوشش، مورد بیمه‌شده، بیمه‌گذار و کانال فروش را هم در سطح کل شرکت نشان دهد و هم ویژگی‌های خاص هر خط کسب‌وکار را (pp. 377–378).
 
-در این بخش، Transactionهای policy را می‌توان در یک fact قرار داد، مگر آنکه metric یا dimension یا تحلیل quoting و rating و underwriting جدایشان کند. اما premium ماهانه از منبع و منطق دیگری می‌آید؛ چون مشتری پیش از خدمت پرداخت می‌کند، transaction لزوماً قطعه‌ای از revenue نیست و snapshot جایگزین صرفاً خلاصه‌شده‌ی transaction نیست (p. 378).
+رویدادهای policy را می‌توان در یک fact قرار داد، مگر آنکه metric یا dimension یا تحلیل quoting و rating و underwriting جدایشان کند. اما premium ماهانه از منبع و منطق دیگری می‌آید؛ چون مشتری پیش از خدمت پرداخت می‌کند، transaction لزوماً قطعه‌ای از revenue نیست و snapshot جایگزین صرفاً خلاصه‌شده‌ی transaction نیست (p. 378).
 
 #### پیش‌نویس ماتریس bus
 
-پیش‌نویس دو ردیف policy transaction و monthly premium snapshot دارد. Date و policyholder و employee و coverage و covered item و policy ستون‌های اصلی‌اند. در این مرحله همه‌ی dimensionها نوشته نمی‌شوند؛ تمرکز بر dimension مشترکی است که در بیش از یک schema استفاده می‌شود (pp. 378–379).
+پیش‌نویس ماتریس فعلاً دو ردیف دارد: تراکنش‌های policy و snapshot ماهانه‌ی premium. ستون‌های اصلی تاریخ، بیمه‌گذار، کارمند، پوشش، مورد بیمه‌شده و policy هستند. در این مرحله لازم نیست همه‌ی dimensionها نوشته شوند؛ مهم آن‌هایی‌اند که در بیش از یک schema به کار می‌روند (pp. 378–379).
 
 ### بررسی Transactionهای policy
 
-در این بخش، Coverage محصول بیمه است و روی covered item مشخص، مانند خانه یا خودرو، اعمال می‌شود. Agent می‌فروشد، actuary نرخ را تعیین و underwriter مسئولیت نهایی پذیرش را دارد. Operational system رویدادهای create و alter و cancel و rate و underwrite و دلایل decline را ثبت می‌کند (p. 379).
+هر coverage یک محصول بیمه است و روی یک مورد مشخص، مثل خانه یا خودرو، اعمال می‌شود. نماینده آن را می‌فروشد، actuary نرخ را تعیین می‌کند و underwriter مسئول نهایی پذیرش است. سیستم operational هر ایجاد، تغییر، لغو، نرخ‌گذاری، پذیرش و دلیل رد را ثبت می‌کند (p. 379).
 
-در این بخش، Grain یک ردیف برای هر policy transaction منفرد است. Date و policyholder و employee و coverage و covered item و policy number و transaction type بیشترین context ممکن را به اتمی‌ترین رویداد می‌دهند (p. 380).
+سطح grain یک ردیف برای هر تراکنش policy است. این ریزترین رویداد ممکن است و بیشترین زمینه را هم دارد: تاریخ، بیمه‌گذار، کارمند، پوشش، مورد بیمه‌شده، شماره‌ی policy و نوع تراکنش (p. 380).
 
 #### نقش‌آفرینی dimension
 
-در این بخش، Transaction date زمان ورود operational و effective date زمان اثر قانونی است. دو foreign key نام مستقل دارند و از یک date table فیزیکی با view و نام ستون متمایز استفاده می‌کنند (p. 380).
+تاریخ transaction روزی است که رویداد در سیستم ثبت شده، و effective date روزی که اثر قانونی‌اش شروع می‌شود. این دو FK نام جدا دارند، ولی هر دو از راه viewهایی با نام ستون متفاوت به یک جدول date فیزیکی می‌رسند (p. 380).
 
 #### Slowly changing dimension
 
-در این بخش، Type 1 برای اصلاح date of birth مقدار قبلی را بازنویسی می‌کند و همه‌ی تاریخ با descriptor جدید دیده می‌شود. Type 2 برای ZIP code مهم در pricing و risk، ردیف و surrogate key تازه می‌سازد؛ fact تاریخی دست‌نخورده و fact آینده به profile تازه وصل می‌شود (pp. 380–381).
+نوع ۱ برای اصلاح تاریخ تولد مناسب است: مقدار قبلی بازنویسی می‌شود و همه‌ی گذشته با مقدار تازه دیده می‌شود. کد پستی فرق دارد، چون در نرخ و ریسک اثر می‌گذارد؛ با نوع ۲ یک ردیف و surrogate تازه می‌سازید. factهای گذشته دست نمی‌خورند و factهای بعدی به نسخه‌ی تازه وصل می‌شوند (pp. 380–381).
 
-در این بخش، Type 3 برای بازطراحی segment، ستون historical را در کنار مقدار جدید نگه می‌دارد تا هر دو طبقه‌بندی موقتاً قابل‌تحلیل باشند. این روش برای چند نسخه‌ی تاریخ یا attribute متعدد پیچیده می‌شود. Type 2 نیز در policyholder بزرگ بار ETL و رشد ردیف دارد و mini-dimension را جذاب می‌کند (pp. 380–381).
+نوع ۳ برای بازطراحی segment، ستون historical را در کنار مقدار جدید نگه می‌دارد تا هر دو طبقه‌بندی موقتاً قابل‌تحلیل باشند. این روش برای چند نسخه‌ی تاریخ یا attribute متعدد پیچیده می‌شود. Type 2 نیز در policyholder بزرگ بار ETL و رشد ردیف دارد و mini-dimension را جذاب می‌کند (pp. 380–381).
 
 #### بررسی Mini-dimension برای dimension بزرگ یا پرتغییر
 
-در این بخش، Attribute پرتغییر و حساس policyholder یا covered item در type 4 mini-dimension جدا و مستقیم به fact وصل می‌شود. اگر ترکیب‌های ممکن از قبل ساخته شده باشند، تغییر فقط key متفاوت در fact آینده می‌گذارد. Descriptor متنی covered item به‌عنوان fact ذخیره نمی‌شود، چون برای constraint و label لازم است (pp. 381–382).
+ویژگی‌های پرتغییر و حساس بیمه‌گذار یا مورد بیمه‌شده به یک mini-dimension نوع ۴ می‌روند که مستقیم به fact وصل است. اگر همه‌ی ترکیب‌های ممکن را از پیش ساخته باشید، تغییر فقط یعنی factهای بعدی کلید دیگری می‌گیرند. توضیح متنی مورد بیمه‌شده در fact نمی‌آید، چون برای فیلتر و برچسب گزارش لازم است و جایش dimension است (pp. 381–382).
 
 #### بررسی Attribute چندمقداری dimension
 
-مشتری تجاری ممکن است چند SIC یا NAICS داشته باشد. Industry classification bridge مجموعه‌ی codeها را به customer یا fact وصل می‌کند؛ weighting factor سهم واقعی صنایع را حفظ و ردیف Unknown نبود code معتبر را پوشش می‌دهد (p. 382).
+یک مشتری تجاری ممکن است چند کد صنعت SIC یا NAICS داشته باشد. یک bridge مجموعه‌ی این کدها را به مشتری یا fact وصل می‌کند. وزن هر کد سهم واقعی صنعت‌ها را نگه می‌دارد و ردیف Unknown برای مشتری بدون کد معتبر است (p. 382).
 
 #### بررسی Attribute عددی به‌عنوان fact یا dimension
 
-در این بخش، Appraised value خانه عددی پیوسته و متغیر در زمان است، پس fact محسوب می‌شود؛ value range توصیفی در dimension برای grouping مناسب است. Coverage limit استاندارد مانند Replacement Value یا Up to $250,000 descriptor dimension است (p. 382).
+ارزش برآوردی خانه یک عدد پیوسته است و در زمان عوض می‌شود، پس fact است؛ بازه‌ی ارزش که توصیفی است در dimension به کار گروه‌بندی می‌آید. سقف پوشش وقتی یک عبارت استاندارد است، مثل Replacement Value یا Up to $250,000، ویژگی dimension حساب می‌شود (p. 382).
 
 #### Degenerate dimension
 
-در این بخش، Policy number زمانی degenerate است که descriptorهای header در dimensionهای دیگر استخراج شده باشند. اگر risk grade کلی policy واقعاً به خود policy تعلق داشته باشد، policy dimension لازم می‌شود و number دیگر degenerate نیست (p. 383).
+شماره‌ی policy وقتی degenerate است که همه‌ی توضیح‌های header آن به dimensionهای دیگر رفته باشد. اگر چیزی مثل رتبه‌ی ریسک کلی واقعاً به خود policy تعلق دارد، باید dimension مربوط به policy را بسازید و شماره دیگر degenerate نیست (p. 383).
 
 #### بررسی Dimension کم‌تنوع
 
-در این بخش، Transaction type و reason حتی با کمتر از ۵۰ ردیف، dimension مستقل می‌مانند. کوچک‌بودن جدول دلیل انتقال attribute فیلترشونده و label‌ساز به fact نیست (p. 383).
+جدول‌های نوع و دلیل transaction حتی با کمتر از ۵۰ ردیف، dimension مستقل می‌مانند. کوچک‌بودن جدول دلیل انتقال attribute فیلترشونده و label‌ساز به fact نیست (p. 383).
 
 #### Audit dimension
 
-در این بخش، Audit dimension lineage ردیف fact را با زمان extract و source table و نسخه‌ی software ثبت می‌کند. Key آن metadata فرایند ETL را به اندازه‌ی operational متصل می‌سازد (p. 383).
+جدول audit می‌گوید هر ردیف fact از کجا آمده است: زمان extract، جدول منبع و نسخه‌ی نرم‌افزار. کلید آن metadata مربوط به ETL را درست مثل یک dimension به اندازه‌های عملیاتی وصل می‌کند (p. 383).
 
 #### بررسی Fact تراکنش policy
 
@@ -137,29 +137,29 @@ lang: fa
 
 *Figure 16-2 (p. 384): fact تراکنش policy عمدتاً key است و تنها amount آن با transaction type معنا می‌گیرد.*
 
-در این بخش، Fact اتمی با وجود فقط یک numeric fact، dimensionality غنی دارد. چون نوع‌های ناهمگون transaction در یک grain قرار گرفته‌اند، نام amount نمی‌تواند اختصاصی‌تر از Policy Transaction Dollar Amount باشد؛ نوع رویداد تفسیر عدد را می‌دهد (pp. 383–384).
+این fact اتمی فقط یک اندازه‌ی عددی دارد، ولی dimensionهایش زیادند. چون تراکنش‌های ناهمگون در یک جدول آمده‌اند، نام مبلغ نمی‌تواند از Policy Transaction Dollar Amount دقیق‌تر باشد؛ نوع تراکنش می‌گوید این عدد یعنی چه (pp. 383–384).
 
 #### محصول ناهمگون supertype و subtype
 
-برای automobile و homeowner و دیگر خطوط، subtype dimension برای coverage و covered item descriptor اختصاصی را اضافه می‌کند. در transaction metricها بین خطوط فرق نمی‌کند، بنابراین fact جدا لازم نیست؛ view می‌تواند ردیف‌های یک subtype را از supertype fact نشان دهد و key تازه‌ای ساخته نمی‌شود (p. 384).
+خودرو و خانه و خط‌های دیگر هرکدام توضیح‌های خاص خودشان را دارند، پس برای پوشش و مورد بیمه‌شده subtype dimension می‌سازید. ولی اندازه‌های تراکنش در همه‌ی خط‌ها یکی است و fact جدا لازم نیست. یک view می‌تواند فقط ردیف‌های یک خط را از fact مشترک نشان دهد و کلید تازه‌ای هم ساخته نمی‌شود (p. 384).
 
 #### بررسی Accumulating snapshot مکمل policy
 
-در این بخش، Grain محتمل یک ردیف برای هر coverage و covered item روی policy است و quoted و rated و underwritten و effective و renewed و expired را در نقش date می‌آورد. Agent و underwriter نقش employee می‌شوند و transaction type حذف می‌شود (pp. 384–385).
+سطح محتمل grain یک ردیف برای هر پوشش و مورد بیمه‌شده روی policy است. تاریخ پیشنهاد قیمت، نرخ‌گذاری، پذیرش، شروع اثر، تمدید و انقضا هرکدام یک نقش date می‌گیرند. نماینده و underwriter دو نقش dimension کارمند هستند و نوع تراکنش حذف می‌شود (pp. 384–385).
 
 این snapshot lifespan و lag milestone را روشن می‌کند، ولی هر transaction و outlier غیرمعمول را حفظ نمی‌کند. بنابراین مکمل transaction است، نه جایگزین آن (p. 385).
 
 ### بررسی Periodic snapshot حق‌بیمه
 
-در این بخش، Grain یک ردیف برای هر coverage و covered item روی policy در هر ماه است. بازکردن وضعیت in-force یا revenue با rolling forward تمام transactionها و قواعد recognition پیچیده و پرهزینه است؛ companion snapshot این مسئله را جدا حل می‌کند (pp. 385–386).
+سطح grain یک ردیف برای هر پوشش و مورد بیمه‌شده روی policy در هر ماه است. می‌شود وضعیت ماهانه و درآمد را با جمع کردن همه‌ی تراکنش‌ها از اول به دست آورد، ولی قاعده‌های شناسایی درآمد پیچیده‌اند و این کار گران است. snapshot همراه این مسئله را جدا حل می‌کند (pp. 385–386).
 
 #### Conformed dimension
 
-در این بخش، Policyholder و covered item و coverage همان dimensionهای قبلی‌اند و month، rollup سازگار date روزانه است. Agent مفید باقی می‌ماند، ولی transaction type در grain ماهانه معنا ندارد و status برای new یا cancellation جای آن را می‌گیرد (p. 386).
+سه dimension اصلی، یعنی بیمه‌گذار و مورد بیمه‌شده و پوشش، همان قبلی‌ها هستند و ماه یک rollup سازگار از date روزانه است. نماینده هنوز مفید است. نوع تراکنش در سطح ماه معنا ندارد و جایش را ستون وضعیت می‌گیرد، مثلاً «تازه» یا «لغوشده» (p. 386).
 
 #### Conformed fact
 
-در این بخش، Fact هم‌نام در snapshot و consolidated table باید تعریف و label سازگار داشته باشد. اگر تعریف یکسان نیست، نام نیز باید متفاوت باشد تا کاربر شباهت لفظی را یکسان‌بودن معنا نپندارد (p. 386).
+هر fact هم‌نام در snapshot و consolidated table باید تعریف و label سازگار داشته باشد. اگر تعریف یکسان نیست، نام نیز باید متفاوت باشد تا کاربر شباهت لفظی را یکسان‌بودن معنا نپندارد (p. 386).
 
 #### بررسی Fact پرداخت پیش از خدمت
 
@@ -169,7 +169,7 @@ lang: fa
 
 مثال کتاب قرارداد سالانه‌ی ۶۰۰ دلاری در ۱ ژانویه است: written ژانویه ۶۰۰ و earned آن ۵۰ دلار است؛ در فوریه written صفر و earned ۵۰ دلار است. با لغو در ۳۱ مارس، earned مارس ۵۰ و written منفی ۴۵۰ دلار می‌شود و سپس جریان earned متوقف می‌شود (p. 387).
 
-قواعد upgrade و downgrade میان‌ماه معمولاً پیچیده‌اند؛ بهتر است earned از operational revenue recognition system بیاید، نه اینکه BI application دوباره همه‌ی قواعد را تقلید کند. Transaction و snapshot برای فراوانی و زمان‌بندی و earned revenue هر دو لازم‌اند (pp. 386–387).
+قاعده‌های افزایش و کاهش پوشش در میان ماه معمولاً پیچیده‌اند. بهتر است درآمد کسب‌شده از خود سیستم شناسایی درآمد بیاید، نه این‌که BI همه‌ی آن قاعده‌ها را دوباره بسازد. هم fact تراکنش را لازم دارید و هم snapshot را: اولی برای تعداد و زمان رویدادها، دومی برای درآمد کسب‌شده (pp. 386–387).
 
 #### بازبینی supertype و subtype ناهمگون
 
@@ -177,29 +177,29 @@ lang: fa
 
 #### بازبینی dimension چندمقداری
 
-چند insured driver با bridge به policy وصل می‌شوند و weighting factor سهم هر راننده از premium است. Effective و expiration date تغییر رابطه را نشان می‌دهد؛ توسعه‌ی آن می‌تواند به factless fact برای رابطه‌ی policy و policyholder و covered item و driver در زمان برسد (p. 388).
+چند راننده‌ی بیمه‌شده با یک bridge به policy وصل می‌شوند و وزن هر راننده سهم او از premium است. تاریخ شروع و پایان نشان می‌دهد این رابطه کی عوض شده. اگر آن را گسترش دهید، به یک factless fact می‌رسید که رابطه‌ی policy، بیمه‌گذار، مورد بیمه‌شده و راننده را در زمان نگه می‌دارد (p. 388).
 
 ### پیش‌زمینه‌ی بیشتر مطالعه‌ی موردی بیمه
 
-در این بخش، Claim پس از effective‌شدن policy روی coverage و covered item باز می‌شود. Claimant ممکن است policyholder یا شخص تازه باشد. Reserve برآورد اولیه‌ی liability است و با اطلاعات بیشتر تغییر می‌کند؛ investigation و task و expert و payment و salvage و close و reopen جریان خسارت را می‌سازند (pp. 388–389).
+یک claim پس از شروع اثر policy و روی یک پوشش و مورد بیمه‌شده باز می‌شود. خسارت‌دیده ممکن است خود بیمه‌گذار باشد یا کس دیگری. reserve برآورد اولیه‌ی بدهی شرکت است و با اطلاعات بیشتر عوض می‌شود. بررسی، کارشناسی، پرداخت، فروش اموال آسیب‌دیده، بستن و باز کردن دوباره، جریان کار را می‌سازند (pp. 388–389).
 
 #### ماتریس bus به‌روزشده‌ی بیمه
 
-ردیف claim transaction به matrix اضافه می‌شود. Date و policyholder و coverage و covered item و employee و policy باز استفاده و claim و claimant و third-party payee افزوده می‌شوند. لغزش بین open و payment و close و reopen، نیاز به transaction و دید طول عمر را هم‌زمان آشکار می‌کند (p. 389).
+ردیف تراکنش claim به ماتریس اضافه می‌شود. تاریخ، بیمه‌گذار، پوشش، مورد بیمه‌شده، کارمند و policy دوباره به کار می‌روند و claim، خسارت‌دیده و گیرنده‌ی ثالث تازه‌اند. فاصله‌ی میان باز شدن، پرداخت، بستن و باز شدن دوباره نشان می‌دهد هم جزئیات تراکنش لازم است و هم نمایی از کل عمر خسارت (p. 389).
 
 #### ماتریس bus پیاده‌سازی تفصیلی
 
-در planning هر ردیف business process کلی است، اما در implementation هر fact table یا OLAP cube ردیف مستقل با grain و metric می‌گیرد. برای insurance، corporate و auto و home transaction و premium، claim workflow و accident involvement در یک نمای تفصیلی کنار هم قرار می‌گیرند (pp. 390–391).
+هنگام برنامه‌ریزی، هر ردیف ماتریس یک فرایند کلی است. هنگام اجرا، هر fact یا cube ردیف خودش را با grain و متریک می‌گیرد. برای بیمه، این نمای تفصیلی تراکنش‌ها و premium کل شرکت و خودرو و خانه را کنار جریان claim و افراد درگیر در تصادف می‌گذارد (pp. 390–391).
 
 ### بررسی Transactionهای خسارت
 
-در این بخش، Open و reopen و close، set و reset و close reserve، salvage، inspection و interview، lawsuit، payment و subrogation نوع‌های task هستند. Claim transaction و effective date، employee انجام‌دهنده‌ی task و agent نقش‌های جداگانه‌اند (p. 390).
+کارهایی که روی یک claim انجام می‌شود نوع‌های تراکنش را می‌سازند: باز کردن، بستن و باز کردن دوباره؛ تعیین، تغییر و بستن reserve؛ بازرسی و مصاحبه؛ فروش اموال آسیب‌دیده؛ دعوای حقوقی؛ پرداخت؛ و subrogation. تاریخ ثبت و تاریخ اثر دو نقش date هستند، و کارمند انجام‌دهنده و نماینده دو نقش کارمند (p. 390).
 
-در این بخش، Claimant و third-party payee غالباً dirty dimension هستند، چون شناسایی پایدار طرف‌ها بین خسارت‌ها دشوار است و payee ممکن است عمداً هویت خود را مبهم کند. Claim transaction number و policy number به‌عنوان degenerate و amount به‌عنوان fact اتمی ثبت می‌شوند (pp. 390–392).
+جدول خسارت‌دیده و گیرنده‌ی ثالث معمولاً dirty dimension هستند، چون شناختن یک نفر در چند خسارت سخت است و بعضی گیرنده‌ها عمداً هویتشان را مبهم می‌کنند. شماره‌ی تراکنش claim و شماره‌ی policy به‌شکل degenerate می‌آیند و مبلغ اندازه‌ی اتمی است (pp. 390–392).
 
 #### بررسی Junk dimension تراکنش در برابر profile
 
-در این بخش، Address محل loss یا narrative رویداد high-cardinality است و به claim dimension تعلق دارد. اما روش گزارش loss و catastrophe indicator کم‌تنوع در claim profile junk dimension با یک ردیف برای هر ترکیب منحصربه‌فرد قرار می‌گیرد؛ ساختن dimension تقریباً هم‌اندازه‌ی fact برای این codeها اجتناب می‌شود (p. 392).
+نشانی محل خسارت و شرح رویداد برای هر claim فرق دارند و به خود dimension مربوط به claim تعلق دارند. روش گزارش خسارت و نشانه‌ی فاجعه تنوع کمی دارند و در یک junk dimension می‌نشینند: یک ردیف برای هر ترکیب یکتا. برای این کدها dimensionی نسازید که تقریباً به اندازه‌ی fact ردیف داشته باشد (p. 392).
 
 ### بررسی Accumulating snapshot خسارت
 
@@ -207,25 +207,25 @@ lang: fa
 
 *Figure 16-9 (p. 393): یک ردیف برای هر claim هنگام open ساخته و تا close نهایی به‌روز می‌شود.*
 
-در این بخش، Transactionها به‌صورت incremental، مثلاً در پایان روز، به جلو roll می‌شوند. Reserve اولیه و فعلی، paid و salvage و subrogation و تعداد transaction و lagها measure انباشته‌اند. Employee و payee و transaction type ویژه رویداد منفرد حذف و status برای open و closed و reopened اضافه می‌شود (pp. 392–393).
+این snapshot مثلاً پایان هر روز با رویدادهای تازه جلو می‌رود. reserve اولیه و فعلی، مبلغ پرداختی، مبلغ بازیافتی، subrogation، تعداد تراکنش و فاصله‌ها اندازه‌های انباشته‌ی آن هستند. کارمند و گیرنده و نوع تراکنش که به یک رویداد منفرد تعلق دارند حذف می‌شوند و یک وضعیت اضافه می‌شود: باز، بسته یا دوباره بازشده (pp. 392–393).
 
-در این بخش، Lag می‌تواند تفاضل خام date یا محاسبه‌ی workday باشد. در accumulating snapshot پرسش open-to-first-payment مستقیم است و نیازی به مرور تمام تاریخ رویدادها نیست (p. 393).
+مقدار lag می‌تواند تفاضل خام date یا محاسبه‌ی workday باشد. در accumulating snapshot پرسش open-to-first-payment مستقیم است و نیازی به مرور تمام تاریخ رویدادها نیست (p. 393).
 
 #### بررسی Accumulating snapshot برای workflow پیچیده
 
-در این بخش، Workflow معمول ۵ تا ۱۰ milestone دارد؛ در workflow ناپایدار، dateهای مهم برای filter حفظ و بقیه به lag تبدیل می‌شوند. برای ۲۰ milestone، ۱۹۰ lag دوطرفه‌ی مرتب ممکن است، اما ذخیره‌ی ۱۹ lag از anchor شروع کافی است (pp. 393–394).
+مسیر معمول ۵ تا ۱۰ milestone دارد؛ در workflow ناپایدار، dateهای مهم برای filter حفظ و بقیه به lag تبدیل می‌شوند. برای ۲۰ milestone، ۱۹۰ lag دوطرفه‌ی مرتب ممکن است، اما ذخیره‌ی ۱۹ lag از anchor شروع کافی است (pp. 393–394).
 
-در این بخش، Lag از B تا C برابر A-to-C منهای A-to-B است. Null در هر ورودی، نتیجه را null می‌کند چون milestone رخ نداده است؛ count یا average روی مجموعه‌ی خسارت‌ها این null را به‌درستی نادیده می‌گیرد (p. 394).
+فاصله‌ی B تا C برابر است با فاصله‌ی A تا C منهای فاصله‌ی A تا B. اگر یکی از این دو null باشد، نتیجه هم null می‌شود، یعنی آن milestone هنوز نرسیده است. شمارش و میانگین روی چند خسارت این null را خودشان درست کنار می‌گذارند (p. 394).
 
 #### بررسی Accumulating snapshot بازه‌ی زمانی
 
-در این بخش، Accumulating استاندارد وضعیت فعلی را خوب و وضعیت گذشته را از بین می‌برد. با snapshot start و end و current flag، هر تغییر به‌جای overwrite یک ردیف تازه می‌سازد؛ ردیف قبلی end و flag به‌روز می‌شود و ردیف جدید وضعیت را برای یک timespan نگه می‌دارد (pp. 394–395).
+یک accumulating snapshot استاندارد وضعیت فعلی را خوب و وضعیت گذشته را از بین می‌برد. با snapshot start و end و current flag، هر تغییر به‌جای overwrite یک ردیف تازه می‌سازد؛ ردیف قبلی end و flag به‌روز می‌شود و ردیف جدید وضعیت را برای یک timespan نگه می‌دارد (pp. 394–395).
 
-در این بخش، View با current flag نمای معمول فعلی و فیلتر start/end وضعیت در تاریخ دلخواه را می‌دهد. هزینه، نگهداری پیچیده‌تر از snapshot کلاسیک است (p. 395).
+یک view با current flag نمای معمول فعلی و فیلتر start/end وضعیت در تاریخ دلخواه را می‌دهد. هزینه، نگهداری پیچیده‌تر از snapshot کلاسیک است (p. 395).
 
 #### بررسی Periodic snapshot به‌جای accumulating snapshot
 
-خسارت بلندمدت disability یا bodily injury ممکن است چند سال ادامه یابد. Grain یک ردیف برای هر active claim در فاصله‌ی منظم مانند ماه، و fact مانند amount claimed و amount paid و reserve change مربوط به همان period است (p. 395).
+خسارت‌های بلندمدت، مثل ازکارافتادگی یا آسیب بدنی، ممکن است چند سال باز بمانند. سطح grain یک ردیف برای هر claim فعال در هر دوره، مثلاً هر ماه، است و مبلغ ادعا و مبلغ پرداخت و تغییر reserve فقط مال همان دوره هستند (p. 395).
 
 ### بررسی Periodic snapshot تلفیقی policy و خسارت
 
@@ -233,11 +233,11 @@ lang: fa
 
 *Figure 16-10 (p. 396): written و earned premium با paid و collected claim در grain مشترک ماهانه تلفیق می‌شوند.*
 
-در این بخش، Consolidated fact برای drill across مکرر profit ساخته می‌شود و dimensionهایش به پایین‌ترین grain مشترک دو process محدود است. ابتدا atomic modelهای جداگانه تحویل می‌شوند و سپس این جدول برای ease of use و performance ساخته می‌شود؛ درستی معنای پایه به consolidation واگذار نمی‌شود (pp. 395–396).
+جدول consolidated وقتی ساخته می‌شود که سود را مدام با drill across حساب می‌کنید. dimensionهایش به ریزترین grainی محدود است که هر دو فرایند دارند. اول مدل‌های اتمی جدا را تحویل دهید و بعد این جدول را برای سادگی و سرعت بسازید؛ درستی عددها باید از مدل‌های اتمی بیاید، نه از این جدول (pp. 395–396).
 
 ### رویداد factless تصادف
 
-در این بخش، Accident involvement رابطه‌ی چندبه‌چند loss party و loss item را ثبت می‌کند. Loss party role مشخص می‌کند فرد passenger یا witness یا legal representation است و count همیشه ۱ aggregation را ساده می‌کند (p. 396).
+جدول accident involvement می‌گوید چه کسی با چه چیزی در یک تصادف درگیر بوده است؛ رابطه‌ای که چندبه‌چند است. نقش هر فرد مشخص می‌کند سرنشین بوده، شاهد یا نماینده‌ی حقوقی. ستون شمارش با مقدار ۱ جمع زدن را ساده می‌کند (p. 396).
 
 این طرح تعداد آزاد شرکت‌کننده و خودرو را پشتیبانی می‌کند. اگر grain یک ردیف برای هر accident claim حفظ شود، claimant group و loss party group bridge جای چند ردیف involvement را می‌گیرند؛ انتخاب به پرسش و grain لازم بستگی دارد (pp. 396–397).
 
@@ -247,15 +247,15 @@ lang: fa
 
 #### خطای ۱۰: قرار دادن attribute متنی در fact
 
-در این بخش، Measurement عددی به fact و context متنی به dimension می‌رود. Code یا pseudo-number بر اساس کارکرد تصمیم‌گیری می‌شود: محاسبه به fact، filter و label به dimension. Comment واقعی نیز نباید در مسیر اصلی fact بماند (p. 397).
+اندازه‌ی عددی به fact می‌رود و متن توصیفی به dimension. درباره‌ی کد و چیزی که فقط شبیه عدد است، کارکردش را ببینید: اگر با آن حساب می‌کنید fact است، و اگر فیلتر یا برچسب است dimension. متن آزاد و یادداشت هم نباید در خود fact بماند (p. 397).
 
 #### خطای ۹: محدود کردن descriptor کامل برای صرفه‌جویی فضا
 
-در این بخش، Dimension معمولاً به‌مراتب کوچک‌تر از fact است؛ حذف descriptor برای فضا، قابلیت browsing و filter و heading را قربانی می‌کند. هر code باید متن خوانا داشته باشد (p. 398).
+هر dimension معمولاً به‌مراتب کوچک‌تر از fact است؛ حذف descriptor برای فضا، قابلیت browsing و filter و heading را قربانی می‌کند. هر code باید متن خوانا داشته باشد (p. 398).
 
 #### خطای ۸: شکستن hierarchy به چند dimension
 
-در این بخش، Hierarchy با عمق ثابت در flat dimension در grain پایین نگه داشته می‌شود؛ snowflake جدول‌های کوچک‌تر می‌سازد، اما مسیر طبیعی کاربر را پیچیده می‌کند. چند rollup هم‌زمان با label روشن می‌توانند در همان dimension بمانند (p. 398).
+سلسله‌مراتب با عمق ثابت در flat dimension در grain پایین نگه داشته می‌شود؛ snowflake جدول‌های کوچک‌تر می‌سازد، اما مسیر طبیعی کاربر را پیچیده می‌کند. چند rollup هم‌زمان با label روشن می‌توانند در همان dimension بمانند (p. 398).
 
 #### خطای ۷: نادیده گرفتن ردیابی تغییر dimension
 
@@ -263,31 +263,31 @@ lang: fa
 
 #### خطای ۶: حل همه‌ی مشکلات performance با hardware بیشتر
 
-در این بخش، Aggregate و partition و index و DBMS مناسب و memory و CPU و parallelism باید متوازن باشند. Hardware گران‌تر جای طرح aggregate و اصول physical design را نمی‌گیرد (p. 399).
+چند چیز باید با هم جور باشند: aggregate، partition، index، یک DBMS مناسب، حافظه، CPU و اجرای موازی. سخت‌افزار گران‌تر جای aggregate خوب و طراحی فیزیکی درست را نمی‌گیرد (p. 399).
 
 #### خطای ۵: استفاده از operational key برای join
 
-در این بخش، Operational key یا ترکیب آن با effective date نباید join فیزیکی fact و dimension شود. Surrogate key صحیح ساده است؛ date dimension استثنای این قاعده است (p. 399).
+کلید operational، یا ترکیبش با تاریخ اثر، نباید راه وصل شدن fact به dimension باشد. یک surrogate ساده کافی است؛ تنها استثنا date است (p. 399).
 
 #### خطای ۴: اعلام و رعایت نکردن grain
 
-هر fact table باید process و grain اتمی صریح داشته باشد و dimension وفادار به همان grain باشد. افزودن total دوره‌ی بلند یا منطقه‌ی بزرگ به ردیف اتمی باعث overcount در aggregation می‌شود؛ هر grain، fact مستقل می‌خواهد (p. 399).
+هر fact باید فرایند و grain اتمی روشنی داشته باشد و همه‌ی dimensionهایش به همان grain بخورند. اگر جمع یک دوره‌ی بلند یا یک منطقه‌ی بزرگ را روی ردیف اتمی بگذارید، هنگام جمع زدن overcount می‌شود. هر grain fact خودش را می‌خواهد (p. 399).
 
 #### خطای ۳: طراحی مدل ابعادی بر اساس report
 
-مدل بر physics فرایند measurement تکیه دارد، نه چیدمان report. ساختن صدها fact برای reportهای مشابه، extract تکراری و batch window غیرقابل‌کنترل می‌سازد؛ atomic model با تعداد محدود aggregate پاسخ منعطف‌تری است (p. 400).
+مدل از روی فرایندی ساخته می‌شود که اندازه‌گیری را تولید می‌کند، نه از روی شکل گزارش. اگر برای هر گزارش یک fact بسازید، به صدها جدول با extract تکراری و batchی می‌رسید که در زمان مجاز تمام نمی‌شود. یک مدل اتمی با چند aggregate انعطاف بیشتری دارد (p. 400).
 
 #### خطای ۲: انتظار کوئری داده‌ی اتمی normalized از کاربر
 
-در این بخش، Atomic data بیشترین dimensionality را دارد، ولی normalized model برای ETL kitchen است، نه presentation. Aggregation dimension حذف می‌کند و drill down خودکار از summary به 3NF جای طرح ابعادی اتمی را نمی‌گیرد (p. 400).
+داده‌ی اتمی بیشترین dimension را دارد. مدل normalized به درد back room می‌خورد، نه presentation. هر aggregate چند dimension را کنار می‌گذارد؛ این‌که ابزار از خلاصه به جدول‌های 3NF برود، جای یک مدل dimensional اتمی را نمی‌گیرد (p. 400).
 
 #### خطای ۱: conform نکردن fact و dimension
 
-در این بخش، Revenue از دو منبع فقط وقتی نام مشترک می‌گیرد که تعریف دقیقاً یکی باشد. Dimension مشترک باید identical یا subset سازگار باشد تا drill across، افزودن منبع تازه و همکاری فناوری‌های متفاوت ممکن شود؛ بدون آن، silo دوباره ساخته شده است (pp. 400–401).
+درآمد از دو منبع فقط وقتی نام مشترک می‌گیرد که تعریف دقیقاً یکی باشد. Dimension مشترک باید identical یا subset سازگار باشد تا drill across، افزودن منبع تازه و همکاری فناوری‌های متفاوت ممکن شود؛ بدون آن، silo دوباره ساخته شده است (pp. 400–401).
 
 ### جمع‌بندی
 
-در این بخش، Insurance بستری برای ترکیب grain و snapshot و role playing و SCD و bridge و supertype/subtype و junk و audit و factless و consolidated fact است. پس از تسلط بر این تکنیک‌ها، فصل بعدی به مجموعه‌ی فعالیت‌های پروژه‌ی DW/BI فراتر از modeling می‌رود (p. 401).
+مثال بیمه تقریباً همه‌ی تکنیک‌های کتاب را کنار هم می‌آورد: grain و snapshot، نقش‌های چندگانه، SCD، bridge، supertype و subtype، junk، audit، factless و consolidated fact. پس از این تکنیک‌ها، فصل بعد سراغ بقیه‌ی کارهای یک پروژه‌ی DW/BI می‌رود که مدل‌سازی فقط بخشی از آن است (p. 401).
 
 ## بده‌بستان‌ها در یک نگاه
 
@@ -346,3 +346,7 @@ lang: fa
 6. **چرا افزودن total ماهانه به ردیف transaction اتمی خطاست؟**
 
    *Answer:* Grain مخلوط می‌شود و aggregation خودکار، total بالادستی را همراه اندازه‌های اتمی دوباره می‌شمارد؛ هر grain جدول مستقل می‌خواهد (p. 399).
+
+7. **مشتری بیمه‌ی یک‌ساله را اول دی یک‌جا پرداخت کرده و گزارش درآمد دی پر از جهش است. از transactionها درست حساب شده. چه چیزی را اشتباه فهمیده‌اند؟**
+
+   *Answer:* پول گرفته‌شده با درآمد کسب‌شده یکی نیست؛ درآمد در طول پوشش و ماه‌به‌ماه به دست می‌آید (pp. 377–378). snapshot ماهانه written و earned premium را جدا نشان می‌دهد (pp. 385–387).

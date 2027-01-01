@@ -454,7 +454,22 @@ def page_link(url: str, folder: Path) -> str:
             path = path[:-len("README.md")] + "index.html"
         elif inside == "framework.md" or re.fullmatch(r"chapters/\d\d-[a-z0-9-]+\.md", inside):
             path = path[:-3] + ".html"
+    elif parts and parts[:2] == ("content", "reports") and parts[-1] == "README.md":
+        path = path[:-len("README.md")] + "index.html"
+    elif len(parts) == 3 and parts[:2] == ("practice", "problems"):
+        path = path[:-3] + ".html"
     return path + ("#" + frag if frag else "")
+
+
+def rebase(html_text: str, frm: str, to: str) -> str:
+    """HTML written for a page in folder `frm` (from the root), with its relative links as seen from `to`."""
+    def fix(m):
+        url = m.group(2)
+        if re.match(r"^[a-z]+:|^#", url):
+            return m.group(0)
+        path, _, frag = url.partition("#")
+        return m.group(1) + os.path.relpath(os.path.join(frm, path), to or ".").replace(os.sep, "/") + ("#" + frag if frag else "") + '"'
+    return re.sub(r'((?:href|src)=")([^"]+)"', fix, html_text)
 
 
 class Chapter:
@@ -681,6 +696,7 @@ def add_checkpoints(slides: list[dict], questions: list[dict], link, t: dict) ->
         if not fits:
             continue
         k = min(fits)[2]
+        slides[k].setdefault("quiz", []).append(qi)  # the review pages send the reader back to this slide
         slides[k]["html"] += (f'<aside class="checkpoint" aria-label="{t["checkpoint"]}"><p class="checkpoint-head">{t["checkpoint"]}</p>'
                               f'{question_html(qd, qi + 1, f"cp{qi}", link, t)}</aside>')
 
@@ -951,10 +967,30 @@ def render_framework(fw: Framework) -> str:
 
 REVIEW = {
     "en": {"title": "Review", "lede": "Five questions drawn at random from every chapter's quiz. Nothing is recorded: each visit draws a new set.",
-           "more": "Five more questions", "all": "{n} questions in all", "from": "From", "nojs": "Without JavaScript every question is listed."},
+           "more": "Five more questions", "all": "{n} questions in all", "from": "From", "back": "Read this section", "nojs": "Without JavaScript every question is listed."},
     "fa": {"title": "مرور", "lede": "پنج پرسش تصادفی از آزمون همه‌ی فصل‌ها. چیزی ثبت نمی‌شود و هر بار مجموعه‌ی تازه‌ای می‌آید.",
-           "more": "پنج پرسش دیگر", "all": "روی هم {n} پرسش", "from": "از", "nojs": "بدون JavaScript همه‌ی پرسش‌ها نشان داده می‌شوند."},
+           "more": "پنج پرسش دیگر", "all": "روی هم {n} پرسش", "from": "از", "back": "خواندن این بخش", "nojs": "بدون JavaScript همه‌ی پرسش‌ها نشان داده می‌شوند."},
 }
+
+
+def quiz_slides(ch: Chapter) -> dict[int, dict]:
+    """Question number → the lesson slide that teaches it: where its checkpoint sits or, for a web post
+    (no pages), the first section its answer names as «بخش «…»»."""
+    slides = lesson_slides(ch)
+    found = {qi: s for s in slides for qi in s.get("quiz", ())}
+    by_title = {strip_pages(s["title"])[0]: s for s in reversed(slides) if s["kind"] == ""}
+    for qi, qd in enumerate(parse_quiz(ch.h2.get("Check yourself", ""))[1]):
+        for name in re.findall(r"«([^»]+)»", " ".join(re.findall(r"\(بخش[^)]*\)", qd["answer"]))):
+            if name in by_title:
+                found.setdefault(qi, by_title[name])
+    return found
+
+
+def review_back(s: dict | None, page_url: str, r: dict) -> str:
+    """The way back from a review question to the slide that answers it; CSS shows it once it is answered."""
+    if not s:
+        return ""
+    return f'<p class="review-back"><a href="{page_url}#{esc(s["id"])}">{r["back"]}: {esc(strip_pages(s["title"])[0])}</a></p>'
 
 
 def render_review(book: Book) -> str:
@@ -970,12 +1006,13 @@ def render_review(book: Book) -> str:
                 return f"chapters/{ch.html_name}{u}" if u.startswith("#") else u
             return re.sub(r"^chapters/\.\./", "", "chapters/" + u)
         link.ui, link.lang = ch.t, ch.lang
+        slide_of = quiz_slides(ch)
         for qi, qd in enumerate(parse_quiz(ch.h2.get("Check yourself", ""))[1]):
             n += 1
             where = clabel.format(n=num(ch.number, lang))
             items.append(f'<li class="review-item"><span class="review-from">{r["from"]} <a href="chapters/{ch.html_name}">{esc(where)} · '
                          f'<span{rtl_attr(ch.display_title) if lang != "fa" else ""}>{esc(ch.display_title)}</span></a></span>'
-                         f'{question_html(qd, qi + 1, f"r{n}", link, ch.t)}</li>')
+                         f'{question_html(qd, qi + 1, f"r{n}", link, ch.t)}{review_back(slide_of.get(qi), f"chapters/{ch.html_name}", r)}</li>')
     body = f"""<main class="page hub review-page" id="main">
   <section class="hero">
     <p class="eyebrow"{' lang="en"' if lang == "fa" else ""}>{esc(book.short)}</p>
@@ -992,6 +1029,162 @@ def render_review(book: Book) -> str:
     return page(title=f'{r["title"]} · {book.short}', description=r["lede"], root=book.up,
                 crumbs=[(t["library"], book.up + "index.html"), (book.short, "index.html"), (r["title"], None)],
                 body=body, src=f"{book.rel}/chapters/*.md (Check yourself)", body_class="hub-page", lang=lang)
+
+
+# ---------------------------------------------------------------- the review across every book
+
+MIXED = {
+    "h1": "مرور همه‌ی کتاب‌ها",
+    "lede": "پنج پرسش از پنج منبع متفاوت، بدون این‌که نام کتاب پیش از پاسخ گفته شود. هم آزمون فصل‌ها هست و هم موقعیت‌های کاری «نوبت شما». چیزی ثبت نمی‌شود.",
+    "more": "پنج پرسش دیگر", "kinds": "نوع پرسش", "quiz": "آزمون فصل", "turn": "موقعیت کاری", "books": "از کدام منبع‌ها",
+    "all": "همه", "none": "هیچ‌کدام", "share": "نشانی صفحه انتخاب شما را نگه می‌دارد؛ برای مرور فقط کتاب‌هایی که خوانده‌اید، همین نشانی را bookmark کنید.",
+    "nojs": "این صفحه به JavaScript نیاز دارد؛ صفحه‌ی مرور هر کتاب بدون آن هم کار می‌کند.",
+}
+REVIEW_JS = "/* Generated by scripts/build.py from content/ — every quiz and *Your turn* question, for review.html. Do not edit. */\n"
+TURN_RE = re.compile(r'<details class="open-q turn">.*?</details>', re.S)
+
+
+def review_pool(books: list[Book]) -> list[list[str]]:
+    """[kind, book, chapter label, chapter title, page#slide, slide title, question HTML] for every question."""
+    pool = []
+    for b in books:
+        label = UI["fa"]["post" if b.kind == "articles" else "chapter"]
+        for ch in b.chapters:
+            url, where = f"{b.rel}/chapters/{ch.html_name}", label.format(n=num(ch.number, "fa"))
+
+            def add(kind: str, s: dict | None, q: str) -> None:
+                pool.append([kind, b.slug, where, ch.display_title, url + (f'#{s["id"]}' if s else ""),
+                             strip_pages(s["title"])[0] if s else "", rebase(q, f"{b.rel}/chapters", "")])
+            slide_of = quiz_slides(ch)
+            for qi, qd in enumerate(parse_quiz(ch.h2.get("Check yourself", ""))[1]):
+                add("quiz", slide_of.get(qi), question_html(qd, 0, f"m{len(pool)}", ch.link, UI["fa"]))
+            for s in lesson_slides(ch):
+                for q in TURN_RE.findall(s["html"]):
+                    add("turn", s, q)
+    return pool
+
+
+def review_data(books: list[Book]) -> str:
+    return REVIEW_JS + "window.KV_REVIEW = " + json.dumps(review_pool(books), ensure_ascii=False, separators=(",", ":")) + ";\n"
+
+
+def render_mixed_review(books: list[Book]) -> str:
+    """Five questions from five different sources; the questions come from review-data.js, the choice of
+    sources and kinds lives in the page's address. Nothing is stored."""
+    m = MIXED
+    picks = "".join(f'<label class="check"><input type="checkbox" name="book" value="{b.slug}" data-short="{esc(b.short)}" checked> <bdi>{esc(b.short)}</bdi></label>'
+                    for b in books)
+    body = f"""<main class="page hub review-page" id="main">
+  <section class="hero">
+    <p class="eyebrow">{UI["fa"]["library"]}</p>
+    <h1>{m["h1"]}</h1>
+    <p class="lede">{m["lede"]}</p>
+  </section>
+  <form class="review-filter" data-mixed-filter>
+    <fieldset><legend>{m["kinds"]}</legend>
+      <label class="check"><input type="checkbox" name="kind" value="quiz" checked> {m["quiz"]}</label>
+      <label class="check"><input type="checkbox" name="kind" value="turn" checked> {m["turn"]}</label></fieldset>
+    <details><summary>{m["books"]} <span data-mixed-books></span></summary>
+      <fieldset aria-label="{m["books"]}">{picks}
+        <span class="row"><button class="btn small" type="button" data-mixed-all>{m["all"]}</button><button class="btn small" type="button" data-mixed-none>{m["none"]}</button></span></fieldset>
+      <p class="section-note">{m["share"]}</p></details>
+  </form>
+  <div class="review-tools">
+    <button class="btn primary" type="button" data-mixed-more>{m["more"]}</button>
+    <span class="review-status" aria-live="polite"></span>
+  </div>
+  <ol class="review-list" data-mixed></ol>
+  <noscript><p class="section-note">{m["nojs"]}</p></noscript>
+</main>"""
+    return page(title=f'{m["h1"]} · Knowledge Vault', description=m["lede"], root="", lang="fa",
+                crumbs=[(UI["fa"]["library"], "index.html"), (m["h1"], None)], body=body,
+                src="content/*/*/chapters/*.md (Check yourself, Your turn)", body_class="hub-page",
+                extra_head='\n<script src="review-data.js" defer></script>')
+
+
+# ---------------------------------------------------------------- work problems (practice/)
+
+PRACTICE = ROOT / "practice"
+PROBLEMS = {
+    "h1": "مسئله‌های کاری", "eyebrow": "از کار به کتاب",
+    "lede": "هر صفحه از یک مشکل واقعی در کار داده شروع می‌شود: نشانه‌ها، راه‌ها، جایی که کتاب‌ها با هم اختلاف دارند و چیزی که انتخاب را تعیین می‌کند.",
+    "pages": "مسئله‌ها", "lab": "آزمایشگاه", "stack": "پلتفرم مرجع",
+    "lab_note": "یک warehouse کوچک که عمداً خراب نوشته شده؛ SQL آن را خودتان تعمیر می‌کنید و یک checker نتیجه را با منبع می‌سنجد.",
+    "footer": "همه‌ی این صفحه‌ها برداشت خود vault است و برای هر ادعا به فصل کتاب لینک می‌دهد. منبع: پوشه‌ی <code>practice/</code>.",
+    "note": "برداشت خود vault از چند کتاب، با لینک به فصل‌هایی که هر ادعا به آن‌ها تکیه دارد. منبع:",
+}
+
+
+class Problem:
+    """practice/problems/<slug>.md: one work problem, read across the books."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.meta, body = split_front_matter(path.read_text(encoding="utf-8"))
+        self.title = self.meta["title"]
+        self.body = re.sub(r"\A\s*# .+\n", "", body)
+        self.url = path.relative_to(ROOT).with_suffix(".html").as_posix()
+
+        def link(u: str) -> str:
+            return page_link(u, path.parent)
+        link.lang, link.ui = "fa", UI["fa"]
+        self.link = link
+
+
+def problems() -> list[Problem]:
+    return sorted((Problem(p) for p in (PRACTICE / "problems").glob("*.md")), key=lambda p: int(p.meta.get("order", 99)))
+
+
+def render_problem(p: Problem, every: list[Problem]) -> str:
+    heads = [h for h, _ in sections(p.body, 2) if h]
+    nav = "".join(f'<li><a href="#{slugify(h)}">{esc(h)}</a></li>' for h in heads)
+    others = "".join(f'<li><a href="{q.path.stem}.html">{esc(q.title)}</a></li>' for q in every if q is not p)
+    body = f"""<main class="page hub problem-page" id="main">
+  <section class="hero">
+    <p class="eyebrow">{PROBLEMS["h1"]}</p>
+    <h1>{esc(p.title)}</h1>
+    <p class="lede">{esc(p.meta.get("description", ""))}</p>
+  </section>
+  <div class="problem-grid">
+    <nav class="problem-nav" aria-label="{UI["fa"].get("contents", "فهرست")}"><ul>{nav}</ul><p>{PROBLEMS["pages"]}</p><ul>{others}</ul></nav>
+    <article class="problem-body">{md(p.body, p.link)}</article>
+  </div>
+  <p class="footer">{PROBLEMS["note"]} <a href="{p.path.name}">{p.path.name}</a></p>
+</main>"""
+    return page(title=f'{p.title} · {PROBLEMS["h1"]}', description=p.meta.get("description", p.title), root="../../", lang="fa",
+                crumbs=[(UI["fa"]["library"], "../../index.html"), (PROBLEMS["h1"], "../index.html"), (p.title, None)],
+                body=body, src=p.path.relative_to(ROOT).as_posix(), body_class="hub-page", mermaid="```mermaid" in p.body)
+
+
+def practice_labs() -> list[dict]:
+    found = []
+    for readme in sorted((PRACTICE / "lab").glob("*/README.md")):
+        text = readme.read_text(encoding="utf-8")
+        title, para = re.search(r"^# (.+)$", text, re.M), re.search(r"^# .+?\n\n(.+?)\n\n", text, re.S)
+        found.append({"url": f"lab/{readme.parent.name}/README.md", "title": title.group(1), "desc": re.sub(r"\s+", " ", para.group(1))})
+    return found
+
+
+def render_practice(every: list[Problem]) -> str:
+    cards = "".join(f'<li><a class="card" href="problems/{p.path.stem}.html"><span class="card-title">{esc(p.title)}</span>'
+                    f'<span class="card-desc">{esc(p.meta.get("description", ""))}</span></a></li>' for p in every)
+    labs = "".join(f'<li><a class="card" href="{l["url"]}"><span class="card-title">{esc(l["title"])}</span>'
+                   f'<span class="card-desc">{inline(l["desc"], lambda u: u)}</span></a></li>' for l in practice_labs())
+    body = f"""<main class="page hub" id="main">
+  <section class="hero">
+    <p class="eyebrow">{PROBLEMS["eyebrow"]}</p>
+    <h1>{PROBLEMS["h1"]}</h1>
+    <p class="lede">{PROBLEMS["lede"]}</p>
+    <p class="row"><a class="btn" href="reference-stack.md">{PROBLEMS["stack"]}</a><a class="btn" href="../review.html">{MIXED["h1"]}</a></p>
+  </section>
+  <h2 id="problems">{PROBLEMS["pages"]}</h2>
+  <ul class="cards">{cards}</ul>
+  {f'<h2 id="lab">{PROBLEMS["lab"]}</h2><p class="section-note">{PROBLEMS["lab_note"]}</p><ul class="cards">{labs}</ul>' if labs else ""}
+  <p class="footer">{PROBLEMS["footer"]}</p>
+</main>"""
+    return page(title=f'{PROBLEMS["h1"]} · Knowledge Vault', description=PROBLEMS["lede"], root="../", lang="fa",
+                crumbs=[(UI["fa"]["library"], "../index.html"), (PROBLEMS["h1"], None)], body=body,
+                src="practice/problems/*.md", body_class="hub-page")
 
 
 # ---------------------------------------------------------------- book hub
@@ -1114,6 +1307,8 @@ LIB = {
     "edition": "ویراست {ed}", "pages": "{n} صفحه", "series": "مجموعه‌ی نوشته‌ها", "article_badge": "مقاله",
     "search": "جست‌وجو در درس‌ها، مفهوم‌ها، شبیه‌سازی‌ها و متریک‌ها",
     "desc": "درس‌ها، شبیه‌سازی‌ها و آزمایش‌های تعاملی برای کتاب‌ها و مقالات فنی.",
+    "ways": "راه‌های دیگر ورود", "way_problems": "از یک مشکل کاری شروع کنید؛ مثلاً backfill یا داده‌ی late.",
+    "way_review": "پنج پرسش از پنج منبع، برای بیست دقیقه وقت آزاد.", "way_concepts": "یک ایده از نگاه چند کتاب، با تفاوت‌ها.",
     "footer": "این صفحه با <code>scripts/build.py</code> از Markdown ساخته می‌شود. برای افزودن کتاب یا فصل <a href=\"AGENTS.md\">AGENTS.md</a> را ببینید.",
 }
 
@@ -1156,9 +1351,12 @@ def render_library(books: list[Book]) -> str:
              (sum(len(b.widget_pages()) for b in books), LIB["sims"]), (sum(len(b.labs()) for b in books), LIB["labs"]),
              (sum(g["count"] for g in report_groups), LIB["companies"]))
     tally_html = "".join(f'<div><dt>{label}</dt><dd>{num(n, "fa")}</dd></div>' for n, label in tally if n)
-    n_concepts = len({concept_anchor(r["term"]) for b in books for r in glossary_rows(b)})
+    n_concepts = len(concept_groups(books)[0])
     jump = "".join(f'<a href="#{g["id"]}" style="--shelf-c: var(--{g["color"]})"><i aria-hidden="true"></i>{esc(g["title"])} <b>{num(g["count"], "fa")}</b></a>'
                    for g in groups) + f'<a class="jump-concepts" href="concepts.html"><i aria-hidden="true"></i>{CONCEPTS["h1"]} <b>{num(n_concepts, "fa")}</b></a>'
+    ways = (f'<a class="card" href="practice/index.html"><span class="card-title">{PROBLEMS["h1"]}</span><span class="card-desc">{LIB["way_problems"]}</span></a>'
+            f'<a class="card" href="review.html"><span class="card-title">{MIXED["h1"]}</span><span class="card-desc">{LIB["way_review"]}</span></a>'
+            f'<a class="card" href="concepts.html"><span class="card-title">{CONCEPTS["h1"]}</span><span class="card-desc">{LIB["way_concepts"]}</span></a>')
     shelves = "".join(f"""
   <section class="shelf" aria-labelledby="{g["id"]}" style="--shelf-c: var(--{g["color"]})">
     <div class="shelf-head">{f'<p class="eyebrow">{g["eyebrow"]}</p>' if g.get("eyebrow") else ""}<h2 id="{g["id"]}">{esc(g["title"])}</h2><span class="shelf-count">{num(g["count"], "fa")}</span></div>
@@ -1173,7 +1371,8 @@ def render_library(books: list[Book]) -> str:
     <button class="home-search" type="button" data-search-open><span class="home-search-icon" aria-hidden="true"></span><span>{LIB["search"]}</span><kbd>/</kbd></button>
     <dl class="tally">{tally_html}</dl>
     <nav class="jump" aria-label="{LIB["jump"]}">{jump}</nav>
-  </section>{shelves}
+  </section>
+  <nav class="home-ways" aria-label="{LIB["ways"]}">{ways}</nav>{shelves}
   <p class="footer">{LIB["footer"]}</p>
 </main>"""
     return page(title="Knowledge Vault", description=LIB["desc"], root="", lang="fa",
@@ -1187,12 +1386,56 @@ def concept_anchor(term: str) -> str:
     return slugify(term)
 
 
+CONCEPTS_MD = CONTENT / "concepts.md"
+
+
+def shared_concepts() -> list[dict]:
+    """content/concepts.md: which books' glossary rows are one idea under different names, how their views
+    differ, and one question with its answer. Members are named as `<short_title> «<term>»`."""
+    if not CONCEPTS_MD.exists():
+        return []
+    found = []
+    for title, body in sections(CONCEPTS_MD.read_text(encoding="utf-8"), 2):
+        if not title:
+            continue
+        head, _, rest = body.strip().partition("\n")
+        members = [(s.strip(), term) for s, term in re.findall(r"(?:^کتاب‌ها:|؛)\s*([^«؛]+)«([^»]+)»", head)]
+        text, _, qa = rest.partition("**پرسش:**")
+        q, _, a = qa.partition("*Answer:*")
+        found.append({"title": title, "members": members, "text": text.strip(), "q": q.strip(), "a": a.strip()})
+    return found
+
+
+def concept_groups(books: list[Book]) -> tuple[dict[str, dict], dict[tuple[str, str], str]]:
+    """Every idea once: anchor → {title, rows, note}, and (book, term) → the anchor its row landed on."""
+    rows = [r for b in books for r in glossary_rows(b)]
+    by_key = {(r["book"].short, r["term"]): r for r in rows}
+    groups: dict[str, dict] = {}
+    home: dict[tuple[str, str], str] = {}
+    for c in shared_concepts():
+        anchor = concept_anchor(c["title"])
+        groups[anchor] = {"title": c["title"], "note": c, "rows": []}
+        for key in c["members"]:
+            if key not in by_key or key in home:
+                raise SystemExit(f"content/concepts.md: «{c['title']}» names {key[0]} «{key[1]}», which is "
+                                 + ("already in another entry" if key in home else "not in that book's Key concepts table"))
+            groups[anchor]["rows"].append(by_key[key])
+            home[key] = anchor
+    for key, r in by_key.items():
+        if key not in home:
+            anchor = home[key] = concept_anchor(r["term"])
+            groups.setdefault(anchor, {"title": r["term"], "note": None, "rows": []})["rows"].append(r)
+    return groups, home
+
+
 def render_concepts(books: list[Book]) -> str:
-    """Every book's *Key concepts* in one page: one entry per idea, each book's definition side by side."""
-    groups: dict[str, list[dict]] = {}
-    for b in books:
-        for row in glossary_rows(b):
-            groups.setdefault(concept_anchor(row["term"]), []).append(row)
+    """Every book's *Key concepts* in one page: one entry per idea, each book's definition side by side,
+    and for an idea several books share, how their views differ (content/concepts.md)."""
+    groups, _ = concept_groups(books)
+
+    def note_link(u: str) -> str:
+        return u if re.match(r"^[a-z]+:|^#", u) else "content/" + page_link(u, CONTENT)
+    note_link.lang, note_link.ui = "fa", UI["fa"]
 
     def book_link(book: Book):
         def link(u: str) -> str:
@@ -1203,22 +1446,29 @@ def render_concepts(books: list[Book]) -> str:
         return link
 
     def sort_key(item):
-        term = item[1][0]["term"]
+        term = item[1]["title"]
         return (0 if re.match(r"[A-Za-z0-9]", term) else 1, term.casefold())
 
     entries, shared = [], 0
-    for anchor, rows in sorted(groups.items(), key=sort_key):
-        many = len({r["book"].slug for r in rows}) > 1
+    for anchor, group in sorted(groups.items(), key=sort_key):
+        rows, note, title = group["rows"], group["note"], group["title"]
+        n_books = len({r["book"].slug for r in rows})
+        many = n_books > 1
         shared += many
         defs = "".join(
             f'<div class="concept-def"><a class="concept-book" href="{r["book"].rel}/index.html#glossary" lang="en">{esc(r["book"].short)}</a>'
             f'<div class="concept-text">{md(r["definition"], book_link(r["book"]))}'
             + (f'<p class="concept-ch">{CONCEPTS["chapters"]} ' + " · ".join(f'<a href="{href}">{esc(label)}</a>' for label, href in r["chapters"]) + '</p>' if r["chapters"] else "")
             + '</div></div>' for r in rows)
-        count = f'<span class="concept-count">{CONCEPTS["books"].format(n=num(len(rows), "fa"))}</span>' if many else ""
-        term_attr = rtl_attr(rows[0]["term"]) or ' lang="en" dir="ltr"'
-        entries.append(f'<article class="concept{" shared" if many else ""}" id="{esc(anchor)}">'
-                       f'<h2{term_attr}>{esc(rows[0]["term"])}</h2>{count}{defs}</article>')
+        count = f'<span class="concept-count">{CONCEPTS["books"].format(n=num(n_books, "fa"))}</span>' if many else ""
+        # the anchors these terms had on their own still work
+        olds = "".join(f'<span id="{esc(o)}"></span>' for o in dict.fromkeys(concept_anchor(r["term"]) for r in rows) if o not in groups)
+        compare = (f'<div class="concept-compare"><h3>{CONCEPTS["compare"]}</h3>{md(note["text"], note_link)}'
+                   + question_html({"q": note["q"], "options": [], "answer": note["a"]}, 1, anchor, note_link, UI["fa"])
+                     .replace('<span class="qn">۱</span>', "") + "</div>") if note else ""
+        term_attr = rtl_attr(title) or ' lang="en" dir="ltr"'
+        entries.append(f'<article class="concept{" shared" if many else ""}" id="{esc(anchor)}">{olds}'
+                       f'<h2{term_attr}>{esc(title)}</h2>{count}{defs}{compare}</article>')
     body = f"""<main class="page hub concepts-page" id="main">
   <section class="hero">
     <p class="eyebrow">{CONCEPTS["eyebrow"]}</p>
@@ -1235,15 +1485,15 @@ def render_concepts(books: list[Book]) -> str:
 </main>"""
     return page(title=f'{CONCEPTS["h1"]} · Knowledge Vault', description=CONCEPTS["lede"], root="", lang="fa",
                 crumbs=[(UI["fa"]["library"], "index.html"), (CONCEPTS["h1"], None)], body=body,
-                src="content/*/*/README.md (Key concepts)", body_class="hub-page")
+                src="content/*/*/README.md (Key concepts) and content/concepts.md", body_class="hub-page")
 
 
 CONCEPTS = {
     "eyebrow": "همه‌ی کتاب‌ها", "h1": "مفهوم‌ها",
-    "lede": "مفهوم‌های کلیدی همه‌ی کتاب‌ها در یک صفحه: هر مفهوم یک بار، با تعریف هر کتاب کنار هم و فصل‌هایی که درباره‌اش حرف می‌زنند. تعریف‌ها خلاصه‌ی خود vault از توضیح هر کتاب‌اند.",
-    "all": "مفهوم", "shared": "مشترک میان چند کتاب", "books": "در {n} کتاب", "chapters": "فصل‌ها:",
+    "lede": "مفهوم‌های کلیدی همه‌ی کتاب‌ها در یک صفحه: هر مفهوم یک بار، با تعریف هر کتاب کنار هم و فصل‌هایی که درباره‌اش حرف می‌زنند. هر جا چند کتاب از یک ایده حرف زده‌اند، فرق نگاهشان و یک پرسش هم آمده است. تعریف‌ها خلاصه‌ی خود vault از توضیح هر کتاب‌اند.",
+    "compare": "نگاه‌ها کجا فرق دارند", "all": "مفهوم", "shared": "مشترک میان چند کتاب", "books": "در {n} کتاب", "chapters": "فصل‌ها:",
     "filter": "جست‌وجوی مفهوم‌ها", "only_shared": "فقط مفهوم‌های مشترک میان چند کتاب",
-    "footer": "این صفحه با <code>scripts/build.py</code> از جدول «مفهوم‌های کلیدی» هر کتاب ساخته می‌شود؛ هر تعریف در README همان کتاب نوشته شده است.",
+    "footer": "این صفحه با <code>scripts/build.py</code> از جدول «مفهوم‌های کلیدی» هر کتاب ساخته می‌شود؛ هر تعریف در README همان کتاب و هر مقایسه در <code>content/concepts.md</code> نوشته شده است. مقایسه‌ها و پرسش‌ها از خود vault است.",
     "link": "همه‌ی مفهوم‌های کتاب‌ها در یک صفحه ←",
 }
 
@@ -1312,8 +1562,18 @@ def search_index(books: list[Book]) -> str:
         for l in b.labs():
             add("lab", l["title"], f"{b.short} · " + UI[b.lang]["chapter"].format(n=num(l["chapter"], b.lang)),
                 f"{b.rel}/lab/{l['dir']}/README.md", l["desc"])
-        for row in glossary_rows(b):
-            add("concept", row["term"], b.short, f"concepts.html#{concept_anchor(row['term'])}", md(row["definition"]))
+    groups, _ = concept_groups(books)
+    for anchor, g in groups.items():
+        # the other names an idea goes by count as its context, so any of them finds it
+        names = " · ".join(dict.fromkeys(x for r in g["rows"] for x in (r["book"].short, r["term"]) if x != g["title"]))
+        add("concept", g["title"], names, f"concepts.html#{anchor}",
+            " ".join(md(r["definition"]) for r in g["rows"]) + (" " + md(g["note"]["text"]) if g["note"] else ""))
+    for p in problems():
+        intro = md(re.split(r"(?m)^## ", p.body)[0], p.link)
+        add("problem", p.title, PROBLEMS["h1"], p.url, p.meta.get("description", "") + " " + intro)
+        for h, text in sections(p.body, 2):
+            if h:
+                add("problem", h, f'{PROBLEMS["h1"]} · {p.title}', f"{p.url}#{slugify(h)}", md(text, p.link))
     items += reports_module().search_entries()
     return SEARCH_JS + "window.KV_SEARCH = " + json.dumps(items, ensure_ascii=False, separators=(",", ":")) + ";\n"
 
@@ -1331,7 +1591,10 @@ def reports_module():
 def outputs() -> dict[Path, str]:
     books = [Book(p.parent) for d in SOURCE_DIRS.values() for p in sorted(d.glob("*/README.md"))]
     out: dict[Path, str] = {ROOT / "index.html": render_library(books), ROOT / "search-index.js": search_index(books),
-                              ROOT / "concepts.html": render_concepts(books)}
+                              ROOT / "concepts.html": render_concepts(books),
+                              ROOT / "review.html": render_mixed_review(books), ROOT / "review-data.js": review_data(books),
+                              PRACTICE / "index.html": render_practice(problems())}
+    out.update({p.path.with_suffix(".html"): render_problem(p, problems()) for p in problems()})
     out.update(reports_module().outputs())
     for b in books:
         out[b.folder / "index.html"] = render_book(b)

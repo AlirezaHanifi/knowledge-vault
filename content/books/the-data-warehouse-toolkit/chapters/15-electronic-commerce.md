@@ -17,13 +17,13 @@ lang: fa
 
 ## نکته‌های کلیدی
 
-- **یادآوری:** **Session و visitor در log تضمین‌شده نیستند**: HTTP stateless است، ساعت serverها ناسازگار و cookie دستگاه را می‌شناسد، نه قطعاً فرد را (pp. 353–357).
-- **یادآوری:** **Page نوع صفحه است، نه هر نمونه‌ی dynamic**: صفحه‌های پویا بر اساس function و template گروه می‌شوند تا dimension نجومی نشود (pp. 358–359).
-- **یادآوری:** **Session context پس از پردازش کل مسیر ساخته می‌شود**: local context از page و session outcome از trajectory کل visit به دست می‌آید (pp. 359–360).
+- **شناسایی session و visitor در log تضمین‌شده نیست**: HTTP stateless است، ساعت serverها ناسازگار و cookie دستگاه را می‌شناسد، نه قطعاً فرد را (pp. 353–357).
+- **ردیف page نوع صفحه است، نه هر نمونه‌ی dynamic**: صفحه‌های پویا بر اساس function و template گروه می‌شوند تا dimension نجومی نشود (pp. 358–359).
+- **زمینه‌ی session پس از پردازش کل مسیر ساخته می‌شود**: local context از page و session outcome از trajectory کل visit به دست می‌آید (pp. 359–360).
 - **دو grain مکمل لازم است**: completed session برای دید مدیریتی و page event برای رفتار اتمی؛ aggregate جای جزئیات را نمی‌گیرد (pp. 361–366).
 - **زمان universal و local هر دو ثبت می‌شود**: timestamp دقیق محاسبه‌ی فاصله را ساده و نقش UTC هم‌گام‌سازی serverها را ممکن می‌کند (pp. 361–364).
-- **یادآوری:** **Session ID با session dimension فرق دارد**: شماره‌ی degenerate ردیف‌های یک session را گروه می‌کند؛ dimension کلاس و outcome sessionها را توصیف می‌کند (p. 365).
-- **یادآوری:** **Profitability از sales line توسعه می‌یابد**: cost تا grain line تخصیص می‌یابد و P&L در channel و product و customer و promotion قابل‌تحلیل است (pp. 370–372).
+- **شناسه‌ی session با session dimension فرق دارد**: شماره‌ی degenerate ردیف‌های یک session را گروه می‌کند؛ dimension کلاس و outcome sessionها را توصیف می‌کند (p. 365).
+- **سودآوری از sales line توسعه می‌یابد**: cost تا grain line تخصیص می‌یابد و P&L در channel و product و customer و promotion قابل‌تحلیل است (pp. 370–372).
 
 ## فهرست بخش‌ها
 
@@ -47,41 +47,46 @@ lang: fa
 
 ## یادداشت‌ها
 
-در این بخش، Clickstream مجموعه‌ی در حال تحول log و partner referral و search specification است، نه یک extract ثابت. Serverهای توزیع‌شده صدها رویداد در ثانیه ثبت می‌کنند و ساعتشان به صدم ثانیه هم‌گام نیست. Page retrieval خام stateless و anonymous است و session بدون context قابل‌اتکا نیست (pp. 353–354).
+داده‌ی clickstream یک extract ثابت نیست؛ مجموعه‌ای از log و داده‌ی شریک‌ها و عبارت‌های جست‌وجوست که مدام عوض می‌شود. سرورهای پراکنده هر ثانیه صدها رویداد ثبت می‌کنند و ساعتشان تا صدم ثانیه هم‌گام نیست. درخواست خام صفحه stateless و بی‌نام است؛ بدون زمینه‌ی بیشتر نمی‌توانید به session تکیه کنید (pp. 353–354).
 
 ### داده‌ی منبع clickstream
 
-در این بخش، Referrer برای سنجش marketing و audit هزینه‌ی clickthrough حیاتی است. Bookmark و search و paid/free link مسیرهای ورود متفاوت‌اند و search specification باید استخراج و پاک‌سازی شود (pp. 354–355).
+ستون referrer می‌گوید بازدیدکننده از کجا آمده است. برای سنجش marketing و بررسی هزینه‌ی کلیک‌های پولی حیاتی است. بوکمارک، جست‌وجو، و لینک رایگان و پولی راه‌های متفاوت ورودند، و عبارت جست‌وجو را باید از آدرس بیرون کشید و پاک کرد (pp. 354–355).
 
 #### چالش‌های clickstream
 
-در این بخش، Session ID باید مانند receipt number به همه‌ی actionهای visit وصل شود و operational application آن را می‌سازد، نه HTTP. روش IP و مجاورت زمانی با reuse و firewall و تغییر IP خراب می‌شود. Session cookie موقت برگشت بعدی را نمی‌شناسد؛ SSL هزینه و certificate دارد؛ hidden field به کنترل کامل صفحه و vendor نیاز دارد (pp. 355–356).
+شناسه‌ی session مثل شماره‌ی رسید است و باید روی همه‌ی کارهای یک بازدید بنشیند. این شناسه را برنامه می‌سازد، نه HTTP. هر روش ساختنش یک ضعف دارد (pp. 355–356):
 
-در این بخش، Persistent cookie در میان روش‌های کتاب قابل‌اتکاترین است، ولی رد یا پاک‌شدن آن ممکن است. هیچ روش بدون خطا نیست و postprocessor باید بداند چه زمانی نتیجه قابل‌اعتماد نیست (pp. 355–356).
+- **نشانی IP و نزدیکی زمانی:** با IP مشترک، firewall و عوض شدن IP خراب می‌شود.
+- **استفاده از session cookie:** موقت است و بازگشت بعدی را نمی‌شناسد.
+- **اتصال SSL:** هزینه و گواهی می‌خواهد.
+- **فیلد مخفی:** فقط وقتی کار می‌کند که همه‌ی صفحه‌ها، حتی صفحه‌های vendor، زیر کنترل شما باشند.
 
-در این بخش، Cookie کامپیوتر را می‌شناسد، نه عضو خانواده یا کارمند واقعی پشت آن؛ یک فرد نیز در خانه و محل کار و موبایل cookie متفاوت دارد. Login می‌تواند هویت اعلام‌شده بدهد، ولی ناشناس‌ماندن و صحت اطلاعات هنوز محدودیت‌اند (pp. 356–357).
+یک persistent cookie در میان روش‌های کتاب قابل‌اتکاترین است، ولی رد یا پاک‌شدن آن ممکن است. هیچ روش بدون خطا نیست و postprocessor باید بداند چه زمانی نتیجه قابل‌اعتماد نیست (pp. 355–356).
+
+همین cookie کامپیوتر را می‌شناسد، نه عضو خانواده یا کارمند واقعی پشت آن؛ یک فرد نیز در خانه و محل کار و موبایل cookie متفاوت دارد. Login می‌تواند هویت اعلام‌شده بدهد، ولی ناشناس‌ماندن و صحت اطلاعات هنوز محدودیت‌اند (pp. 356–357).
 
 ### مدل‌های ابعادی clickstream
 
-چهار dimension تازه در کنار date و time و product و customer و promotion و channel قرار می‌گیرند. همین dimension مشترک، clickstream را به bus متصل می‌کند و چهار dimension ویژه زمینه‌ی رفتار وب را اضافه می‌کنند (pp. 357–358).
+چهار dimension تازه کنار تاریخ، ساعت، محصول، مشتری، promotion و کانال می‌نشینند. dimensionهای مشترک clickstream را به ماتریس bus وصل می‌کنند و این چهار تا زمینه‌ی رفتار در وب را می‌دهند (pp. 357–358).
 
 #### Page dimension
 
-در این بخش، Page grain نوع قابل‌تمایز صفحه است. Static page ردیف خودش را دارد و dynamic page بر اساس function و template گروه می‌شود؛ ردیف برای هر نمونه‌ی لحظه‌ای میلیون‌ها descriptor تکراری و غیرقابل‌استفاده می‌سازد. Source و function و template و item type و graphics و filename نمونه attribute‌اند (p. 358).
+سطح grain صفحه، نوع صفحه است، نه هر نمایش آن. صفحه‌ی ثابت ردیف خودش را دارد؛ صفحه‌های پویا بر اساس کارکرد و قالب گروه می‌شوند. اگر برای هر نمایش لحظه‌ای یک ردیف بسازید، میلیون‌ها توضیح تکراری و بی‌استفاده جمع می‌شود. منبع صفحه، کارکرد، قالب، نوع محتوا، گرافیک و نام فایل از ویژگی‌های آن‌اند (p. 358).
 
-تغییر static page بسته به اهمیت تاریخ می‌تواند type 1 یا تکنیک SCD دیگر باشد. Developer و governance و DW architect باید code توصیفی را هنگام ساخت صفحه در log قرار دهند. Tracking هر link و graphical element grain بسیار ریزتر و dimension اضافه می‌خواهد و می‌تواند حجم روزانه‌ی بسیار بزرگ بسازد (pp. 358–359).
+اگر یک صفحه‌ی ثابت عوض شود، اهمیت تاریخ تعیین می‌کند نوع ۱ کافی است یا روش دیگری از SCD لازم است. برنامه‌نویس وب، تیم governance و معمار DW باید با هم قرار بگذارند که کد توصیفی صفحه همان هنگام ساختن در log نوشته شود. دنبال کردن تک‌تک لینک‌ها و عکس‌ها grain خیلی ریزتر و dimension بیشتری می‌خواهد و حجم روزانه را بسیار بزرگ می‌کند (pp. 358–359).
 
 #### Event dimension
 
-در این بخش، Event توضیح می‌دهد روی page چه رخ داد: Open Page و Refresh Page و Click Link و Enter Data. Event type و content وضعیت Unknown و Inapplicable را نیز پوشش می‌دهد (p. 359).
+جدول event می‌گوید روی صفحه چه رخ داد: Open Page، Refresh Page، Click Link یا Enter Data. نوع و محتوای رویداد برای حالت‌های Unknown و Inapplicable هم ردیف دارند (p. 359).
 
 #### Session dimension
 
-در این بخش، Local context مانند Requesting Product Information از page فعلی و session context مانند Ordering a Product از کل مسیر در extract ساخته می‌شود. Action sequence و success status و customer status گروه‌بندی رفتار را ممکن می‌کنند. Status کوتاه‌عمر نباید customer dimension را تغییر دهد؛ با تعداد زیاد، mini-dimension مستقل انتخاب می‌شود (pp. 359–360).
+زمینه‌ی محلی، مثل Requesting Product Information، از صفحه‌ی جاری معلوم می‌شود. زمینه‌ی کل session، مثل Ordering a Product، از کل مسیر به دست می‌آید و باید در extract ساخته شود. با ترتیب کارها، وضعیت موفقیت و وضعیت مشتری می‌توانید رفتارها را گروه‌بندی کنید. وضعیت‌های کوتاه‌عمر نباید جدول مشتری را عوض کنند؛ اگر زیادند، یک mini-dimension مستقل بسازید (pp. 359–360).
 
 #### Referral dimension
 
-در این بخش، Referral نحوه‌ی رسیدن به page جاری را با type و URL و site و domain و search type و specification پاک‌شده و target توضیح می‌دهد. Search string خام و پیچیده ممکن است برای query مفید نباشد و simplified specification جای آن را می‌گیرد (p. 360).
+جدول referral می‌گوید بازدیدکننده چطور به صفحه‌ی جاری رسیده است. نوع ارجاع، URL، سایت، دامنه، نوع جست‌وجو، عبارت پاک‌شده و مقصد را نگه می‌دارد. عبارت خام جست‌وجو پیچیده است و شاید به درد کوئری نخورد؛ نسخه‌ی ساده‌شده جایش را می‌گیرد (p. 360).
 
 #### بررسی Fact کامل session
 
@@ -89,11 +94,11 @@ lang: fa
 
 *Figure 15-5 (p. 361): grain یک ردیف برای هر completed customer session است و entry page تنها نقش page در این سطح است.*
 
-کتاب برای کنترل حجم عمداً از page event به session می‌آید: مثال ۱۰۰ میلیون page fetch با میانگین پنج صفحه به ۲۰ میلیون session تبدیل می‌شود. Session seconds و pages visited و orders و units و dollars در fact قرار می‌گیرند (p. 361).
+کتاب برای کم کردن حجم عمداً از رویداد صفحه به session می‌رود: ۱۰۰ میلیون بار باز شدن صفحه، با میانگین پنج صفحه در هر بازدید، ۲۰ میلیون session می‌شود. اندازه‌های این fact مدت session، تعداد صفحه‌ی دیده‌شده، تعداد سفارش، تعداد کالا و مبلغ هستند (p. 361).
 
-در این بخش، Universal date/time آغاز session برای هم‌گام‌سازی بین server و process و local برای wall clock مشتری است. Timestamp کامل برای فاصله‌ی دقیق حتی بین روزها مناسب‌تر از time-of-day بسیار ریز است. Dwell time پایان session را قابل‌استنباط می‌کند (p. 362).
+زمان جهانی آغاز session برای هماهنگ کردن سرورها و فرایندهاست، و زمان محلی برای این‌که بدانید ساعت مشتری چند بوده است. برای محاسبه‌ی فاصله‌ی دقیق، حتی وقتی از نیمه‌شب رد می‌شود، timestamp کامل از یک dimension ساعت خیلی ریز بهتر است. مدت session هم در fact هست، پس پایان آن را می‌توانید حساب کنید (p. 362).
 
-در این بخش، Entry page همراه referrer مسیر ورود را نشان می‌دهد و exit page می‌تواند نقش دیگری باشد. Promotion خاص product در grain session چندمقداری است و به page event می‌رود؛ market condition فراگیر می‌تواند در session بماند. خروج بدون click دیده نمی‌شود و extract باید برای last step زمان اسمی کوچک بگذارد تا session seconds اغراق نشود (pp. 362–363).
+صفحه‌ی ورود کنار referrer نشان می‌دهد بازدیدکننده از کجا وارد شده، و صفحه‌ی خروج نقش دوم همان dimension است. promotion خاص یک محصول در سطح session چند مقدار می‌گیرد، پس به fact رویداد صفحه می‌رود؛ ولی شرایط عمومی بازار می‌تواند در session بماند. خروج بدون کلیک دیده نمی‌شود، برای همین extract باید برای آخرین صفحه یک زمان اسمی کوچک بگذارد تا مدت session اغراق‌آمیز نشود (pp. 362–363).
 
 #### بررسی Fact رویداد page
 
@@ -101,15 +106,15 @@ lang: fa
 
 *Figure 15-6 (p. 364): grain هر page event در session است و micro event تصویرهای JPG/GIF در طرح پایه کنار گذاشته می‌شود.*
 
-این fact پاسخ صفحه‌ی منفرد را ممکن می‌کند و نباید صرفاً به‌خاطر حجم به grain درشت‌تر تبدیل شود. Page و event و promotion و product و referral و step به context اتمی اضافه می‌شوند؛ زمان local و universal به لحظه‌ی page event اشاره دارد (pp. 363–365).
+این fact به پرسش درباره‌ی تک‌تک صفحه‌ها پاسخ می‌دهد؛ فقط به‌خاطر حجم آن را به grain درشت‌تر نبرید. صفحه، رویداد، promotion، محصول، referral و step زمینه‌ی هر ردیف را می‌سازند، و زمان محلی و جهانی لحظه‌ی همان رویداد را نشان می‌دهند (pp. 363–365).
 
-در این بخش، Session ID degenerate ردیف‌های یک visit را گروه و parent key بین دو fact می‌شود. Session dimension در سطح کلاس و outcome است، نه توصیف یک‌به‌یک هر ID. Page seconds و session seconds نام متمایز دارند و انتظار می‌رود page seconds یک session به session seconds جمع شود؛ conformed fact نام دقیق و معنای سازگار می‌خواهد (p. 365).
+شناسه‌ی degenerate برای session، ردیف‌های یک بازدید را گروه می‌کند و دو fact را به هم وصل می‌کند. جدول session نوع بازدید و نتیجه‌اش را توصیف می‌کند، نه تک‌تک شناسه‌ها را. مدت صفحه و مدت session دو نام جدا دارند، ولی جمع مدت صفحه‌های یک بازدید باید با مدت همان session بخواند؛ conformed fact یعنی نام دقیق و معنای سازگار (p. 365).
 
-در این بخش، Order quantity و dollars روی page event سفارش مقدار و روی دیگر رویدادها صفر یا null دارد تا revenue مستقیم به behavior وصل شود. این تکرار کنترل‌شده از drill بین جدول بزرگ رفتار و order entry جلوگیری می‌کند (pp. 365–366).
+تعداد و مبلغ سفارش روی page event سفارش مقدار و روی دیگر رویدادها صفر یا null دارد تا revenue مستقیم به behavior وصل شود. این تکرار کنترل‌شده از drill بین جدول بزرگ رفتار و order entry جلوگیری می‌کند (pp. 365–366).
 
 #### Step dimension
 
-سه نقش overall session و purchase subsession و abandonment subsession موقعیت صفحه را روشن می‌کنند. Purchase step ۱ صفحه‌ی آغاز خرید موفق و abandonment steps remaining صفر صفحه‌ی آخر پیش از رهاسازی را انتخاب می‌کند. الگو برای هر sequential process قابل‌استفاده است (p. 366).
+هر صفحه سه موقعیت دارد: در کل session، در مسیر خرید، و در مسیر رهاسازی. اگر شماره‌ی گام خرید ۱ باشد، صفحه‌ی آغاز خریدهای موفق را می‌بینید؛ اگر گام باقی‌مانده تا رهاسازی صفر باشد، آخرین صفحه پیش از رفتن مشتری را. همین الگو برای هر فرایند پشت‌سرهم دیگری هم کار می‌کند (p. 366).
 
 #### Fact aggregate clickstream
 
@@ -117,29 +122,29 @@ lang: fa
 
 *Figure 15-7 (p. 367): aggregate از session fact با group بر month و demographic و entry page و session outcome ساخته می‌شود.*
 
-مثال کتاب aggregate را کمتر از ۱٪ اندازه‌ی session fact و کوئری هدف را دست‌کم ۱۰۰ برابر سریع‌تر برآورد می‌کند. Month و demographic shrunken conformed dimension از date و customer‌اند. Aggregate کوئری مکرر را تسریع می‌کند، ولی page-level behavior فقط در fact اتمی باقی می‌ماند (pp. 366–367).
+کتاب برآورد می‌کند این aggregate کمتر از ۱٪ اندازه‌ی fact اصلی session باشد و کوئری هدف را دست‌کم ۱۰۰ برابر تندتر کند. ماه از date و گروه جمعیتی از مشتری خلاصه شده‌اند و هر دو با dimension اصلی سازگارند. این جدول کوئری‌های پرتکرار را تند می‌کند، ولی رفتار در سطح صفحه فقط در fact اتمی می‌ماند (pp. 366–367).
 
 #### Google Analytics
 
-در این بخش، Google Analytics در روایت کتاب external data warehouse است که با tracking code روی page داده جمع و dashboard و report استاندارد و custom می‌دهد. PII در شرایط سرویس مجاز نیست و AdWords برای campaign و conversion متصل می‌شود. داده‌ی خروجی می‌تواند منبع schema محلی شود، ولی جای طراحی اتصال به فرایندهای سازمان را نمی‌گیرد (pp. 367–368).
+کتاب Google Analytics را یک data warehouse بیرونی می‌داند: کد ردیابی روی صفحه داده را جمع می‌کند و سرویس داشبورد و گزارش آماده و سفارشی می‌دهد. شرایط سرویس اجازه‌ی فرستادن PII را نمی‌دهد. AdWords هم برای دیدن کمپین و conversion به آن وصل می‌شود. خروجی‌اش می‌تواند منبع schema محلی شما باشد، ولی وصل کردن آن به فرایندهای دیگر سازمان همچنان کار خودتان است (pp. 367–368).
 
 ### یکپارچه‌سازی clickstream در ماتریس bus فروشنده‌ی وب
 
-در این بخش، Matrix فرایند subject area را نشان می‌دهد و هر ردیف معمولاً مجموعه‌ای از fact یا cube دارد. Clickstream با order و shipment و billing و return و support، date/time و product و customer و media و causal و service policy مشترک دارد. Drill across روی این dimensionها رفتار وب را به اثر بعدی در service و sales وصل می‌کند (pp. 368–369).
+این ماتریس فرایندها را به تفکیک حوزه نشان می‌دهد و هر ردیفش معمولاً چند fact یا cube است. clickstream در تاریخ، ساعت، محصول، مشتری، رسانه، عامل‌های علّی و سیاست خدمات با سفارش و ارسال و صورت‌حساب و برگشت و پشتیبانی شریک است. با drill across روی همین dimensionها می‌بینید رفتار در وب بعداً چه اثری بر فروش و خدمات گذاشته است (pp. 368–369).
 
-چهار dimension clickstream مانع integration نیستند؛ برچسب page و session و referral می‌تواند روی فرایندهای دیگر constraint شود. هر ستون matrix فهرست دعوت governance برای conform کردن dimension است (pp. 368–370).
+چهار dimension خاص clickstream جلوی یکپارچگی را نمی‌گیرند؛ برچسب صفحه و session و referral می‌تواند در فرایندهای دیگر هم فیلتر شود. هر ستون ماتریس می‌گوید چه کسانی باید در جلسه‌ی governance برای یکدست کردن آن dimension باشند (pp. 368–370).
 
 ### بررسی Profitability بین کانال‌ها شامل وب
 
-در این بخش، Profitability بهتر است توسعه‌ی sales transaction باشد تا cost بین store و telesales و web مقایسه شود. تخصیص cost به session بدون product و sale فوری بحث‌برانگیزتر است. Grain هر line item فروخته‌شده روی ticket در لحظه‌ی فروش است و date و customer و channel و product و promotion و ticket number حفظ می‌شوند (p. 370).
+مدل سودآوری را بهتر است روی fact فروش بسازید تا بتوانید هزینه‌ی فروشگاه، فروش تلفنی و وب را کنار هم بگذارید. پخش کردن هزینه روی sessionهایی که محصول و فروش مشخصی ندارند بحث‌برانگیزتر است. سطح grain هر سطر فروخته‌شده روی رسید در لحظه‌ی فروش است و تاریخ، مشتری، کانال، محصول، promotion و شماره‌ی رسید حفظ می‌شوند (p. 370).
 
 ![Fact سودآوری با زمان و مشتری و کانال و محصول و زنجیره‌ی درآمد و هزینه و سود](../figures/15-09.png)
 
 *Figure 15-9 (p. 371): از gross revenue و کسر allowance و promotion و markdown به net revenue و سپس gross و net profit می‌رسد.*
 
-در این بخش، Net revenue و gross profit و net profit محاسبه‌شده‌اند. اگر همه‌ی دسترسی از view باشد می‌توانند محاسبه شوند؛ با دسترسی مستقیم physical table، ذخیره‌ی ستون از محاسبه‌ی ناسازگار جلوگیری می‌کند (p. 371).
+سه اندازه‌ی net revenue و gross profit و net profit از ستون‌های دیگر به دست می‌آیند. اگر همه از راه view به داده می‌رسند، همان‌جا حسابشان کنید. ولی اگر کسی مستقیم به جدول فیزیکی وصل می‌شود، ستون را ذخیره کنید تا هر کس فرمول خودش را نسازد (p. 371).
 
-در این بخش، Cost ممکن است national average سالانه، regional quarterly یا واقعاً activity-based باشد. Website infrastructure با page count یا visit یا purchase به product تخصیص می‌یابد و نتیجه pro forma است، نه cost مستقیم قطعی. DW team بهترین داده‌ی موجود را منتشر و با بهبود source، قاعده را به‌روز و تغییر را اطلاع می‌دهد؛ پیاده‌سازی ABC کل سازمان مسئولیت تیم DW نیست (pp. 371–372).
+رقم هزینه همیشه دقیق نیست: شاید میانگین سالانه‌ی کشور باشد، شاید میانگین فصلی منطقه، و شاید واقعاً activity-based. هزینه‌ی زیرساخت سایت هم با تعداد صفحه یا بازدید یا خرید میان محصول‌ها پخش می‌شود؛ پس نتیجه یک برآورد pro forma است، نه هزینه‌ی قطعی. تیم DW بهترین داده‌ی موجود را منتشر می‌کند و با بهتر شدن منبع، قاعده را عوض می‌کند و خبر می‌دهد. پیاده کردن ABC در کل سازمان وظیفه‌ی این تیم نیست (pp. 371–372).
 
 ## بده‌بستان‌ها در یک نگاه
 
@@ -176,10 +181,10 @@ lang: fa
 
    *Answer:* Cookie دستگاه را می‌شناسد؛ چند نفر می‌توانند یک دستگاه و یک نفر چند دستگاه داشته باشد و cookie ممکن است رد یا پاک شود (pp. 356–357).
 
-2. پرسش: **Grain page dimension برای dynamic page چیست؟**
-   - [ ] یک ردیف برای هر HTML تولیدشده در هر لحظه
-   - [x] یک ردیف برای نوع قابل‌تمایز صفحه بر اساس function و template
-   - [ ] یک ردیف برای هر visitor
+2. **سطح grain در page dimension برای dynamic page چیست؟**
+   - [ ] یک ردیف برای هر URL کامل همراه پارامترهای آن
+   - [x] یک ردیف برای هر نوع صفحه بر اساس function و template
+   - [ ] یک ردیف برای هر HTML که سرور در پاسخ ساخته است
 
    *Answer:* نمونه‌ی پویا بر اساس کارکرد گروه می‌شود تا ردیف‌های نجومی و کم‌تفاوت ساخته نشود (p. 358).
 
@@ -191,10 +196,14 @@ lang: fa
 
    *Answer:* اولی حجم و دید کامل visit و revenue را کنترل می‌کند و دومی رفتار صفحه‌ی منفرد و step و product را حفظ می‌کند؛ هیچ‌کدام همه‌ی پرسش‌های دیگری را ندارد (pp. 361–366).
 
-5. پرسش: **Page seconds و session seconds چه رابطه و چرا نام متفاوت دارند؟**
+5. **دو اندازه‌ی page seconds و session seconds چه رابطه‌ای دارند و چرا نامشان فرق دارد؟**
 
    *Answer:* جمع page seconds یک visit باید session seconds را بسازد، ولی grain و معنای مستقیمشان متفاوت است؛ نام دقیق از جمع یا مقایسه‌ی نادرست seconds عمومی جلوگیری می‌کند (p. 365).
 
 6. **چرا profitability بر پایه‌ی sales line ساخته می‌شود؟**
 
    *Answer:* همه‌ی channelها را در یک grain مشترک پوشش می‌دهد و تخصیص cost به فروش واقعی از تخصیص به session بدون product یا فروش قابل‌دفاع‌تر است (p. 370).
+
+7. **تیم بازاریابی عدد «visitor یکتا» را مساوی «آدم» گرفته است. همین هفته هم cookieها پاک شده‌اند. چه توضیحی می‌دهید؟**
+
+   *Answer:* شناسه‌ی cookie دستگاه و مرورگر را می‌شناسد، نه فرد را؛ با پاک شدنش همان آدم visitor تازه می‌شود و یک نفر با دو دستگاه دو بار شمرده می‌شود (pp. 353–357).

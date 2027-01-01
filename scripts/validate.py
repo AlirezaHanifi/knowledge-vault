@@ -16,9 +16,12 @@ Checks:
   8. Every "> **In practice:**" callout's "**Your turn:**" question carries an
      "*Answer:*", and the reference stack it is written against exists.
   9. Persian books use the English technical term, not a coined Persian one
-     (scripts/fa_terms.tsv), no Persian Markdown line opens with a Latin word, and
-     page references in Persian Markdown keep the (p. N) form.
- 10. Every quiz question carries an "*Answer:*" and at most one right option, and
+     (scripts/fa_terms.tsv), no Persian Markdown line opens with a Latin word
+     or a stock phrase («در این بخش،», «یادآوری:»), and page references in Persian Markdown keep the (p. N) form.
+ 10. Work problems (practice/problems/) have their metadata, cite chapters and answer
+     their questions, and each practice lab's solution passes its checks.
+ 11. Every quiz question carries an "*Answer:*" and at most one right option (a
+     warning when the right one stands out by its length), and
      no generated page links to another page's Markdown source.
 
 Hidden folders (.claude skills and templates, local sources) are skipped.
@@ -28,6 +31,7 @@ Stdlib only. Exit 0 = healthy, 1 = problems found.
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 import urllib.parse
 from pathlib import Path
@@ -177,6 +181,9 @@ def check_html_links(p: Path) -> None:
                     err(f"{rel(p)}:{no}: links to the Markdown source {target}, not to its page (page_link in scripts/build.py)")
 
 
+OPTION_RATIO = 1.35  # a right option longer than this times the longest wrong one can be guessed by its length
+
+
 def check_quiz(f: Path) -> None:
     """Every *Check yourself* question has the `*Answer:*` paragraph the lesson shows, and one right option."""
     text = f.read_text(encoding="utf-8")
@@ -188,6 +195,9 @@ def check_quiz(f: Path) -> None:
         marks = re.findall(r"(?m)^\s+- \[( |x)\] ", block)
         if marks and marks.count("x") != 1:
             err(f"{rel(f)}: question {n} of the quiz must mark exactly one option [x]")
+        opts = {m: [len(o) for x, o in re.findall(r"(?m)^\s+- \[( |x)\] (.+)$", block) if x == m] for m in " x"}
+        if opts["x"] and opts[" "] and opts["x"][0] > 30 and opts["x"][0] > OPTION_RATIO * max(opts[" "]):
+            warn(f"{rel(f)}: question {n} of the quiz gives itself away: the right option is much longer than every wrong one")
 
 
 def check_book(d: Path) -> None:
@@ -394,9 +404,25 @@ def main() -> int:
                 text = f.read_text(encoding="utf-8")
                 for n in fa_terms.latin_first(text):
                     err(f"{rel(f)}:{n}: Persian line opens with a Latin word")
+                for n, s in fa_terms.stock_openers(text):
+                    err(f"{rel(f)}:{n}: «{s}» adds nothing; open with a word that names the thing")
                 for n, line in enumerate(text.split("\n"), 1):
                     if "lab" not in f.parts and FA_PAGE_REF.search(line):  # lab READMEs are read on GitHub as they are
                         err(f"{rel(f)}:{n}: page reference in Persian form; write (p. N) or (pp. N–M), the lesson shows it in Persian")
+
+    # practice/: work problems cite chapters and answer their questions; a lab's broken SQL fails and its solution passes.
+    for f in sorted((ROOT / "practice" / "problems").glob("*.md")):
+        check_practice_callouts(f)
+        fm = parse_fm(f.read_text(encoding="utf-8"))
+        for k in ("title", "description", "order"):
+            if not fm.get(k):
+                err(f"{rel(f)}: missing front matter key: {k}")
+        if "/chapters/" not in f.read_text(encoding="utf-8"):
+            err(f"{rel(f)}: links no chapter; every claim of a work problem rests on one")
+    for run in sorted((ROOT / "practice" / "lab").glob("*/run.py")):
+        ok = subprocess.run([sys.executable, str(run), "--solution"], capture_output=True).returncode == 0
+        if not ok:
+            err(f"{rel(run)}: the solution does not pass its own checks")
 
     # Financial reports: metric formulas, series checks, charts and cards (scripts/reports.py).
     import build  # noqa: E402

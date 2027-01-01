@@ -198,3 +198,7 @@ sequenceDiagram
 6. **فصل ۸ فاز commit بخش ۱ را چطور thread-safe می‌کند؟**
 
    *Answer:* داده‌ی سیستم را در atomی ذخیره کنید و `commit` را به‌شکل `swap(current => SystemConsistency.reconcile(current, previous, next))` پیاده؛ listingهای ۸.۹ و ۸.۱۰ (p. 173).
+
+7. **یک شمارنده‌ی مشترک را ده thread با هم زیاد می‌کنند. یکی می‌گوید lock بگذارید، دیگری atom. اگر هر thread کارهای دیگری هم دارد و گاهی exception می‌خورد کدام امن‌تر است و چرا؟**
+
+   *Answer:* ساختار atom. با lock اگر exception جلوی آزاد شدنش را بگیرد همه می‌مانند (pp. 163, 165). متد `swap` فقط اگر مقدار در این میان عوض شده باشد دوباره حساب می‌کند و deadlock ندارد (pp. 165–169).

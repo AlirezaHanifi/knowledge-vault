@@ -20,9 +20,9 @@ lang: fa
 - **حجم مهم‌ترین ویژگی Big Data نیست**: structured و semistructured و unstructured و raw، همراه روش جمع‌آوری و تحلیل و monetization، تغییر پارادایم می‌سازند (p. 527).
 - **دو معماری مکمل‌اند**: extended RDBMS با UDF در inner loop و MapReduce/Hadoop برای scan بزرگ و ساختار پیچیده؛ مقایسه‌ی کتاب مربوط به زمان نگارش است (pp. 529–531).
 - **محیط حول analytics ساخته می‌شود**: prototype متنوع در sandbox مجاز است، اما productionize و reprogram و rehost باید از ابتدا پیش‌بینی شود (pp. 531–533).
-- **یادآوری:** **Data highway جهت‌دار و دوطرفه است**: cacheها از immediate تا تاریخ بلند quality بیشتری می‌گیرند و dimension و summary از warehouse به cacheهای زودتر backflow می‌کنند (pp. 533–536).
-- **یادآوری:** **Dimensional thinking منسوخ نمی‌شود**: entity و observation اتمی و conformed attribute و durable key و SCD، structured و unstructured را قابل‌اتصال می‌کنند (pp. 538–540).
-- **یادآوری:** **Governance مستقل برای Big Data وجود ندارد**: حاکمیت کل ecosystem با privacy و security و quality و metadata و MDM و glossary توسعه می‌یابد (pp. 541–542).
+- **مسیر data highway جهت‌دار و دوطرفه است**: cacheها از immediate تا تاریخ بلند quality بیشتری می‌گیرند و dimension و summary از warehouse به cacheهای زودتر backflow می‌کنند (pp. 533–536).
+- **تفکر dimensional منسوخ نمی‌شود**: entity و observation اتمی و conformed attribute و durable key و SCD، structured و unstructured را قابل‌اتصال می‌کنند (pp. 538–540).
+- **حاکمیت مستقل برای Big Data وجود ندارد**: حاکمیت کل ecosystem با privacy و security و quality و metadata و MDM و glossary توسعه می‌یابد (pp. 541–542).
 
 ## فهرست بخش‌ها
 
@@ -73,13 +73,18 @@ lang: fa
 
 ### نمای کلی Big Data
 
-در این بخش، Big Data شامل structured و semistructured و unstructured و raw در formatهای مختلف است و بخش زیادی از آن با SQL آشنا تحلیل نمی‌شود. تغییر اصلی، نگاه به data asset و محل جمع‌آوری و روش analysis و monetization insight است. Search ranking و ad tracking و social CRM و genomics و sensor و image comparison و fraud و churn و name-value pair analysis نمونه‌های کتاب‌اند؛ این فهرست نشان می‌دهد «بزرگ» فقط row count نیست (pp. 527–528).
+مفهوم Big Data داده‌ی structured، semistructured، unstructured و خام را در قالب‌های گوناگون در بر می‌گیرد و بیشترش را نمی‌شود با SQL معمولی تحلیل کرد. تغییر اصلی در نگاه است: داده دارایی است و باید دید کجا جمع می‌شود، چطور تحلیل می‌شود و چطور از آن درآمد به دست می‌آید. نمونه‌های کتاب از این دست‌اند: رتبه‌بندی جست‌وجو، ردیابی آگهی، CRM اجتماعی، ژنومیک، sensor، مقایسه‌ی تصویر، تقلب و churn. پس «بزرگ» فقط به تعداد ردیف نیست (pp. 527–528).
 
-کتاب برای candidate system فهرست ۱۹تایی توانایی می‌دهد که مجموعه‌ی آن، سختی مسئله را نشان می‌دهد: scale پتابایتی و هزاران processor، نگهداری format اصلی، query سریع، UDF پیچیده و کتابخانه‌ی reusable، data type تصویر و waveform و hierarchy و name-value pair، load و integration با GB/sec، structure پس از load، streaming analysis، join بسیار بزرگ، workflow چندصد node، failover و mixed workload هم‌زمان. این‌ها الزام یک محصول واحد برای همه نیست، بلکه فضای طراحی معماری‌اند (pp. 528–529).
+کتاب فهرستی از ۱۹ توانایی برای سیستم مناسب می‌دهد که سختی مسئله را نشان می‌دهد. یک محصول لازم نیست همه را داشته باشد؛ این فهرست فضای طراحی را می‌کشد (pp. 528–529):
+
+- **مقیاس:** داده‌ی پتابایتی، هزاران پردازنده، load با سرعت گیگابایت در ثانیه و workflow روی چندصد نود.
+- **داده:** نگه‌داشتن قالب اصلی، تعیین ساختار پس از load، و نوع‌هایی مثل تصویر، موج، سلسله‌مراتب و name-value pair.
+- **تحلیل:** کوئری سریع، UDF پیچیده با کتابخانه‌ی قابل‌استفاده‌ی مجدد، تحلیل stream و join بسیار بزرگ.
+- **عملیات:** failover و چند نوع بار هم‌زمان.
 
 #### معماری extended RDBMS
 
-در این مسیر RDBMS typeهای relational کلاسیک را به vector و matrix و hyperstructure و متن و image و video و data bag گسترش می‌دهد. صرفاً نگه‌داشتن داده به‌صورت blob برای تفسیر بعدی کافی نیست؛ UDF ساخته‌شده توسط analyst باید نوع تازه را درون inner loop پردازش کند (pp. 529–530).
+در این مسیر، دیتابیس relational نوع‌های کلاسیک خود را با vector، matrix، ساختار پیچیده، متن، تصویر، ویدئو و data bag گسترش می‌دهد. نگه داشتن این‌ها به‌شکل blob برای بعد کافی نیست؛ UDFی که تحلیلگر می‌نویسد باید بتواند نوع تازه را در دل حلقه‌ی پردازش دیتابیس اجرا کند (pp. 529–530).
 
 ![معماری relational توسعه‌یافته با نوع‌های داده‌ی Big Data و UDF درون DBMS](../figures/21-01.png)
 
@@ -89,7 +94,7 @@ lang: fa
 
 #### معماری MapReduce/Hadoop
 
-در این بخش، MapReduce چارچوب پردازش توزیع‌شده و اجرای UDF بسیار پیچیده است و Hadoop پیاده‌سازی برجسته‌ی open source آن با HDFS و امکان خواندن منابع دیگر است. در زمان کتاب، Hadoop صنعت وسیعی از component و application دارد و relational vendor نیز interface اجرای job روی instance توزیع‌شده می‌سازد. کتاب جزئیات کامل این معماری را بیرون scope خود می‌داند (p. 530).
+مدل MapReduce چارچوب پردازش توزیع‌شده و اجرای UDF بسیار پیچیده است و Hadoop پیاده‌سازی برجسته‌ی open source آن با HDFS و امکان خواندن منابع دیگر است. در زمان کتاب، Hadoop صنعت وسیعی از component و application دارد و relational vendor نیز interface اجرای job روی instance توزیع‌شده می‌سازد. کتاب جزئیات کامل این معماری را بیرون scope خود می‌داند (p. 530).
 
 #### مقایسه‌ی معماری‌های Big Data
 
@@ -97,17 +102,22 @@ lang: fa
 
 *Figure 21-2 (p. 531): lookup indexed و transaction و relational semantics در یک سو و full scan و iteration و ساختار پیچیده در سوی دیگر برجسته‌اند.*
 
-کتاب در زمان نگارش، extended RDBMS را عمدتاً proprietary و گران، مناسب lookup سریع و transaction و relational semantics و Hadoop را open source و کم‌هزینه‌تر، مناسب full scan و ساختار بدون پیش‌ساختار و iteration و branching پیچیده معرفی می‌کند. این snapshot تاریخی است، نه رتبه‌بندی دائمی محصول؛ نتیجه‌ی معماری آن coexistence و انتخاب بر اساس workload است (pp. 530–531).
+کتاب دو راه زمان خودش را مقایسه می‌کند (pp. 530–531):
+
+- **دیتابیس relational گسترش‌یافته:** بیشتر تجاری و گران؛ مناسب جست‌وجوی سریع، تراکنش و معنای relational.
+- **سیستم Hadoop:** متن‌باز و کم‌هزینه‌تر؛ مناسب خواندن کل داده، داده‌ی بدون ساختار از پیش تعریف‌شده، و تکرار و انشعاب پیچیده.
+
+این مقایسه تصویر زمان نگارش است، نه رتبه‌بندی همیشگی. نتیجه‌ی معماری‌اش ماندگارتر است: هر دو کنار هم می‌مانند و نوع کار تعیین می‌کند کدام را بردارید.
 
 ### بهترین روش‌های توصیه‌شده برای Big Data
 
-روش‌های DW/BI آزموده‌شده همچنان پایه‌اند: منبع از business need، سادگی و performance رابط، dimensional thinking، conformed dimension، SCD و durable surrogate key. توصیه‌های تازه در چهار حوزه‌ی management و architecture و modeling و governance روی همین پایه سوار می‌شوند (p. 531).
+اصول آزموده‌ی DW/BI هنوز پایه‌اند: منبع را نیاز کسب‌وکار تعیین می‌کند، رابط باید ساده و سریع باشد، و تفکر dimensional، conformed dimension، SCD و کلید durable سر جایشان هستند. توصیه‌های تازه در چهار حوزه‌ی مدیریت، architecture، مدل‌سازی و governance روی همین پایه می‌آیند (p. 531).
 
 #### روش‌های مدیریتی
 
 ##### ساخت محیط حول analytics
 
-کل مسیر از source تا صفحه‌ی analyst باید complex analytic routine با UDF یا محیط metadata-driven پشتیبانی کند؛ loader و cleanser و integrator و UI و BI tool فقط تحویل row ساده نیستند. هدف از query آزاد و report استاندارد فراتر می‌رود، بدون آنکه آن دو حذف شوند (pp. 531–532).
+کل مسیر، از منبع تا صفحه‌ی تحلیلگر، باید روال‌های تحلیلی پیچیده را پشتیبانی کند؛ با UDF یا یک محیط metadata-driven. ابزار load، پاک‌سازی، یکپارچه‌سازی، رابط کاربری و BI دیگر فقط ردیف ساده جابه‌جا نمی‌کنند. هدف از کوئری آزاد و گزارش استاندارد فراتر می‌رود، بدون این‌که آن دو کنار بروند (pp. 531–532).
 
 ##### به‌تأخیرانداختن ساخت legacy
 
@@ -115,11 +125,11 @@ lang: fa
 
 ##### ساخت از نتیجه‌ی sandbox
 
-در این بخش، Data scientist با زبان و محیط دلخواه proof of concept می‌سازد و تیم turnover نتیجه‌ی اثبات‌شده را به technology قابل‌پشتیبانی production منتقل می‌کند. تحمل تنوع در sandbox با انضباط handoff جفت است؛ تبدیل R روی Hadoop به جریان ETL کنترل‌شده و scalable و secure نمونه‌ی کتاب است. Sandbox silo مشکل نیست اگر مسیر productionize واقعاً وجود داشته باشد (pp. 532–533).
+دانشمند داده با زبان و محیط دلخواه proof of concept می‌سازد و تیم turnover نتیجه‌ی اثبات‌شده را به technology قابل‌پشتیبانی production منتقل می‌کند. تحمل تنوع در sandbox با انضباط handoff جفت است؛ تبدیل R روی Hadoop به جریان ETL کنترل‌شده و scalable و secure نمونه‌ی کتاب است. Sandbox silo مشکل نیست اگر مسیر productionize واقعاً وجود داشته باشد (pp. 532–533).
 
 ##### آغاز با application ساده
 
-در این بخش، Backup و archive نقطه‌ی شروع کم‌ریسک برای کسب مهارت است. Hadoop می‌تواند format unstructured تا structured را ذخیره و بازیابی کند و dump در format مستند، خطر sunset شدن application یا license را کم کند. شروع ساده، تمرین operational نیز هست، نه فقط خرید ظرفیت (p. 533).
+نگه‌داری backup و archive نقطه‌ی شروع کم‌ریسک برای کسب مهارت است. Hadoop می‌تواند format unstructured تا structured را ذخیره و بازیابی کند و dump در format مستند، خطر sunset شدن application یا license را کم کند. شروع ساده، تمرین operational نیز هست، نه فقط خرید ظرفیت (p. 533).
 
 #### روش‌های معماری
 
@@ -129,7 +139,7 @@ lang: fa
 
 *Figure 21-3 (p. 533): raw source بلافاصله، real-time در ثانیه، business activity در دقیقه، top line در ۲۴ ساعت و warehouse روزانه یا periodic یا سالانه است.*
 
-هر cache فیزیکی و متمایز است و فقط cacheهای لازم پیاده می‌شوند. مسیر می‌تواند از raw به real-time و هم‌زمان به top line روزانه برود و سپس warehouse را تغذیه کند. داده در طول highway ممکن است text و image و array و graph و link و matrix و name-value pair بماند؛ الزام relational بودن همه‌ی حلقه‌ها لازم نیست (pp. 533–534).
+هر cache جدا و فیزیکی است و فقط آن‌هایی ساخته می‌شوند که لازم‌اند. داده می‌تواند از خام به real-time برود، هم‌زمان جمع روزانه را بسازد و بعد warehouse را پر کند. در طول این مسیر ممکن است متن، تصویر، آرایه، گراف، پیوند، ماتریس یا name-value pair بماند؛ لازم نیست همه‌ی حلقه‌ها relational باشند (pp. 533–534).
 
 | Cache | Latency | نمونه‌ی کاربرد کتاب |
 |---|---|---|
@@ -143,27 +153,27 @@ lang: fa
 
 ##### ساخت fact extractor
 
-در این بخش، Analysis روی big data می‌تواند observation قابل‌اندازه‌گیری برای cache بعد بسازد. متن tweet به measure عددی trendable مانند share of voice و engagement و reach و resolution time و sentiment ratio تبدیل می‌شود. خروجی extractor باید definition پایدار بگیرد تا trend به معنی داشته باشد (p. 534).
+تحلیل big data می‌تواند از داده‌ی خام اندازه‌های عددی برای cache بعد بسازد. مثلاً متن tweet به عددهایی تبدیل می‌شود که روندشان دیدنی است: share of voice، engagement، reach، زمان حل مشکل و نسبت sentiment. تعریف خروجی باید ثابت بماند، وگرنه روند معنا ندارد (p. 534).
 
 ##### ساخت ecosystem جامع
 
-در این بخش، RDBMS و document و email و social network داخلی می‌توانند در یک ecosystem تحلیلی و operational کنار هم قرار گیرند. مثال مؤسسه‌ی مالی، account و document و ارتباط partner و customer را در شبکه‌ی امن queryable جمع می‌کند؛ capture و dimensionalize و استفاده و backup و archive چرخه‌ی کامل آن است (p. 534).
+داده‌ی دیتابیس relational، سندها، email و شبکه‌ی اجتماعی داخلی می‌توانند در یک ecosystem برای تحلیل و کار روزانه کنار هم بیایند. مثال کتاب یک مؤسسه‌ی مالی است که حساب‌ها، سندها و ارتباط با شریک‌ها و مشتری‌ها را در یک شبکه‌ی امن و قابل‌جست‌وجو جمع کرده است. چرخه‌ی کاملش گرفتن داده، وصل کردن به dimension، استفاده، backup و archive است (p. 534).
 
 ##### برنامه‌ریزی برای data quality
 
-در این بخش، Quality در cacheهای دورتر از source معمولاً بهتر است. تست محتوای field در بالاترین سرعت ممکن است، ولی structural test میان field و source کندتر و business rule از لحظه‌ای تا دلخواه طولانی است. Cache کندتر ممکن است transaction ناقص یا repudiated را حذف کرده باشد، پس تازه‌ترین feed الزاماً درست‌ترین نیست (p. 535).
+کیفیت داده در cacheهای دورتر از source معمولاً بهتر است. تست محتوای field در بالاترین سرعت ممکن است، ولی structural test میان field و source کندتر و business rule از لحظه‌ای تا دلخواه طولانی است. Cache کندتر ممکن است transaction ناقص یا repudiated را حذف کرده باشد، پس تازه‌ترین feed الزاماً درست‌ترین نیست (p. 535).
 
 ##### افزودن ارزش در زودترین فرصت
 
-در این بخش، Filtering و cleansing و pruning و conforming و matching و join و diagnosing در زودترین touchpoint ممکن انجام می‌شود. حجم انتقال کم و context و confidence tag بیشتر می‌شود. کتاب دیدگاه مخالف cleansing هنگام analysis را نیز می‌آورد: حذف outlier ممکن است یافته‌ی جالب را نابود کند؛ بنابراین حذف و برچسب‌گذاری باید آگاهانه باشد (p. 535).
+کارهایی مثل filtering و cleansing و pruning و conforming و matching و join و diagnosing در زودترین touchpoint ممکن انجام می‌شود. حجم انتقال کم و context و confidence tag بیشتر می‌شود. کتاب دیدگاه مخالف cleansing هنگام analysis را نیز می‌آورد: حذف outlier ممکن است یافته‌ی جالب را نابود کند؛ بنابراین حذف و برچسب‌گذاری باید آگاهانه باشد (p. 535).
 
 ##### بررسی Backflow به cacheهای قبلی
 
-در این بخش، Conformed dimension و durable key باید به داده‌ی cache زودتر متصل شوند. نخستین کار ETL در هر گام، تعویض proprietary key با key بادوام است تا join ساده، context غنی warehouse را به cache اولیه بیاورد. Summary تاریخی و data mining result نیز می‌تواند به indicator یا total ساده تبدیل و به عقب برگردد. در انتقال زیرثانیه، شدنی‌بودن کامل این کار تضمین نیست و باید آزموده شود (pp. 535–536).
+کلیدهای conformed dimension و durable key باید به داده‌ی cache زودتر متصل شوند. نخستین کار ETL در هر گام، تعویض proprietary key با key بادوام است تا join ساده، context غنی warehouse را به cache اولیه بیاورد. Summary تاریخی و data mining result نیز می‌تواند به indicator یا total ساده تبدیل و به عقب برگردد. در انتقال زیرثانیه، شدنی‌بودن کامل این کار تضمین نیست و باید آزموده شود (pp. 535–536).
 
 ##### پیاده‌سازی streaming data
 
-در این بخش، Streaming analysis پیش از پایان انتقال آغاز می‌شود و query شبیه SQL روی جریان اجرا می‌کند. در برخی موارد عبور نتیجه از threshold می‌تواند job را زود متوقف کند. کتاب CQL و moving time window را نمونه‌ی semantics لازم برای این نوع پردازش معرفی می‌کند و هدف ایده‌آل، تحلیل هم‌زمان با load بسیار سریع است (p. 536).
+تحلیل stream پیش از پایان انتقال آغاز می‌شود و query شبیه SQL روی جریان اجرا می‌کند. در برخی موارد عبور نتیجه از threshold می‌تواند job را زود متوقف کند. کتاب CQL و moving time window را نمونه‌ی semantics لازم برای این نوع پردازش معرفی می‌کند و هدف ایده‌آل، تحلیل هم‌زمان با load بسیار سریع است (p. 536).
 
 ##### پیشگیری از boundary crash
 
@@ -171,7 +181,7 @@ lang: fa
 
 ##### انتقال prototype به private cloud
 
-در این بخش، Public cloud برای prototype سریع و scale فوری، اگر حساسیت داده اجازه دهد، مناسب است؛ سپس private cloud کنترل بیشتری می‌دهد. هزینه‌ی dataset بزرگ رها شده و data locality و rack-aware processing ممکن است انتخاب public cloud را محدود کند. مزیت provisioning فوری باید با کنترل محل storage سنجیده شود (pp. 536–537).
+یک cloud عمومی برای prototype سریع و scale فوری، اگر حساسیت داده اجازه دهد، مناسب است؛ سپس private cloud کنترل بیشتری می‌دهد. هزینه‌ی dataset بزرگ رها شده و data locality و rack-aware processing ممکن است انتخاب public cloud را محدود کند. مزیت provisioning فوری باید با کنترل محل storage سنجیده شود (pp. 536–537).
 
 ##### جست‌وجوی بهبود performance
 
@@ -179,7 +189,7 @@ lang: fa
 
 ##### پایش compute resource
 
-در این بخش، Workload تحلیلی Big Data از warehouse متعارف جدا می‌شود تا SLA حفظ شود. اگر analytics روی ماشین warehouse اجرا شود، رشد سریع compute demand می‌تواند queryهای معمول را قربانی کند. جداسازی باید با monitoring resource همراه باشد، نه فقط جداکردن نام پروژه (p. 537).
+بار تحلیلی big data از warehouse متعارف جدا می‌شود تا SLA حفظ شود. اگر analytics روی ماشین warehouse اجرا شود، رشد سریع compute demand می‌تواند queryهای معمول را قربانی کند. جداسازی باید با monitoring resource همراه باشد، نه فقط جداکردن نام پروژه (p. 537).
 
 ##### بهره‌گیری از in-database analytics
 
@@ -189,27 +199,27 @@ lang: fa
 
 ##### Dimensional thinking
 
-هر format داده entity آشنا مانند customer و product و service و location و time دارد. این dimensionها باید به هر observation اتمی low-level وصل شوند. Tweet کوتاه نیز با analysis می‌تواند customer و location و product و market condition و weather و cohort و session و triggering event و outcome به دست بدهد. برای stream سریع، dimensionalize خودکار در نزدیک‌ترین extract لازم است (p. 538).
+هر داده‌ای، با هر قالبی، موجودیت‌های آشنا دارد: مشتری، محصول، خدمت، مکان و زمان. این dimensionها را به هر مشاهده‌ی اتمی وصل کنید. حتی یک tweet کوتاه پس از تحلیل می‌تواند مشتری، مکان، محصول، وضعیت بازار، آب‌وهوا، cohort، session، رویداد محرک و نتیجه را نشان دهد. برای stream سریع، این وصل کردن باید خودکار و در نزدیک‌ترین extract به منبع باشد (p. 538).
 
 ##### یکپارچه‌سازی با conformed dimension
 
-در این بخش، Dimensionهای customer در sourceهای مختلف key و field و grain متفاوت دارند، ولی حداقل یک enterprise attribute مشترک مانند demographic category می‌تواند در همه نشانده شود. Query جدا روی منابع سپس با sort-merge روی آن attribute یکپارچه می‌شود. Rollout تدریجی و nondisruptive است و application موجود می‌تواند هنگام گسترش conformed content به کار خود ادامه دهد (pp. 538–539).
+جدول‌های مشتری در منبع‌های مختلف key و field و grain متفاوت دارند، ولی حداقل یک enterprise attribute مشترک مانند demographic category می‌تواند در همه نشانده شود. Query جدا روی منابع سپس با sort-merge روی آن attribute یکپارچه می‌شود. Rollout تدریجی و nondisruptive است و application موجود می‌تواند هنگام گسترش conformed content به کار خود ادامه دهد (pp. 538–539).
 
 ##### Durable surrogate key
 
-در این بخش، Natural key متعلق به application، میان sourceها ناسازگار و تحت مدیریت مالک دیگر است. Durable key تابع business rule نیست و متعلق به DW/BI است؛ surrogate integer یا hash با uniqueness قوی، صرفاً identifier و بدون application content است. این key شرط backflow و اتصال cacheهاست و در اولین extract باید به entity مناسب افزوده شود (p. 539).
+کلید طبیعی مال برنامه‌ی منبع است: میان منبع‌ها یکی نیست و مالک دیگری آن را عوض می‌کند. کلید durable مال DW/BI است و به قاعده‌های کسب‌وکار وابسته نیست؛ یک عدد surrogate یا یک hash با یکتایی قوی که فقط شناسه است و معنای دیگری ندارد. بدون این کلید، cacheها به هم وصل نمی‌شوند و backflow ممکن نیست؛ پس آن را در اولین extract به موجودیت مناسب اضافه کنید (p. 539).
 
 ##### انتظار یکپارچه‌سازی structured و unstructured
 
-بخشی از داده هرگز relational نمی‌شود و در Hadoop یا grid می‌ماند. Conformed dimension و durable key می‌توانند آن را با DW/BI در یک analysis جمع کنند. نمونه‌ی پزشکی کتاب، patient demographic را با image و note آزاد و sentiment و cohort link و doctor ترکیب می‌کند؛ integration لزوماً physical consolidation در یک store نیست (p. 539).
+بخشی از داده هرگز relational نمی‌شود و در Hadoop یا grid می‌ماند. با conformed dimension و کلید durable می‌توانید آن را در یک تحلیل کنار DW/BI بگذارید. مثال پزشکی کتاب مشخصات بیمار را با تصویر، یادداشت آزاد، sentiment، پیوند به cohort و پزشک ترکیب می‌کند. یکپارچگی لزوماً یعنی جمع کردن همه‌چیز در یک store نیست (p. 539).
 
 ##### استفاده از SCD
 
-تغییر زمانی dimension در Big Data به‌همان‌قدر اهمیت دارد که warehouse متعارف. SCD باید حفظ context تاریخی را ادامه دهد؛ تازگی و format خام دلیل overwrite تاریخ نیست (pp. 539–540).
+تغییر dimension در زمان، در Big Data هم به همان اندازه‌ی warehouse معمولی مهم است. SCD باید زمینه‌ی تاریخی را همچنان نگه دارد؛ تازه بودن داده یا خام بودن قالبش دلیل بازنویسی تاریخ نیست (pp. 539–540).
 
 ##### اعلام structure در زمان analysis
 
-در این بخش، Load بدون declaration پیشینی structure، داده‌ی ناشناخته یا بسیار متغیر را بدون مرحله‌ی سنگین قبلی نگه می‌دارد و analystهای مختلف می‌توانند structure متفاوت معتبر ببینند. هزینه‌ی آن indexing و precise filtering دشوارتر است؛ algorithm full scan کمتر به آن وابسته است. برای انتقال به RDBMS، تبدیل name-value pair به named column خود ETL ارزشمند است، نه تضادی غیرقابل‌حل (p. 540).
+ریختن داده بدون اعلام قبلی structure، داده‌ی ناشناخته یا بسیار متغیر را بدون مرحله‌ی سنگین قبلی نگه می‌دارد و analystهای مختلف می‌توانند structure متفاوت معتبر ببینند. هزینه‌ی آن indexing و precise filtering دشوارتر است؛ algorithm full scan کمتر به آن وابسته است. برای انتقال به RDBMS، تبدیل name-value pair به named column خود ETL ارزشمند است، نه تضادی غیرقابل‌حل (p. 540).
 
 ##### بررسی Load با name-value pair
 
@@ -217,13 +227,13 @@ lang: fa
 
 ##### بررسی Prototype سریع با data virtualization
 
-در این بخش، Data virtualization schema منطقی متفاوت روی physical data اعلام می‌کند و SQL view نمونه‌ی ساده‌ی آن است. هزینه‌ی compute در run time با هزینه‌ی ETL و physical table پیش از run time معاوضه می‌شود. Virtual schema برای prototype و alteration سریع مناسب است و پس از test و validation، materialize برای performance توصیه می‌شود (pp. 540–541).
+لایه‌ی data virtualization یک schema منطقی متفاوت روی همان داده‌ی فیزیکی تعریف می‌کند؛ ساده‌ترین نمونه‌اش view در SQL است. به‌جای این‌که هزینه‌ی ETL و جدول فیزیکی را از پیش بدهید، هزینه‌ی محاسبه را هنگام اجرای کوئری می‌دهید. برای prototype و تغییر سریع مناسب است. وقتی آزمودید و تأیید شد، برای سرعت آن را materialize کنید (pp. 540–541).
 
 #### روش‌های data governance
 
 ##### بررسی Governance جدا برای Big Data وجود ندارد
 
-گouverنانس باید رویکرد جامع کل data ecosystem باشد، نه spot solution فقط برای store تازه. Privacy و security و compliance و data quality و metadata و MDM و business glossary حداقل دامنه‌اند. نوع store مرز مسئولیت را عوض نمی‌کند (p. 541).
+کار governance باید همه‌ی ecosystem داده را بپوشاند، نه فقط store تازه را. دست‌کم حریم خصوصی، امنیت، compliance، کیفیت داده، metadata، MDM و واژه‌نامه‌ی کسب‌وکار در آن است. نوع store مرز مسئولیت را عوض نمی‌کند (p. 541).
 
 ##### بررسی Dimensionalize پیش از governance
 
@@ -231,7 +241,7 @@ lang: fa
 
 ##### بررسی Privacy به‌عنوان مهم‌ترین منظر governance
 
-وقتی identifying information فرد یا سازمان تحلیل می‌شود، privacy بیشترین responsibility و business risk را دارد. جزئیات personal باید برای بیشتر analysis mask و data آن‌قدر aggregate شود که شناسایی فرد ممکن نباشد. کتاب در Hadoop زمان خود، mask یا encrypt هنگام write و mask هنگام read را مطرح می‌کند؛ این جزئیات فنی snapshot تاریخی‌اند، اما تعهد حفاظت پایدار است (pp. 541–542).
+وقتی داده‌ای را تحلیل می‌کنید که یک فرد یا سازمان را مشخص می‌کند، حریم خصوصی بزرگ‌ترین مسئولیت و ریسک است. برای بیشتر تحلیل‌ها جزئیات شخصی را mask کنید و داده را آن‌قدر خلاصه کنید که کسی شناخته نشود. کتاب برای Hadoop آن زمان، mask یا رمزنگاری هنگام نوشتن و mask هنگام خواندن را پیشنهاد می‌کند. این جزئیات فنی مال همان زمان است، ولی تعهد به حفاظت از داده کهنه نمی‌شود (pp. 541–542).
 
 ##### انتخاب Big Data به‌جای governance ممنوع
 
@@ -239,7 +249,7 @@ lang: fa
 
 ### جمع‌بندی
 
-در این بخش، Big Data مأموریت IT و DW/BI را گسترش می‌دهد. بخشی از best practice توسعه‌ی همان اصول dimensional و integration و governance و بخشی از آن نگاه تازه به format و analysis و cache است. کانال جمع‌آوری و data type و فرصت analytic رو‌به‌رشدند، اما لزوم مدل قابل‌فهم و مسئولیت داده پایدار می‌ماند (p. 542).
+دنیای Big Data کار IT و DW/BI را بزرگ‌تر می‌کند. بخشی از روش‌های خوبش ادامه‌ی همان اصول dimensional، یکپارچگی و governance است و بخشی نگاه تازه به قالب، تحلیل و cache. کانال‌های جمع‌آوری، نوع داده و فرصت تحلیل رو به رشدند؛ ولی هنوز مدل قابل‌فهم می‌خواهید و هنوز مسئول داده‌اید (p. 542).
 
 ## بده‌بستان‌ها در یک نگاه
 
@@ -279,7 +289,7 @@ lang: fa
 
    *Answer:* تنوع structured و semistructured و unstructured و raw و تغییر نگرش به asset و collection و analysis و monetization بخش اصلی paradigm shift است (p. 527).
 
-2. پرسش: **UDF در extended RDBMS چه نقشی فراتر از ذخیره‌ی blob دارد؟**
+2. **کد UDF در extended RDBMS چه نقشی فراتر از ذخیره‌ی blob دارد؟**
 
    *Answer:* نوع پیچیده را درون inner loop پردازش می‌کند و خروجی analysis می‌تواند در pass دوم به row و column متعارف برای warehouse تبدیل شود (pp. 529–530).
 
@@ -287,17 +297,21 @@ lang: fa
 
    *Answer:* Raw source بلافاصله، real-time در ثانیه، business activity در دقیقه، top line در ۲۴ ساعت و warehouse و long time series روزانه یا periodic یا سالانه (p. 533).
 
-4. پرسش: **Backflow چه چیزی را به cacheهای زودتر برمی‌گرداند؟**
-   - [ ] فقط فایل log اجرای ETL
-   - [x] گزینه‌ی Durable key و conformed dimension و summary تاریخی یا یافته‌ی data mining
-   - [ ] فقط index فیزیکی warehouse
+4. **جریان backflow چه چیزی را به cacheهای زودتر برمی‌گرداند؟**
+   - [ ] ردیف‌های خام فیلترنشده‌ی منبع برای پردازش دوباره
+   - [x] کلید durable، conformed dimension و خلاصه‌های تاریخی
+   - [ ] گزارش‌ها و داشبوردهای BI برای کاربران real-time
 
    *Answer:* Key و context و indicator یا total ساده‌شده، cache اولیه را به دانش غنی‌تر warehouse وصل می‌کند (pp. 535–536).
 
-5. پرسش: **Structure در زمان analysis چه سود و هزینه‌ای دارد؟**
+5. **تعیین structure در زمان analysis چه سود و هزینه‌ای دارد؟**
 
    *Answer:* Load داده‌ی ناشناخته و schema چندگانه آسان‌تر می‌شود، ولی index و filtering دقیق دشوارتر است؛ برای RDBMS، تبدیل بعدی به named column بخشی از ETL است (p. 540).
 
 6. **چرا governance جدا و فقط برای Big Data کافی نیست؟**
 
    *Answer:* Privacy و security و quality و metadata و MDM و glossary باید کل ecosystem را پوشش دهند؛ dimensionalize زودهنگام classification و حفاظت را ممکن می‌کند و prototype نیز نباید governance را به‌تأخیر بیندازد (pp. 541–542).
+
+7. **تیم داده‌ی خام clickstream را در Hadoop ریخته و می‌گوید دیگر به dimension نیازی نیست. حالا می‌خواهند رفتار را کنار خرید همان مشتری ببینند. چه لازم دارند؟**
+
+   *Answer:* همان conformed dimension و durable key مشتری. تفکر dimensional با big data کنار نمی‌رود، چون ترکیب دو منبع باز به کلید و ویژگی مشترک نیاز دارد (pp. 538–540).

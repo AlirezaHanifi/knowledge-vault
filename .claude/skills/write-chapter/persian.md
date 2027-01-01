@@ -15,6 +15,15 @@ A Persian book is Persian everywhere a reader looks: the book README and its hub
 ## Layout and digits
 
 - **Every Persian line starts with a Persian word**: sentences, bullets, headings, outline items, quiz options, lab README titles. Lead with a word that names what the term is: «مفهوم consistency…»، «الگوریتم Raft…»، «ساختار B-Tree…»، «سیستم Kafka…»، «نقش leader…»، «عمل compaction…»، «بخش …» for an outline item, «همه‌ی processها…» for a plural, «یک process…» for an indefinite. A book's own sidebar is «کادر Ask the CTO: …». Table cells, code, figure captions and lines that open with a vault marker are exempt. The validator checks this too (`scripts/fa_terms.py`).
+- **No stock openers.** «در این بخش، Grain …»، «یادآوری: Snapshot …»، «با توجه به این فصل، …» only hide a Latin first word and say nothing; the validator rejects them. Say what the thing is, or turn the sentence round:
+
+  | Instead of | Write |
+  |---|---|
+  | در این بخش، Type 3 ردیف تازه نمی‌سازد | روش نوع ۳ ردیف تازه نمی‌سازد |
+  | یادآوری: Null یک پاسخ واحد ندارد | مقدار null یک پاسخ واحد ندارد |
+  | در این بخش، Name-1 تا Name-3 فضای عمومی فراهم می‌کنند | ستون‌هایی مثل Name-1 فضای عمومی فراهم می‌کنند |
+  | با توجه به این فصل، lazy pivot چیست؟ | چه چیزی را lazy pivot می‌نامند؟ |
+
 - **All numbers a reader sees are Persian**: prose, outline text, figure references («شکل ۴-۲»), quiz numbering, the takeaway cards, the slide counter, widget readouts. Latin digits stay only where they are part of a name or code: p95, S3, 2PC, SOC 2, N+1, version numbers, code, SQL, page references in the Markdown source (the lesson shows those in Persian).
 - **Headings** are Persian with technical terms in English: `### LSM-tree و SSTable` → «### ساختار SSTable و LSM-tree». The `##` headings use the Persian names in `H2_ALIASES` (`scripts/build.py`). When a heading changes, update the `slide:` ids in the chapter's pipeline-map widget.
 - **Page references stay Latin in the source:** `(p. 74)`, `(pp. 74–75)`, never `(ص. ۷۴)` or `(صص. ۷۴–۷۵)` in a chapter note or book README; the validator rejects the Persian form and the lesson renders the Latin one in Persian. Only widgets and lab READMEs write `ص.`.
