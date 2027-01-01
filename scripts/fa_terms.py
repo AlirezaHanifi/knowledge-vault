@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Persian-writing checks for Persian books: coined terms and Latin-first lines.
+"""Persian-writing checks for Persian books: coined terms, Latin-first lines and stock openers.
 
 1. Coined terms: find (and with --fix, replace) coined Persian technical terms.
 
@@ -18,6 +18,10 @@ rewritten word can land at the start of a line, which a Persian line must not.
    open with a vault marker (**Try it:**, *Answer:* …) are exempt. Fix by hand:
    lead with «مفهوم»، «الگوریتم»، «ساختار»، «سیستم»، «نقش»، «همه‌ی …ها» or reword.
 
+3. Stock openers: phrases that say nothing and only put a Persian word in front
+   of a Latin one («در این بخش، Grain …»، «یادآوری: Snapshot …»). Fix by hand,
+   as in 2; .claude/skills/write-chapter/persian.md has examples.
+
 Usage: python3 scripts/fa_terms.py [--fix] [book-slug ...]
 """
 from __future__ import annotations
@@ -27,11 +31,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TECH = ["data-engineering-design-patterns", "data-oriented-programming", "database-internals",
+TECH = ["practice", "data-engineering-design-patterns", "data-oriented-programming", "database-internals",
         "designing-data-intensive-applications", "think-distributed-systems", "the-pragmatic-programmer",
         "a-philosophy-of-software-design"]
 GROUPS = {"TECH": TECH, "DIST": ["data-engineering-design-patterns", "database-internals",
-                                 "designing-data-intensive-applications", "think-distributed-systems"]}
+                                 "designing-data-intensive-applications", "think-distributed-systems", "practice"]}
 FA = "؀-ۿ"
 SUFFIX = r"(‌?(?:هایی|های|ها|ای|اش|شان|اند|ی|ش))?"
 
@@ -48,15 +52,18 @@ def rules() -> list[tuple[re.Pattern, str, set[str] | None]]:
 
 
 def persian_books() -> list[Path]:
-    """Persian books, plus the report sectors and companies (content/reports/<sector>/<company>/)."""
+    """Persian books, the report sectors and companies (content/reports/<sector>/<company>/), and practice/."""
     c = ROOT / "content"
     dirs = [*sorted((c / "books").iterdir()), *sorted((c / "articles").iterdir()),
             *sorted((c / "reports").glob("*/")), *sorted((c / "reports").glob("*/*/"))]
     return [d for d in dirs
-            if (d / "README.md").exists() and re.search(r"^lang:\s*fa\s*$", (d / "README.md").read_text(encoding="utf-8"), re.M)]
+            if (d / "README.md").exists() and re.search(r"^lang:\s*fa\s*$", (d / "README.md").read_text(encoding="utf-8"), re.M)
+            ] + [ROOT / "practice"]
 
 
 def files(book: Path) -> list[Path]:
+    if book == ROOT / "practice":  # the vault's own Persian pages
+        return [ROOT / "content" / "concepts.md", *sorted(book.glob("problems/*.md")), *sorted(book.glob("lab/*/README.md"))]
     fs = [book / "README.md", book / "framework.md", *sorted(book.glob("chapters/*.md")),
           *sorted(book.glob("widgets/*.html")), *sorted(book.glob("lab/*/README.md"))]
     return [f for f in fs if f.exists()]
@@ -65,6 +72,19 @@ def files(book: Path) -> list[Path]:
 MARKER = re.compile(r"^(\*\*(In practice|Your turn|Try it|Run it|Vault note):\*\*|\*Answer:\*|\*Figure [^:]*:)")
 BLOCK = re.compile(r"^(\s*(>|#{1,6}|\[[ x]\]|[-+]|\*(?=\s)|[0-9]+\.|<details><summary>[^<]*</summary>)\s*)+")
 INLINE = re.compile(r"^(\s*(\*\*|\*|_|\[|«|\(|`)\s*)+")
+
+
+STOCK = re.compile(r"^(?:در این (?:بخش|فصل)،|با توجه به این (?:بخش|فصل)،|یادآوری:|ارزیابی این گزینه:)")
+
+
+def stock_openers(text: str) -> list[tuple[int, str]]:
+    """(line number, phrase) of Markdown lines that open with a phrase that adds nothing."""
+    out = []
+    for i, line in enumerate(text.split("\n"), 1):
+        m = STOCK.match(INLINE.sub("", BLOCK.sub("", line.lstrip()))) or re.match(r"\d+\. (پرسش:)", line)
+        if m:
+            out.append((i, m.group(m.lastindex or 0)))
+    return out
 
 
 def latin_first(text: str) -> list[int]:
@@ -139,3 +159,7 @@ if __name__ == "__main__":
            for f in files(b) if f.suffix == ".md" for n in latin_first(f.read_text(encoding="utf-8"))]
     print("\n".join(lat))
     print(f"{len(lat)} Persian line(s) open with a Latin word.")
+    stock = [f"{f.relative_to(ROOT)}:{n}: «{s}»" for b in persian_books() if not only or b.name in only
+             for f in files(b) if f.suffix == ".md" for n, s in stock_openers(f.read_text(encoding="utf-8"))]
+    print("\n".join(stock))
+    print(f"{len(stock)} line(s) open with a stock phrase.")

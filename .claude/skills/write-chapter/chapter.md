@@ -62,12 +62,16 @@ pages: "{{first}}–{{last}}"
 *Questions and answers are the vault's, written from the notes above; answers cite the book's pages.*
 
 1. **{{A question with options}}**
-   - [ ] {{Wrong option}}
+   - [ ] {{A misconception a reader could hold, as long as the right option}}
    - [x] {{Right option}}
-   - [ ] {{Wrong option}}
+   - [ ] {{Another plausible misconception}}
 
    *Answer:* {{Why, with pages (pp. a–b).}}
 
 2. **{{An open question}}**
 
    *Answer:* {{Model answer, with pages.}}
+
+3. **{{A new situation the chapter does not describe: what would you do, and why?}}**
+
+   *Answer:* {{The decision, the mechanism behind it, and its pages.}}

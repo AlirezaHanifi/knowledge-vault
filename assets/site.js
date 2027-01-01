@@ -139,8 +139,8 @@
     rest.concat(last).forEach(function (l) { fs.insertBefore(l, after); });
   }
 
-  function quizzes() {
-    Array.prototype.forEach.call(document.querySelectorAll(".mcq"), function (fs) {
+  function quizzes(within) {
+    Array.prototype.forEach.call((within || document).querySelectorAll(".mcq"), function (fs) {
       var answer = parseInt(fs.getAttribute("data-answer"), 10);
       var labels = Array.prototype.slice.call(fs.querySelectorAll("label"));
       var verdict = fs.querySelector(".verdict");
@@ -221,6 +221,85 @@
     draw();
   }
 
+  /* review.html: five questions from different sources (review-data.js). The chosen sources and kinds live in
+     the address (#books=ddia,tds&kinds=turn), so a bookmark keeps them; nothing is stored. */
+  function mixedReview() {
+    var list = document.querySelector("[data-mixed]"), form = document.querySelector("[data-mixed-filter]");
+    if (!list || !window.KV_REVIEW) return;
+    var fa = function (v) { return String(v).replace(/[0-9]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }); };
+    var status = document.querySelector(".review-status"), more = document.querySelector("[data-mixed-more]");
+    var boxes = function (name) { return Array.prototype.slice.call(form.querySelectorAll("input[name=" + name + "]")); };
+    var on = function (name) { return boxes(name).filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); };
+    var names = {};
+    boxes("book").forEach(function (b) { names[b.value] = b.getAttribute("data-short"); });
+    var seen = {}; // this visit only: a question comes back when the others are used up
+    function shuffle(a) {
+      for (var i = a.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[k]; a[k] = x; }
+      return a;
+    }
+    function readHash() {
+      location.hash.slice(1).split("&").forEach(function (part) {
+        var kv = part.split("="), name = { books: "book", kinds: "kind" }[kv[0]];
+        if (!name || !kv[1]) return;
+        var want = decodeURIComponent(kv[1]).toLowerCase().split(",");
+        var hit = boxes(name).filter(function (b) { return want.indexOf(b.value) >= 0 || want.indexOf((b.getAttribute("data-short") || "").toLowerCase()) >= 0; });
+        if (hit.length) boxes(name).forEach(function (b) { b.checked = hit.indexOf(b) >= 0; });
+      });
+    }
+    function writeHash() {
+      var parts = [];
+      if (on("book").length < boxes("book").length) parts.push("books=" + on("book").join(","));
+      if (on("kind").length < boxes("kind").length) parts.push("kinds=" + on("kind").join(","));
+      history.replaceState(null, "", parts.length ? "#" + parts.join("&") : location.pathname + location.search);
+    }
+    function draw() {
+      var books = on("book"), kinds = on("kind"), by = {}, total = 0, pick = [];
+      window.KV_REVIEW.forEach(function (r, i) {
+        if (books.indexOf(r[1]) < 0 || kinds.indexOf(r[0]) < 0) return;
+        (by[r[1]] = by[r[1]] || []).push(i); total++;
+      });
+      var fresh = 0;
+      Object.keys(by).forEach(function (b) { by[b].forEach(function (i) { if (!seen[i]) fresh++; }); });
+      if (fresh < Math.min(5, total)) seen = {};
+      Object.keys(by).forEach(function (b) { by[b] = shuffle(by[b].filter(function (i) { return !seen[i]; })); });
+      // one question from each source in turn, so neighbours come from different books
+      while (pick.length < 5) {
+        var round = shuffle(Object.keys(by).filter(function (b) { return by[b].length; }));
+        if (!round.length) break;
+        for (var j = 0; j < round.length && pick.length < 5; j++) pick.push(by[round[j]].pop());
+      }
+      list.innerHTML = "";
+      pick.forEach(function (i, n) {
+        var r = window.KV_REVIEW[i], li = document.createElement("li");
+        seen[i] = 1;
+        li.className = "review-item";
+        li.innerHTML = r[6];
+        var qn = li.querySelector(".qn"), d = li.querySelector("details, fieldset");
+        if (qn) { qn.textContent = fa(n + 1); qn.removeAttribute("aria-hidden"); }
+        var back = document.createElement("p"), a = document.createElement("a"), b = document.createElement("bdi");
+        back.className = "review-back"; b.textContent = names[r[1]];
+        a.href = r[4]; a.textContent = r[2] + " · " + r[3] + (r[5] && r[5] !== r[3] ? " · " + r[5] : "");
+        back.appendChild(b); back.appendChild(document.createTextNode(" · ")); back.appendChild(a);
+        li.appendChild(back);
+        list.appendChild(li);
+        if (d && d.classList.contains("mcq")) quizzes(li);
+      });
+      status.textContent = total ? fa(pick.length) + " پرسش از " + fa(total) : "با این انتخاب پرسشی نیست.";
+      more.disabled = !total;
+      var n = books.length, all = boxes("book").length;
+      form.querySelector("[data-mixed-books]").textContent = "(" + (n === all ? "همه" : fa(n) + " از " + fa(all)) + ")";
+    }
+    function changed() { writeHash(); draw(); }
+    form.addEventListener("change", changed);
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
+    [["[data-mixed-all]", true], ["[data-mixed-none]", false]].forEach(function (x) {
+      form.querySelector(x[0]).addEventListener("click", function () { boxes("book").forEach(function (b) { b.checked = x[1]; }); changed(); });
+    });
+    more.addEventListener("click", function () { draw(); var f = list.querySelector("input, summary"); if (f) f.focus(); });
+    window.addEventListener("hashchange", function () { readHash(); draw(); });
+    readHash(); draw();
+  }
+
   function hubs() {
     /* the concepts page: show only the ideas more than one book defines */
     Array.prototype.forEach.call(document.querySelectorAll("[data-shared-only]"), function (box) {
@@ -279,11 +358,11 @@
 
   /* ---------- vault-wide search: search-index.js (generated) is loaded on first use ---------- */
 
-  var FA_KINDS = { lesson: "درس", framework: "چارچوب", sim: "شبیه‌سازی", lab: "آزمایش", concept: "مفهوم",
+  var FA_KINDS = { lesson: "درس", framework: "چارچوب", sim: "شبیه‌سازی", lab: "آزمایش", concept: "مفهوم", problem: "مسئله",
                    metric: "متریک", report: "گزارش", book: "کتاب" };
-  var EN_KINDS = { lesson: "Lesson", framework: "Framework", sim: "Simulation", lab: "Experiment", concept: "Concept",
+  var EN_KINDS = { lesson: "Lesson", framework: "Framework", sim: "Simulation", lab: "Experiment", concept: "Concept", problem: "Problem",
                    metric: "Metric", report: "Report", book: "Book" };
-  var KIND_BONUS = { book: 3, concept: 2, metric: 1, report: 1 };
+  var KIND_BONUS = { book: 3, problem: 3, concept: 2, metric: 1, report: 1 };
 
   /* One spelling for Persian text: Arabic ي/ك, ZWNJ, tatweel and diacritics, digits. */
   function norm(s) {
@@ -451,6 +530,7 @@
     quizzes();
     frames();
     review();
+    mixedReview();
     search();
     var isLesson = document.body.classList.contains("lesson");
     if (isLesson) lesson();

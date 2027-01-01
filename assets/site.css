@@ -593,6 +593,9 @@ html:not(.js) [data-search-open] { display: none; }
 .concept-book:hover { color: var(--accent); }
 .concept-text p { margin: 0 0 .4em; }
 .concept-ch { font-size: .82rem; color: var(--ink-3); }
+.concept-compare { border-top: 1px solid var(--line); margin: 6px -20px 0; padding: 12px 20px 10px; background: var(--surface-2); border-radius: 0 0 var(--radius) var(--radius); }
+.concept-compare h3 { font-family: var(--font); font-size: .9rem; margin: 0 0 6px; color: var(--accent); }
+.concept.shared:has(.concept-compare) { padding-bottom: 0; }
 .concepts-link { margin: 10px 0 0; font-size: .92rem; }
 .jump a.jump-concepts { --shelf-c: var(--s4); }
 @media (max-width: 600px) { .concept-def { grid-template-columns: 1fr; gap: 2px; } }
@@ -646,3 +649,31 @@ html[lang="fa"] .checkpoint-head { letter-spacing: 0; text-transform: none; }
 .report-sources { margin: 12px 0 0; font-size: .9rem; color: var(--ink-2); line-height: 1.9; }
 .report-sources a { white-space: nowrap; }
 .sources-table td a { white-space: nowrap; }
+
+/* ---------- back from a review question to its slide: shown once the question is answered ---------- */
+.review-back { margin: 6px 4px 0; font-size: .86rem; color: var(--ink-3); }
+.js .review-item:not(:has(details[open])):not(:has(.verdict:not([hidden]))) .review-back { visibility: hidden; }
+
+/* ---------- the review across every book (review.html) ---------- */
+.review-filter { display: grid; gap: 8px; margin: 14px 0 0; font-size: .92rem; }
+.review-filter fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.review-filter legend { float: inline-start; padding: 0; margin-inline-end: 16px; color: var(--ink-3); }
+.review-filter .check { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.review-filter summary { cursor: pointer; color: var(--ink-2); }
+.review-filter details fieldset { padding: 10px 0 4px; }
+
+/* ---------- other ways in, on the library page ---------- */
+.home-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 26px 0 0; }
+
+/* ---------- work problems (practice/problems) ---------- */
+.problem-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 36px; align-items: start; margin-top: 18px; }
+.problem-nav { position: sticky; top: 76px; font-size: .9rem; }
+.problem-nav ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+.problem-nav p { margin: 0 0 6px; color: var(--ink-3); font-size: .8rem; }
+.problem-nav a { color: var(--ink-2); text-decoration: none; }
+.problem-nav a:hover { color: var(--accent); }
+.problem-body { overflow-wrap: anywhere; }
+.problem-body > h2:first-of-type { margin-top: 1.2rem; }
+.problem-body h2, .problem-body h3 { scroll-margin-top: 72px; }
+.problem-body h3 { margin-top: 1.8rem; }
+@media (max-width: 860px) { .problem-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } .problem-nav { position: static; } }

@@ -37,7 +37,13 @@ Annual reports and results decks, one Persian page per company with its metric t
 
 ```text
 index.html                    library page (generated)
+concepts.html                 ideas the books share and where they differ (generated)
+review.html                   five questions mixed from different books (generated)
+practice/problems/            work problems answered from several books
+practice/lab/                 a broken warehouse to repair, with checks
+practice/reference-stack.md   the generic data platform the examples use
 content/                      everything the vault teaches, one folder per kind
+content/concepts.md           the notes behind concepts.html
 content/books/<book>/
   README.md                   metadata, chapter list and map, key concepts
   index.html                  book hub (generated)
