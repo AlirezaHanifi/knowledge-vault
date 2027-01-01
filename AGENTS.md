@@ -39,6 +39,7 @@ A knowledge vault turns technical books and article series into interactive less
 | Tie a chapter to day-to-day data work | [`in-practice`](.claude/skills/in-practice/SKILL.md) |
 | Turn a company's financial report into a metric page | [`add-report`](.claude/skills/add-report/SKILL.md) |
 | Rebuild and verify before finishing | [`check-site`](.claude/skills/check-site/SKILL.md) |
+| Study a chapter: explain it in chat, get it checked, solve a new scenario | [`study`](.claude/skills/study/SKILL.md) |
 
 ## Rules
 
