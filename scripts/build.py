@@ -109,7 +109,7 @@ HUB = {
         "sims_note": "Interactive models of the mechanisms the book describes. They are embedded in the lessons too; implementations are the vault’s own.",
         "lab": "Lab experiments",
         "lab_note": "Deterministic Python (standard library only). Run each from its folder; the README lists the expected output.",
-        "lab_ch": "Ch.", "lab_exp": "Experiment", "lab_cmd": "Command", "companions": "Companion resources",
+        "lab_ch": "Ch.", "lab_exp": "Experiment", "exercise": "coding exercise", "lab_cmd": "Command", "companions": "Companion resources",
         "filter": "Filter concepts", "filter_ph": "Filter concepts…", "badge_sim": "▶ simulation", "badge_lab": "⌘ lab",
         "footer": "Notes restate the book with printed page references; anything else is labelled as the vault’s own. Source and fidelity notes: <a href=\"README.md\">README.md</a>.",
         "desc": "Interactive lessons, simulations and experiments for {title}.",
@@ -123,7 +123,7 @@ HUB = {
         "sims_note": "مدل‌های تعاملی از سازوکارهایی که کتاب شرح می‌دهد. در درس‌ها هم جاسازی شده‌اند؛ پیاده‌سازی‌ها مال خود vault است.",
         "lab": "آزمایش‌ها",
         "lab_note": "برنامه‌های قطعی Python، فقط با کتابخانه‌ی استاندارد. هر کدام را از پوشه‌ی خودش اجرا کنید؛ README هر آزمایش خروجی مورد انتظار را دارد.",
-        "lab_ch": "فصل", "lab_exp": "آزمایش", "lab_cmd": "دستور", "companions": "منابع همراه",
+        "lab_ch": "فصل", "lab_exp": "آزمایش", "exercise": "تمرین کدنویسی", "lab_cmd": "دستور", "companions": "منابع همراه",
         "filter": "جست‌وجوی مفهوم‌ها", "filter_ph": "جست‌وجوی مفهوم‌ها…", "badge_sim": "▶ شبیه‌سازی", "badge_lab": "⌘ آزمایش",
         "footer": "یادداشت‌ها خود کتاب را با ارجاع به صفحه‌ی چاپی بازگو می‌کنند؛ هر چیز دیگری برچسب «مال خود vault» دارد. منبع و یادداشت‌های امانت‌داری: <a href=\"README.md\">README.md</a>.",
         "desc": "درس‌ها، شبیه‌سازی‌ها و آزمایش‌های تعاملی برای {title}.",
@@ -496,7 +496,7 @@ def page_link(url: str, source: Path) -> str:
                 frag = slide_id(target, frag, source)
     elif parts and parts[-1] == "README.md" and (parts[:2] == ("content", "reports") or parts[:2] == ("practice", "lab")):
         path = path[:-len("README.md")] + "index.html"
-    elif parts == ("practice", "reference-stack.md") or (len(parts) == 3 and parts[:2] == ("practice", "problems")):
+    elif parts == ("practice", "reference-stack.md") or (len(parts) == 3 and parts[0] == "practice" and parts[1] in ("problems", "cases")):
         path = path[:-3] + ".html"
     return path + ("#" + frag if frag else "")
 
@@ -643,8 +643,14 @@ class Book:
             found.append({"dir": readme.parent.name, "chapter": int(readme.parent.name[:2]),
                           "title": title.group(1) if title else readme.parent.name,
                           "desc": re.sub(r"\s+", " ", para.group(1)) if para else "",
-                          "cmd": cmd.group(1).strip() if cmd else ""})
+                          "cmd": cmd.group(1).strip() if cmd else "", "exercise": any((readme.parent / x).exists() for x in ("check.py", "steps"))})
         return found
+
+
+def exercise_mark(lab: dict, lang: str) -> str:
+    """The mark of a lab that has a function for the reader to write (`exercise.py`, checked by `check.py`)
+    or SQL to complete (`steps/`)."""
+    return f' <span class="lab-mark">{HUB[lang]["exercise"]}</span>' if lab["exercise"] else ""
 
 
 class Framework:
@@ -945,7 +951,7 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
     labs = [l for l in book.labs() if l["chapter"] == ch.number]
     parts = []
     for l in labs:
-        parts.append(f'<div class="lab-card"><p class="lab-title"><a href="../lab/{l["dir"]}/index.html">{esc(l["title"])}</a></p>'
+        parts.append(f'<div class="lab-card"><p class="lab-title"><a href="../lab/{l["dir"]}/index.html">{esc(l["title"])}</a>{exercise_mark(l, ch.lang)}</p>'
                      f'<p>{inline(l["desc"], link)}</p>'
                      f'<pre class="code"><code>cd {book.rel}/lab/{l["dir"]}\n{esc(l["cmd"])}</code></pre></div>')
     conn = ch.h2.get("Connections", "")
@@ -1230,6 +1236,8 @@ PROBLEMS = {
     "lede": "هر صفحه از یک مشکل واقعی در کار داده شروع می‌شود: نشانه‌ها، راه‌ها، جایی که کتاب‌ها با هم اختلاف دارند و چیزی که انتخاب را تعیین می‌کند.",
     "pages": "مسئله‌ها", "lab": "آزمایشگاه", "stack": "پلتفرم مرجع",
     "lab_note": "یک warehouse کوچک که عمداً خراب نوشته شده؛ SQL آن را خودتان تعمیر می‌کنید و یک checker نتیجه را با منبع می‌سنجد.",
+    "cases": "پرونده‌های تشخیص", "case": "پرونده",
+    "cases_note": "یک نشانه با چند علت ممکن. شاهدها را باز کنید، علت را پیدا کنید و بگویید هر علت دیگر را چه چیزی رد می‌کند.",
     "footer": "همه‌ی این صفحه‌ها برداشت خود vault است و برای هر ادعا به فصل کتاب لینک می‌دهد. منبع: پوشه‌ی <code>practice/</code>.",
     "note": "برداشت خود vault از چند کتاب، با لینک به فصل‌هایی که هر ادعا به آن‌ها تکیه دارد. منبع:",
 }
@@ -1255,23 +1263,53 @@ def problems() -> list[Problem]:
     return sorted((Problem(p) for p in (PRACTICE / "problems").glob("*.md")), key=lambda p: int(p.meta.get("order", 99)))
 
 
-def render_problem(p: Problem, every: list[Problem]) -> str:
+# The fixed `##` headings of a diagnosis case (practice/cases/*.md).
+CASE_H2 = {"story": "ماجرا", "evidence": "شاهدها", "questions": "علت کدام است؟", "solution": "حل پرونده"}
+
+
+def cases() -> list[Problem]:
+    """practice/cases/<slug>.md: one symptom with several possible causes, and the evidence that tells them apart."""
+    return sorted((Problem(p) for p in (PRACTICE / "cases").glob("*.md")), key=lambda p: int(p.meta.get("order", 99)))
+
+
+def case_html(p: Problem) -> str:
+    """A case's text: each `###` of evidence stays folded until the reader asks for it, the questions are
+    a quiz, and the solution is folded."""
+    out = []
+    for h2, text in sections(p.body, 2):
+        if h2 == CASE_H2["evidence"]:
+            parts = sections(text, 3)
+            inner = md(parts[0][1], p.link) if not parts[0][0] and parts[0][1].strip() else ""
+            inner += "".join(f'<details class="fold evidence"><summary>{inline(h3, p.link)}</summary>{md(t, p.link)}</details>'
+                             for h3, t in parts if h3)
+        elif h2 == CASE_H2["questions"]:
+            inner = quiz_html(text, p.link, UI["fa"])
+        elif h2 == CASE_H2["solution"]:
+            inner = (f'<details class="fold"><summary>{UI["fa"]["show_answer"]}</summary>{md(text, p.link)}</details>')
+        else:
+            inner = md(text, p.link)
+        out.append((f'<h2 id="{slugify(h2)}">{esc(h2)}</h2>' if h2 else "") + inner)
+    return "".join(out)
+
+
+def render_problem(p: Problem, every: list[Problem], case: bool = False) -> str:
     heads = [h for h, _ in sections(p.body, 2) if h]
+    kind = PROBLEMS["cases"] if case else PROBLEMS["h1"]
     nav = "".join(f'<li><a href="#{slugify(h)}">{esc(h)}</a></li>' for h in heads)
     others = "".join(f'<li><a href="{q.path.stem}.html">{esc(q.title)}</a></li>' for q in every if q is not p)
     body = f"""<main class="page hub problem-page" id="main">
   <section class="hero">
-    <p class="eyebrow">{PROBLEMS["h1"]}</p>
+    <p class="eyebrow">{kind}</p>
     <h1>{esc(p.title)}</h1>
     <p class="lede">{esc(p.meta.get("description", ""))}</p>
   </section>
   <div class="problem-grid">
-    <nav class="problem-nav" aria-label="{UI["fa"].get("contents", "فهرست")}"><ul>{nav}</ul><p>{PROBLEMS["pages"]}</p><ul>{others}</ul></nav>
-    <article class="problem-body">{md(p.body, p.link)}</article>
+    <nav class="problem-nav" aria-label="{UI["fa"].get("contents", "فهرست")}"><ul>{nav}</ul><p>{PROBLEMS["cases" if case else "pages"]}</p><ul>{others}</ul></nav>
+    <article class="problem-body">{case_html(p) if case else md(p.body, p.link)}</article>
   </div>
   <p class="footer">{PROBLEMS["note"]} <a href="{p.path.name}">{p.path.name}</a></p>
 </main>"""
-    return page(title=f'{p.title} · {PROBLEMS["h1"]}', description=p.meta.get("description", p.title), root="../../", lang="fa",
+    return page(title=f'{p.title} · {kind}', description=p.meta.get("description", p.title), root="../../", lang="fa",
                 crumbs=[(UI["fa"]["library"], "../../index.html"), (PROBLEMS["h1"], "../index.html"), (p.title, None)],
                 body=body, src=p.path.relative_to(ROOT).as_posix(), body_class="hub-page", mermaid="```mermaid" in p.body)
 
@@ -1286,8 +1324,10 @@ def practice_labs() -> list[dict]:
 
 
 def render_practice(every: list[Problem]) -> str:
-    cards = "".join(f'<li><a class="card" href="problems/{p.path.stem}.html"><span class="card-title">{esc(p.title)}</span>'
-                    f'<span class="card-desc">{esc(p.meta.get("description", ""))}</span></a></li>' for p in every)
+    def problem_cards(found: list[Problem]) -> str:
+        return "".join(f'<li><a class="card" href="{p.path.parent.name}/{p.path.stem}.html"><span class="card-title">{esc(p.title)}</span>'
+                       f'<span class="card-desc">{esc(p.meta.get("description", ""))}</span></a></li>' for p in found)
+    found = problem_cards(cases())
     labs = "".join(f'<li><a class="card" href="{l["url"]}"><span class="card-title">{esc(l["title"])}</span>'
                    f'<span class="card-desc">{inline(l["desc"], lambda u: u)}</span></a></li>' for l in practice_labs())
     body = f"""<main class="page hub" id="main">
@@ -1298,13 +1338,14 @@ def render_practice(every: list[Problem]) -> str:
     <p class="row"><a class="btn" href="reference-stack.html">{PROBLEMS["stack"]}</a><a class="btn" href="../review.html">{MIXED["h1"]}</a></p>
   </section>
   <h2 id="problems">{PROBLEMS["pages"]}</h2>
-  <ul class="cards">{cards}</ul>
+  <ul class="cards">{problem_cards(every)}</ul>
+  {f'<h2 id="cases">{PROBLEMS["cases"]}</h2><p class="section-note">{PROBLEMS["cases_note"]}</p><ul class="cards">{found}</ul>' if found else ""}
   {f'<h2 id="lab">{PROBLEMS["lab"]}</h2><p class="section-note">{PROBLEMS["lab_note"]}</p><ul class="cards">{labs}</ul>' if labs else ""}
   <p class="footer">{PROBLEMS["footer"]}</p>
 </main>"""
     return page(title=f'{PROBLEMS["h1"]} · Knowledge Vault', description=PROBLEMS["lede"], root="../", lang="fa",
                 crumbs=[(UI["fa"]["library"], "../index.html"), (PROBLEMS["h1"], None)], body=body,
-                src="practice/problems/*.md", body_class="hub-page")
+                src="practice/problems/*.md and practice/cases/*.md", body_class="hub-page")
 
 
 # ---------------------------------------------------------------- backlinks: who points at a lesson slide
@@ -1349,6 +1390,9 @@ def backlinks() -> dict[tuple[str, str], dict[str, list]]:
     for p in problems():
         for key in chapter_links(p.path, p.body):
             add(key, "used", p.title, p.url)
+    for p in cases():
+        for key in chapter_links(p.path, p.body):
+            add(key, "used", f'{PROBLEMS["case"]}: {p.title}', p.url)
     for readme in sorted((PRACTICE / "lab").glob("*/README.md")):
         text = readme.read_text(encoding="utf-8")
         title = re.search(r"^# (.+)$", text, re.M).group(1)
@@ -1498,7 +1542,7 @@ def render_book(book: Book) -> str:
         f'<span class="card-title"{attr(w["lang"])}>{esc(w["title"])}</span><span class="card-desc"{attr(w["lang"])}>{esc(w["desc"])}</span></a></li>'
         for w in widgets)
     lrows = "".join(
-        f'<tr><td class="num">{num(l["chapter"], lang)}</td><td{attr("fa" if rtl_attr(l["title"]) else "en")}><a href="lab/{l["dir"]}/index.html">{esc(l["title"])}</a></td>'
+        f'<tr><td class="num">{num(l["chapter"], lang)}</td><td{attr("fa" if rtl_attr(l["title"]) else "en")}><a href="lab/{l["dir"]}/index.html">{esc(l["title"])}</a>{exercise_mark(l, lang)}</td>'
         f'<td><code>{esc(l["cmd"])}</code></td></tr>' for l in labs)
     glossary = "\n".join(link_sections(book, l) for l in book.h2.get("Key concepts", "").split("\n"))
     gtable = md(glossary, link)
@@ -1884,6 +1928,8 @@ def search_index(books: list[Book]) -> str:
         add("concept", g["title"], names, f"concepts.html#{anchor}",
             " ".join(md(r["definition"]) for r in g["rows"]) + (" " + md(g["note"]["text"]) if g["note"] else ""),
             g["note"]["symptoms"] if g["note"] else "")
+    for p in cases():  # the symptom only: a search result must not give the cause away
+        add("case", p.title, PROBLEMS["cases"], p.url, p.meta.get("description", ""), str(p.meta.get("symptoms") or ""))
     for p in problems():
         intro = md(re.split(r"(?m)^## ", p.body)[0], p.link)
         add("problem", p.title, PROBLEMS["h1"], p.url, p.meta.get("description", "") + " " + intro,
@@ -1912,6 +1958,7 @@ def outputs() -> dict[Path, str]:
                               ROOT / "review.html": render_mixed_review(books), ROOT / "review-data.js": review_data(books),
                               PRACTICE / "index.html": render_practice(problems())}
     out.update({p.path.with_suffix(".html"): render_problem(p, problems()) for p in problems()})
+    out.update({p.path.with_suffix(".html"): render_problem(p, cases(), case=True) for p in cases()})
     out.update(reports_module().outputs())
     out.update(document_pages(books))
     for b in books:

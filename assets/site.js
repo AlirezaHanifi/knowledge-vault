@@ -358,11 +358,11 @@
 
   /* ---------- vault-wide search: search-index.js (generated) is loaded on first use ---------- */
 
-  var FA_KINDS = { lesson: "درس", framework: "چارچوب", sim: "شبیه‌سازی", lab: "آزمایش", concept: "مفهوم", problem: "مسئله",
+  var FA_KINDS = { lesson: "درس", framework: "چارچوب", sim: "شبیه‌سازی", lab: "آزمایش", concept: "مفهوم", problem: "مسئله", "case": "پرونده",
                    metric: "متریک", report: "گزارش", book: "کتاب" };
-  var EN_KINDS = { lesson: "Lesson", framework: "Framework", sim: "Simulation", lab: "Experiment", concept: "Concept", problem: "Problem",
+  var EN_KINDS = { lesson: "Lesson", framework: "Framework", sim: "Simulation", lab: "Experiment", concept: "Concept", problem: "Problem", "case": "Case",
                    metric: "Metric", report: "Report", book: "Book" };
-  var KIND_BONUS = { book: 3, problem: 3, concept: 2, metric: 1, report: 1 };
+  var KIND_BONUS = { book: 3, problem: 3, "case": 2.5, concept: 2, metric: 1, report: 1 };
 
   /* One spelling for Persian text: Arabic ي/ك, ZWNJ, tatweel and diacritics, digits. */
   function norm(s) {

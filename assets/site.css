@@ -692,3 +692,8 @@ html[lang="fa"] .checkpoint-head { letter-spacing: 0; text-transform: none; }
 .fold summary { cursor: pointer; font-weight: 600; }
 .fold[open] summary { margin-bottom: 8px; }
 .problem-body table { overflow-wrap: normal; }
+
+/* a case's evidence, folded until the reader asks for it; a lab with a function to write */
+.problem-body .evidence { margin-bottom: 8px; }
+.problem-body .quiz-list { margin: 10px 0 18px; }
+.lab-mark { display: inline-block; font-size: .75rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 9px; margin-inline-start: 6px; white-space: nowrap; }
