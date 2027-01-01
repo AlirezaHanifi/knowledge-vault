@@ -1,0 +1,27 @@
+-- Step 3: a late change and a correction (pp. 67, 153, 479). Write all the SQL.
+--
+-- Tables
+--   product_dim(product_key, sku, product_name, department, package, introduced,
+--               row_effective, row_expiration, current_flag)
+--       product_key is the surrogate key; leave it out of an INSERT to get a new one.
+--       row_effective and row_expiration are both inclusive; the last version ends
+--       on 9999-12-31 and is 'Current', the others are 'Expired'.
+--   sales_fact(sale_id, sale_date, product_key, amount)
+--       already loaded, with the keys that were right before today.
+--   late_change(sku, effective_date, department)
+--       the source says only now that on effective_date the product had this
+--       department. The date can fall inside the range of an old version.
+--   intro_correction(sku, introduced)
+--       the introduction date was typed wrong.
+--
+-- Rules
+--   1. department and package are type 2: every date has exactly one version,
+--      with the values that were true on that date.
+--   2. The late change says nothing about later department changes: those stay.
+--      A later version that only changed something else still carried the old,
+--      wrong department.
+--   3. Every sale points at the version that was valid on its sale date.
+--   4. introduced is type 1: the corrected date belongs on every version.
+--   5. Existing versions keep their surrogate keys.
+--   6. A record that says what the dimension already says creates no version.
+--   7. Running this file twice changes nothing.

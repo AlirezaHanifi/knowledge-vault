@@ -82,5 +82,6 @@ WHERE payment_id NOT IN (SELECT payment_id FROM staging.source_payment_keys)
 
 - **آزمایش:** [warehouse خراب](../lab/broken-warehouse/README.md) یک حذف پنهان دارد.
 - **شبیه‌سازی:** [بارگذاری افزایشی و backfillها](../../content/books/data-engineering-design-patterns/widgets/02-incremental-loader.html).
+- **پرونده:** [DAG هر ساعت سبز است و جدول جلو نمی‌رود](../cases/green-but-stale.md).
 - **مفهوم:** دو معنای CDC در [صفحه‌ی مفهوم‌ها](../../concepts.html#change-data-capture).
 - **مسئله‌ی نزدیک:** [اجرای دوباره و backfill](rerun-and-backfill.md).

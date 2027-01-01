@@ -107,4 +107,5 @@ FROM (
 
 - **آزمایش:** [factهای non-additive](../../content/books/the-data-warehouse-toolkit/lab/03-non-additive-facts/README.md).
 - **شبیه‌سازی:** [ترتیب و پرسش](../../content/articles/paul-levchuk-medium-posts/widgets/62-order-and-question.html).
+- **پرونده:** [مشتری فعال ۱۸٪ ریخت و پرداخت‌ها تکان نخورد](../cases/active-customers-fell.md) و [مدل در آزمایش ۹۴٪ بود و در production ۸۱٪](../cases/good-offline-poor-online.md).
 - **مفهوم:** سه نگاه به متریک خوب در [صفحه‌ی مفهوم‌ها](../../concepts.html#متریک-خوب).

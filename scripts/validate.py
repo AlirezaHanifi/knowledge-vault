@@ -30,6 +30,7 @@ Stdlib only. Exit 0 = healthy, 1 = problems found.
 
 from __future__ import annotations
 
+import concurrent.futures
 import re
 import subprocess
 import sys
@@ -270,6 +271,32 @@ def check_practice_callouts(f: Path) -> None:
             err(f"{rel(f)}: an 'In practice' callout asks 'Your turn' without an '*Answer:*'")
 
 
+def check_case(f: Path) -> None:
+    """A diagnosis case: its four sections, evidence to open, one right cause among plausible ones, and a
+    solution that says for every cause what the evidence makes of it."""
+    fm, body = build.split_front_matter(f.read_text(encoding="utf-8"))
+    for k in ("title", "description", "order", "symptoms"):
+        if not fm.get(k):
+            err(f"{rel(f)}: missing front matter key: {k}")
+    parts = dict(build.sections(body, 2))
+    missing = [h for h in build.CASE_H2.values() if not parts.get(h, "").strip()]
+    if missing:
+        err(f"{rel(f)}: missing section(s): {', '.join(missing)}")
+        return
+    if len([h for h, _ in build.sections(parts[build.CASE_H2["evidence"]], 3) if h]) < 4:
+        err(f"{rel(f)}: fewer than four pieces of evidence (### under «{build.CASE_H2['evidence']}»)")
+    questions = build.parse_quiz(parts[build.CASE_H2["questions"]])[1]
+    for n, q in enumerate(questions, 1):
+        if not q["answer"] or q["options"] and sum(mark == "x" for mark, _ in q["options"]) != 1:
+            err(f"{rel(f)}: question {n} needs an *Answer:* and, with options, exactly one right one")
+    causes = questions[0]["options"] if questions else []
+    rows = [l for l in parts[build.CASE_H2["solution"]].split("\n") if l.startswith("|")]
+    if len(causes) < 4 or len(rows) < len(causes) + 2:
+        err(f"{rel(f)}: the first question needs four or more causes, and the solution a table row for each")
+    if "/chapters/" not in body:
+        err(f"{rel(f)}: links no chapter")
+
+
 FIG_LINE_RE = re.compile(r"^!\[([^\]]*)\]\(\.\./figures/([^)\s]+)\)\s*$")
 FIG_CAPTION_RE = re.compile(r"^\*Figure ([\w.-]+) \(pp?\. (\d+)(?:[–-]\d+)?\): \S.*\*$")
 FA_PAGE_REF = re.compile(r"\((?:صص|ص)\.\s")  # Markdown keeps (p. N); the build renders it in Persian
@@ -409,10 +436,22 @@ def main() -> int:
                 err(f"{rel(f)}: missing front matter key: {k}")
         if "/chapters/" not in f.read_text(encoding="utf-8"):
             err(f"{rel(f)}: links no chapter; every claim of a work problem rests on one")
-    for run in sorted((ROOT / "practice" / "lab").glob("*/run.py")):
-        ok = subprocess.run([sys.executable, str(run), "--solution"], capture_output=True).returncode == 0
-        if not ok:
-            err(f"{rel(run)}: the solution does not pass its own checks")
+    for f in sorted((ROOT / "practice" / "cases").glob("*.md")):
+        check_case(f)
+    # Exercises: the solution passes its checks, and the version the reader starts from does not.
+    runs = [(run, rounds) for run in sorted((ROOT / "practice" / "lab").glob("*/run.py"))
+            for rounds in ([], ["--round", "2"])]
+    runs += [(run, []) for run in sorted((ROOT / "content").glob("*/*/lab/*/check.py"))]
+    runs += [(d.parent / "run.py", []) for d in sorted((ROOT / "content").glob("*/*/lab/*/solution"))]
+    with concurrent.futures.ThreadPoolExecutor() as pool:
+        codes = pool.map(lambda r: [subprocess.run([sys.executable, str(r[0]), *r[1], *extra], capture_output=True).returncode
+                                    for extra in (["--solution"], [])], runs)
+    for (run, rounds), (solved, untouched) in zip(runs, codes):
+        name = " ".join([rel(run), *rounds])
+        if solved != 0:
+            err(f"{name}: the solution does not pass its own checks")
+        if untouched != 1:
+            err(f"{name}: the reader's starting version should fail its checks (exit 1, got {untouched}); commit it unsolved")
 
     # Financial reports: metric formulas, series checks, charts and cards (scripts/reports.py).
     r_errors, r_warnings = build.reports_module().check()
@@ -427,8 +466,8 @@ def main() -> int:
 
     # Backlinks (build.backlinks): every work problem is linked back from a lesson slide.
     asides = "".join(a for text in pages.values() for a in re.findall(r'<aside class="elsewhere">.*?</aside>', text, re.S))
-    for f in sorted((ROOT / "practice" / "problems").glob("*.md")):
-        if f"/practice/problems/{f.stem}.html\"" not in asides:
+    for f in [*sorted((ROOT / "practice" / "problems").glob("*.md")), *sorted((ROOT / "practice" / "cases").glob("*.md"))]:
+        if f"/practice/{f.parent.name}/{f.stem}.html\"" not in asides:
             err(f"{rel(f)}: no lesson links back to it (link a chapter note; see backlinks in scripts/build.py)")
 
     # Hygiene: no empty directories.

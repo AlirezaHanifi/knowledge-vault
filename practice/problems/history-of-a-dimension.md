@@ -88,5 +88,7 @@ WHERE rn = 1 OR segment != prev;
 
 ## تمرین و ادامه
 
+- **آزمایش:** [تغییر dimension در سه گام](../../content/books/the-data-warehouse-toolkit/lab/05-scd-three-steps/README.md)؛ نوع ۱، نوع ۲ و تغییر دیررسیده با SQL و سنجش خودکار.
+- **پرونده:** [جمع دسامبر در Gold بالاتر از منبع است](../cases/gold-above-source.md).
 - **مفهوم:** دو نگاه به تاریخچه در [صفحه‌ی مفهوم‌ها](../../concepts.html#slowly-changing-dimension).
 - **مسئله‌های نزدیک:** [اجرای دوباره و backfill](rerun-and-backfill.md) و [داده‌ی late](late-data.md).
