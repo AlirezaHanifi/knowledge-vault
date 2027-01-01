@@ -187,9 +187,9 @@ flowchart TD
 
 > **In practice:** در Gold یک جدول cohort با signup و activation و retention و paid و CAC و support cost بسازید. BI فقط OMTM مرحله را برجسته کند و metricهای دیگر برای guardrail بمانند؛ در GitLab issue هر experiment، خط پایه و action پس از عبور یا رد از قبل نوشته شود.
 >
-> **Your turn:** conversion هفته بالا رفته، ولی ingestion یک channel را ناقص کرده و freshness alert فعال است. آیا گیت عبور را تأیید می‌کنید؟
+> **Your turn:** نرخ conversion هفته بالا رفته، ولی ingestion داده‌ی یک channel را ناقص آورده و freshness alert فعال است. آیا گیت عبور را تأیید می‌کنید؟
 >
-> *Answer:* نه؛ اول باید کامل‌بودن داده و تعریف cohort روشن شود. metric برای تصمیم باید قابل اعتماد باشد و health داده نمی‌تواند از گزارش محصول جدا بماند ([۲](chapters/02-how-to-keep-score.md)، [۲۰](chapters/20-model-stage-drives-the-metric-you-track.md)).
+> *Answer:* نه؛ اول باید کامل‌بودن داده با شمردن همان بازه در source و Bronze و نیز تعریف cohort روشن شود. metric برای تصمیم باید قابل اعتماد باشد و health داده نمی‌تواند از گزارش محصول جدا بماند ([۲](chapters/02-how-to-keep-score.md)، [۲۰](chapters/20-model-stage-drives-the-metric-you-track.md)).
 
 ## نقشه‌ی فصل‌ها
 

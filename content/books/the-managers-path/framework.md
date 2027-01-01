@@ -149,16 +149,16 @@ flowchart TD
 
 | موقعیت | اول بخوانید | بعد |
 |---|---|---|
-| مدیرتان کم وقت می‌گذارد | [۱](chapters/01-management-101.md) | [۱۰](chapters/10-conclusion.md) |
-| یک کارآموز یا تازه‌وارد به شما سپرده‌اند | [۲](chapters/02-mentoring.md) | [۴](chapters/04-managing-people.md) |
-| نقش tech lead گرفته‌اید و وقت کد زدن ندارید | [۳](chapters/03-tech-lead.md) | [۵](chapters/05-managing-a-team.md) |
+| مدیرتان کم وقت می‌گذارد | [۱](chapters/01-management-101.md#از-یک-مدیر-چه-انتظاری-داشته-باشیم) | [۱۰](chapters/10-conclusion.md) |
+| یک کارآموز یا تازه‌وارد به شما سپرده‌اند | [۲](chapters/02-mentoring.md#منتور-یک-تازهوارد-pp-1618) | [۴](chapters/04-managing-people.md#شروع-درست-یک-رابطهی-گزارشدهی-تازه) |
+| نقش tech lead گرفته‌اید و وقت کد زدن ندارید | [۳](chapters/03-tech-lead.md#مبانی-tech-lead-بودن) | [۵](chapters/05-managing-a-team.md) |
 | اولین گزارش مستقیمتان را گرفته‌اید | [۴](chapters/04-managing-people.md) | [۲](chapters/02-mentoring.md) |
-| تیم تحویل نمی‌دهد یا درام دارد | [۵](chapters/05-managing-a-team.md) | [۷](chapters/07-managing-managers.md) |
-| روزتان پر از جلسه شده | [۶](chapters/06-managing-multiple-teams.md) | [۳](chapters/03-tech-lead.md) |
-| از مشکل‌های تیم‌های زیر دستتان خبر ندارید | [۷](chapters/07-managing-managers.md) | [۶](chapters/06-managing-multiple-teams.md) |
-| باید بین CTO و VP یکی را تعریف کنید | [۸](chapters/08-the-big-leagues.md) | [۹](chapters/09-bootstrapping-culture.md) |
+| تیم تحویل نمی‌دهد یا درام دارد | [۵](chapters/05-managing-a-team.md#دیباگ-کردن-تیمهای-ناکارکرد-مبانی) | [۷](chapters/07-managing-managers.md) |
+| روزتان پر از جلسه شده | [۶](chapters/06-managing-multiple-teams.md#مدیریت-وقتتان-اصلا-چه-چیزی-مهم-است) | [۳](chapters/03-tech-lead.md) |
+| از مشکل‌های تیم‌های زیر دستتان خبر ندارید | [۷](chapters/07-managing-managers.md#دیباگ-کردن-سازمانهای-ناکارکرد) | [۶](chapters/06-managing-multiple-teams.md) |
+| باید بین CTO و VP یکی را تعریف کنید | [۸](chapters/08-the-big-leagues.md#نقش-cto-چیست) | [۹](chapters/09-bootstrapping-culture.md) |
 | تیم بزرگ شده و قاعده‌ها نانوشته‌اند | [۹](chapters/09-bootstrapping-culture.md) | [۸](chapters/08-the-big-leagues.md) |
-| در یک تعارض گیر کرده‌اید | [۱۰](chapters/10-conclusion.md) | [۵](chapters/05-managing-a-team.md) |
+| در یک تعارض گیر کرده‌اید | [۱۰](chapters/10-conclusion.md) | [۵](chapters/05-managing-a-team.md#مدیر-خوب-مدیر-بد-فراری-از-تعارض-رامکنندهی-تعارض) |
 
 ## دام‌ها
 
@@ -182,12 +182,12 @@ flowchart TD
 
 | بخش stack | اصل | فصل‌ها | یادآوری |
 |---|---|---|---|
-| تازه‌وارد به تیم داده | ۲ | [۲](chapters/02-mentoring.md)، [۴](chapters/04-managing-people.md) | پروژه‌ی آماده، milestone، و یک منتور |
+| تازه‌وارد به تیم داده | ۲ | [۲](chapters/02-mentoring.md#منتور-یک-تازهوارد-pp-1618)، [۴](chapters/04-managing-people.md#شروع-درست-یک-رابطهی-گزارشدهی-تازه) | پروژه‌ی آماده، milestone، و یک منتور |
 | merge request و review | ۲، ۳ | [۳](chapters/03-tech-lead.md)، [۵](chapters/05-managing-a-team.md) | بازخورد پیوسته و دانش مشترک |
 | board و برنامه‌ریزی کوتاه | ۴ | [۵](chapters/05-managing-a-team.md)، [۶](chapters/06-managing-multiple-teams.md) | قاعده‌ی سرانگشتی برای ظرفیت و نه گفتن |
-| on-call و incident review | ۴ | [۵](chapters/05-managing-a-team.md)، [۷](chapters/07-managing-managers.md) | مشکل را از سیستم کار بخوانید، نه از آدم |
-| lead time و تکرار deploy و حادثه | ۳، ۴ | [۶](chapters/06-managing-multiple-teams.md) | سلامت تیم از دل خود کار |
-| نقش‌ها و ارتقا در تیم کوچک | ۵ | [۴](chapters/04-managing-people.md)، [۹](chapters/09-bootstrapping-culture.md) | نردبان شغلی دوخته به تیم، نه قرضی |
+| on-call و incident review | ۴ | [۵](chapters/05-managing-a-team.md#سپر)، [۷](chapters/07-managing-managers.md#پاسخگویی-مدیر) | مشکل را از سیستم کار بخوانید، نه از آدم |
+| lead time و تکرار deploy و حادثه | ۳، ۴ | [۶](chapters/06-managing-multiple-teams.md#اندازهگیری-سلامت-تیم-توسعه) | سلامت تیم از دل خود کار |
+| نقش‌ها و ارتقا در تیم کوچک | ۵ | [۴](chapters/04-managing-people.md#پروراندن-مسیر-شغلی)، [۹](chapters/09-bootstrapping-culture.md#نوشتن-نردبان-شغلی) | نردبان شغلی دوخته به تیم، نه قرضی |
 | ذی‌نفع‌های product و finance و risk | ۱، ۴ | [۶](chapters/06-managing-multiple-teams.md)، [۸](chapters/08-the-big-leagues.md) | اهمیت را از فوریت جدا کنید |
 
 > **In practice:** یک مهندس داده‌ی باتجربه تازه نقش tech lead را گرفته و هنوز بیشتر pipelineهای مهم را خودش می‌نویسد.

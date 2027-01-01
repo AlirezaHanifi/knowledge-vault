@@ -207,7 +207,7 @@ lang: fa
 - **فصل‌های مرتبط:** [فصل ۵](05-procurement.md) mini-dimension و SCD را توضیح می‌دهد، [فصل ۷](07-accounting.md) hierarchy bridge، [فصل ۱۵](15-electronic-commerce.md) clickstream و [فصل ۲۱](21-big-data-analytics.md) یکپارچه‌سازی منابع رفتاری را ادامه می‌دهند.
 - **Run it:** [ترکیب دو fact: join هم‌زمان یا drill across](../lab/08-fact-to-fact-join/README.md)؛ solicitation و response چهار مشتری را یک بار با join هم‌زمان و یک بار با دو کوئری جدا در SQLite جمع بزنید و مجموع‌ها را مقایسه کنید.
 
-> **In practice:** در reference stack، جدول Gold تعامل مشتری و customer dimension تاریخ‌دار با durable key ساخته می‌شود. خروجی مدل در Gold ذخیره و برای نقطه‌ی تماس بعدی منتشر می‌شود. فروش و پشتیبانی جدا aggregate و روی customer category مشترک drill across می‌شوند؛ انتشار intraday در reconciliation شبانه اصلاح می‌شود.
+> **In practice:** در reference stack، جدول Gold تعامل مشتری و customer dimension تاریخ‌دار با durable key ساخته می‌شود؛ دو منبع روی token رمزشده‌ی شناسه‌ی ملی یا تلفن match می‌شوند، که فقط با canonical form یکسان برابر درمی‌آید. خروجی مدل در Gold ذخیره و برای نقطه‌ی تماس بعدی منتشر می‌شود. فروش و پشتیبانی جدا aggregate و روی customer category مشترک drill across می‌شوند؛ انتشار intraday در reconciliation شبانه اصلاح می‌شود.
 >
 > **Your turn:** تحلیل‌گر برای فروش و تماس پشتیبانی هر مشتری، هر دو fact را هم‌زمان به customer وصل و مبلغ فروش را چند برابر واقعیت می‌بیند. علت و اصلاح چیست؟
 >

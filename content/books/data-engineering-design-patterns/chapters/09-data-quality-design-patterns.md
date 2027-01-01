@@ -84,7 +84,7 @@ flowchart LR
 | پیامد | رفتار |
 |---|---|
 | **شکست** | pipeline را متوقف کنید |
-| **فرستادن داده** | ردیف‌های معتبر را ارتقا بدهید و نامعتبرها را جدا ذخیره کنید؛ مثل Dead-Letter، ولی از کنترل‌های صریح می‌آید و نه خطای زمان اجرا |
+| **data dispatching** | ردیف‌های معتبر را ارتقا بدهید و نامعتبرها را جدا ذخیره کنید؛ مثل Dead-Letter، ولی از کنترل‌های صریح می‌آید و نه خطای زمان اجرا |
 | **audit نابازدارنده** | باز هم منتشر کنید، با یک خلاصه‌ی داده از مسئله‌ها، تا consumerها خودشان اعتماد را بسنجند |
 
 در **streaming** (شکل ۹-۲)، یا **پنجره‌محور است**، یعنی audit پنجره‌های زمان پردازش داخل job، یا **staging‌محور**، یعنی نوشتن در staging و بعد یک job audit جدا که ارتقا می‌دهد. audit ورودی معمولاً از بین می‌رود، باز هم به‌خاطر قاعده‌ی جامع بودن (p. 277).
@@ -124,11 +124,11 @@ flowchart LR
 
 در Delta، `visit_id STRING NOT NULL` و `event_time TIMESTAMP NOT NULL` به‌علاوه‌ی `CHECK (event_time < NOW() + INTERVAL "1 SECOND")`؛ نقض‌ها خطای `DELTA_VIOLATE_CONSTRAINT_WITH_VALUES` یا `DELTA_NOT_NULL_CONSTRAINT_VIOLATED` می‌دهند و هیچ چیزی از آن تراکنش نوشته نمی‌شود. با Protobuf و **protovalidate**: برای `visit_id` مقدار `min_len = 5`، برای `event_time` قید `lt_now`، فیلدهای الزامی، و یک قاعده‌ی CEL که `page` نباید به `html` تمام شود؛ متد `validate(…)` خطای `ValidationError: invalid Visit` می‌دهد.
 
-> **In practice:** data-quality gateهایی که بین لایه‌ها برنامه‌ریزی شده‌اند همان Audit-Write-Audit-Publish‌اند.
+> **In practice:** testهای dbt کنار هر مدل و بررسی freshness پیش از build، بخش audit در stack ما هستند؛ gate کامل پیش از Silver هنوز قدم بعدی است.
 >
-> **Your turn:** چک uniqueness روی Silver بعد از publish اجرا می‌شود و داشبوردها نیم ساعت عدد دوبل نشان می‌دهند. ترتیب درست چیست؟
+> **Your turn:** test uniqueness یک مدل Silver در `dbt build` fail می‌شود. چه چیزی متوقف می‌شود، چه چیزی نه، و ترتیب کامل AWAP چیست؟
 >
-> *Answer:* در جدول staging بنویسید، audit کنید و فقط اگر قبول شد با `EXCHANGE TABLES` یا `REPLACE PARTITION` publish کنید؛ consumer هیچ‌وقت داده‌ی audit‌نشده نمی‌بیند (pp. 274–281).
+> *Answer:* مدل‌هایی که روی آن ساخته می‌شوند اجرا نمی‌شوند، ولی خود همان مدل پیش از test نوشته شده و کسی که مستقیم از آن می‌خواند داده‌ی بد می‌بیند. در AWAP اول در جدول staging بنویسید، audit کنید و فقط اگر قبول شد با `EXCHANGE TABLES` یا `REPLACE PARTITION` منتشر کنید (pp. 274–281).
 
 ### schema compatibility
 
@@ -174,7 +174,7 @@ flowchart LR
 
 ##### پیامدها (p. 288)
 
-**سرریز تعامل**، یعنی تأمین‌کننده‌ها با جدید‌ترین نسخه اعتبارسنجی می‌کنند؛ **تکامل سخت‌تر**، یعنی یک تغییر نام می‌تواند بشود «فیلد تازه اضافه کن و قدیمی را منسوخ اعلام کن»، یعنی همان Schema Migrator.
+**سربار تعامل**، یعنی تأمین‌کننده‌ها با جدید‌ترین نسخه اعتبارسنجی می‌کنند؛ **تکامل سخت‌تر**، یعنی یک تغییر نام می‌تواند بشود «فیلد تازه اضافه کن و قدیمی را منسوخ اعلام کن»، یعنی همان Schema Migrator.
 
 ##### نمونه‌ها (pp. 288–290)
 
@@ -210,7 +210,7 @@ flowchart LR
 
 یک consumer `INSERT INTO dedp.connected_users_visits SELECT … from_page FROM dedp.visits …` را اجرا می‌کند؛ و `ALTER TABLE dedp.visits RENAME COLUMN from_page TO referral` با `ERROR: column "from_page" does not exist` می‌شکندش. در عوض `ALTER TABLE dedp.visits ADD COLUMN referral …` و بعد از سازگار شدن consumerها `from_page` را بیندازید. تغییر نام در Protobuf روی سیم امن است، چون فقط tagها encode می‌شوند، ولی تغییر نوع ممکن است نباشد (p. 293).
 
-> **In practice:** schema منبع‌ها را تیم‌های دیگر عوض می‌کنند؛ schema drift یکی از چک‌های برنامه‌ریزی‌شده‌ی stack است.
+> **In practice:** schema منبع‌ها را تیم‌های دیگر عوض می‌کنند؛ data contract نوشته‌شده با صاحبان منبع هنوز قدم بعدی stack است.
 >
 > **Your turn:** تیم منبع A نوع ستون `status` را از عدد به متن عوض کرده است. loader با dlt چه می‌کند و چه باید بکند؟
 >
@@ -282,7 +282,7 @@ flowchart LR
 | قاعده‌ها کجا می‌نشینند | در کد pipeline خودتان | در دیتابیس یا فرمت |
 | انعطاف | هر منطقی | محدود به قیدهای پشتیبانی‌شده |
 | خبر دادن خطا | همه‌ی خطاها یک‌جا، اگر این‌طور کدش کنید | اغلب اولین خطا، همه‌یا‌هیچ |
-| پیامدها | شکست، فرستادن، یادداشت | رد کردن |
+| پیامدها | شکست، dispatching، یادداشت | رد کردن |
 
 | | Offline Observer | Online Observer |
 |---|---|---|
@@ -297,7 +297,7 @@ flowchart LR
 
 ## پیوندها
 
-- **فصل‌های مرتبط:** [فصل ۳: مدیریت خطا](03-error-management-design-patterns.md) که Dead-Letter را در برابر فرستادن داده دارد، [فصل ۵: ارزش داده](05-data-value-design-patterns.md) که Stateful Sessionizer را دارد، [فصل ۶: جریان داده](06-data-flow-design-patterns.md) که Parallel Split و Local Sequencer را دارد، [فصل ۸: ذخیره‌سازی داده](08-data-storage-design-patterns.md) که Normalizer و قیدهای یکپارچگی را دارد، و [فصل ۱۰: observability داده](10-data-observability-design-patterns.md) که Fine-Grained Tracker و Flow Interruption Detector را دارد.
+- **فصل‌های مرتبط:** [فصل ۳: مدیریت خطا](03-error-management-design-patterns.md) که Dead-Letter را در برابر data dispatching دارد، [فصل ۵: ارزش داده](05-data-value-design-patterns.md) که Stateful Sessionizer را دارد، [فصل ۶: جریان داده](06-data-flow-design-patterns.md) که Parallel Split و Local Sequencer را دارد، [فصل ۸: ذخیره‌سازی داده](08-data-storage-design-patterns.md) که Normalizer و قیدهای یکپارچگی را دارد، و [فصل ۱۰: observability داده](10-data-observability-design-patterns.md) که Fine-Grained Tracker و Flow Interruption Detector را دارد.
 
 ## خودتان را بسنجید
 
@@ -309,10 +309,10 @@ flowchart LR
 
 2. **بعضی ردیف‌ها در audit خروجی شکست می‌خورند ولی بیشترشان معتبرند. کدام پیامد، معتبرها را منتشر می‌کند؟**
    - [ ] شکست دادن pipeline
-   - [x] فرستادن داده
-   - [ ] مفهوم audit نابازدارنده
+   - [x] روش data dispatching
+   - [ ] روش audit نابازدارنده
 
-   *Answer:* فرستادن داده ردیف‌های معتبر را ارتقا می‌دهد و نامعتبرها را کنار می‌گذارد؛ audit نابازدارنده همه چیز را با یک یادداشت منتشر می‌کند (p. 276).
+   *Answer:* روش data dispatching ردیف‌های معتبر را ارتقا می‌دهد و نامعتبرها را کنار می‌گذارد؛ audit نابازدارنده همه چیز را با یک یادداشت منتشر می‌کند (p. 276).
 
 3. **دسته‌ای از یک تأمین‌کننده سه ردیف نامعتبر با مسئله‌های مختلف دارد. چرا اصلاحشان با دیتابیسی قید‌دار می‌تواند چند رفت‌و‌برگشت ببرد؟**
 

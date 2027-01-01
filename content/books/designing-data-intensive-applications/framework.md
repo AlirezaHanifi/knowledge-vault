@@ -161,16 +161,16 @@ flowchart TD
 
 | پرسش | اول بخوانید | بعد |
 |---|---|---|
-| کدام دیتابیس برای این بار؟ | [۳](chapters/03-data-models-and-query-languages.md)، [۴](chapters/04-storage-and-retrieval.md) | [۱](chapters/01-trade-offs-in-data-systems-architecture.md) |
-| سرویس کند است ولی میانگین خوب است | [۲](chapters/02-defining-nonfunctional-requirements.md) | [۴](chapters/04-storage-and-retrieval.md) |
-| تغییر schema بدون downtime | [۵](chapters/05-encoding-and-evolution.md) | [۱۲](chapters/12-stream-processing.md) |
-| داده بین replicaها فرق دارد | [۶](chapters/06-replication.md) | [۱۰](chapters/10-consistency-and-consensus.md) |
-| یک shard داغ است | [۷](chapters/07-sharding.md) | [۲](chapters/02-defining-nonfunctional-requirements.md) |
-| دو نوشتن هم‌زمان هم را خراب می‌کنند | [۸](chapters/08-transactions.md) | [۱۰](chapters/10-consistency-and-consensus.md) |
-| بعد از failover دو leader داریم | [۹](chapters/09-the-trouble-with-distributed-systems.md) | [۱۰](chapters/10-consistency-and-consensus.md) |
-| چند سیستم را چطور هم‌گام نگه داریم؟ | [۱۲](chapters/12-stream-processing.md) | [۱۳](chapters/13-a-philosophy-of-streaming-systems.md) |
-| backfill یا اجرای دوباره‌ی pipeline | [۱۱](chapters/11-batch-processing.md) | [۱۳](chapters/13-a-philosophy-of-streaming-systems.md) |
-| آیا باید این داده را جمع کنیم؟ | [۱۴](chapters/14-doing-the-right-thing.md) | [۱](chapters/01-trade-offs-in-data-systems-architecture.md) |
+| کدام دیتابیس برای این بار؟ | [۳](chapters/03-data-models-and-query-languages.md#کدام-مدل-را-کی-به-کار-ببریم-pp-8084)، [۴](chapters/04-storage-and-retrieval.md#ذخیرهسازی-و-indexing-برای-oltp) | [۱](chapters/01-trade-offs-in-data-systems-architecture.md) |
+| سرویس کند است ولی میانگین خوب است | [۲](chapters/02-defining-nonfunctional-requirements.md#میانگین-میانه-و-percentileها-pp-4041) | [۴](chapters/04-storage-and-retrieval.md) |
+| تغییر schema بدون downtime | [۵](chapters/05-encoding-and-evolution.md#قالبهای-encoding-داده) | [۱۲](chapters/12-stream-processing.md) |
+| داده بین replicaها فرق دارد | [۶](chapters/06-replication.md#مشکلهای-replication-lag) | [۱۰](chapters/10-consistency-and-consensus.md#مفهوم-linearizability) |
+| یک shard داغ است | [۷](chapters/07-sharding.md#بارهای-نامتوازن-و-کم-کردن-hot-spot-pp-263264) | [۲](chapters/02-defining-nonfunctional-requirements.md) |
+| دو نوشتن هم‌زمان هم را خراب می‌کنند | [۸](chapters/08-transactions.md#جلوگیری-از-lost-update-pp-299303) | [۱۰](chapters/10-consistency-and-consensus.md) |
+| بعد از failover دو leader داریم | [۹](chapters/09-the-trouble-with-distributed-systems.md#قفل-و-lease-توزیعشده-pp-373377) | [۱۰](chapters/10-consistency-and-consensus.md#مفهوم-consensus-در-عمل-pp-433437) |
+| چند سیستم را چطور هم‌گام نگه داریم؟ | [۱۲](chapters/12-stream-processing.md#نگه-داشتن-سیستمها-در-sync-pp-501502) | [۱۳](chapters/13-a-philosophy-of-streaming-systems.md) |
+| backfill یا اجرای دوباره‌ی pipeline | [۱۱](chapters/11-batch-processing.md) | [۱۳](chapters/13-a-philosophy-of-streaming-systems.md#استدلال-end-to-end-برای-دیتابیسها-pp-562566) |
+| آیا باید این داده را جمع کنیم؟ | [۱۴](chapters/14-doing-the-right-thing.md) | [۱](chapters/01-trade-offs-in-data-systems-architecture.md#سیستمهای-داده-قانون-و-جامعه) |
 
 ## دام‌ها
 
@@ -193,19 +193,20 @@ flowchart TD
 
 | بخش stack | اصل | فصل‌ها | یادآوری |
 |---|---|---|---|
-| loader با dlt و cursor روی `update_date` | ۲، ۶ | [۵](chapters/05-encoding-and-evolution.md)، [۱۱](chapters/11-batch-processing.md)، [۱۲](chapters/12-stream-processing.md) | cursor یعنی CDC فقیرانه؛ حذف‌ها را نمی‌بیند و اجرای دوباره باید idempotent باشد |
-| ClickHouse با MergeTree | ۳ | [۴](chapters/04-storage-and-retrieval.md) | همان ایده‌ی LSM و ذخیره‌سازی ستونی؛ partهای کوچک زیاد یعنی write amplification |
-| دو replica با Keeper | ۴، ۵ | [۶](chapters/06-replication.md)، [۹](chapters/09-the-trouble-with-distributed-systems.md)، [۱۰](chapters/10-consistency-and-consensus.md) | Keeper همان consensus است؛ replica کهنه ممکن است داده‌ی قدیمی بدهد |
-| لایه‌های Bronze و Silver و Gold | ۲ | [۱](chapters/01-trade-offs-in-data-systems-architecture.md)، [۱۱](chapters/11-batch-processing.md)، [۱۳](chapters/13-a-philosophy-of-streaming-systems.md) | Bronze منبع حقیقت است؛ Silver و Gold مشتق‌اند و باید دوباره‌ساختنی بمانند |
-| Airflow و retry | ۴، ۶ | [۸](chapters/08-transactions.md)، [۱۱](chapters/11-batch-processing.md) | retry فقط با نوشتن idempotent امن است |
-| Prometheus و Grafana | ۱ | [۲](chapters/02-defining-nonfunctional-requirements.md) | latency را با percentile بسنجید، نه میانگین |
-| hash کردن PII و Authentik | ۶ | [۱۴](chapters/14-doing-the-right-thing.md) | کمینه‌سازی داده و دسترسی در یک جا |
+| loader با dlt و cursor روی `update_date` | ۲، ۶ | [۵](chapters/05-encoding-and-evolution.md)، [۱۱](chapters/11-batch-processing.md)، [۱۲](chapters/12-stream-processing.md#مفهوم-change-data-capture-pp-503508) | cursor یعنی CDC فقیرانه؛ حذف‌ها را نمی‌بیند و اجرای دوباره باید idempotent باشد |
+| ClickHouse با MergeTree | ۳ | [۴](chapters/04-storage-and-retrieval.md#ذخیرهسازی-column-oriented-pp-136142) | همان ایده‌ی LSM و ذخیره‌سازی ستونی؛ partهای کوچک زیاد یعنی write amplification |
+| دو replica با Keeper | ۴، ۵ | [۶](chapters/06-replication.md#مشکلهای-replication-lag)، [۹](chapters/09-the-trouble-with-distributed-systems.md)، [۱۰](chapters/10-consistency-and-consensus.md#مفهوم-consensus-در-عمل-pp-433437) | Keeper همان consensus است؛ replica کهنه ممکن است داده‌ی قدیمی بدهد |
+| لایه‌های Bronze و Silver و Gold | ۲ | [۱](chapters/01-trade-offs-in-data-systems-architecture.md#مفهوم-system-of-record-و-derived-data-pp-1012)، [۱۱](chapters/11-batch-processing.md)، [۱۳](chapters/13-a-philosophy-of-streaming-systems.md#استدلال-دربارهی-dataflowها-pp-541544) | منبع حقیقت دیتابیس‌های منبع‌اند؛ هر سه لایه مشتق‌اند و Silver و Gold باید از Bronze دوباره‌ساختنی بمانند |
+| مدل‌ها و testهای dbt | ۲، ۶ | [۱۱](chapters/11-batch-processing.md#مفهوم-orchestration-توزیعشدهی-jobها-pp-461466)، [۱۳](chapters/13-a-philosophy-of-streaming-systems.md#مفهوم-timeliness-و-integrity-pp-571575) | هر مدل مشتق‌سازی است؛ test شکست‌خورده مدل‌های روی آن را متوقف می‌کند |
+| Airflow و retry | ۴، ۶ | [۸](chapters/08-transactions.md#بازگشت-به-پردازش-exactly-once-پیامها-pp-334335)، [۱۱](chapters/11-batch-processing.md#مفهوم-orchestration-توزیعشدهی-jobها-pp-461466) | retry فقط با نوشتن idempotent امن است |
+| Prometheus و Grafana | ۱ | [۲](chapters/02-defining-nonfunctional-requirements.md#استفاده-از-متریکهای-response-time-pp-4142) | latency را با percentile بسنجید، نه میانگین |
+| مفهوم deterministic encryption برای PII و Authentik | ۶ | [۱۴](chapters/14-doing-the-right-thing.md#حریم-خصوصی-و-ردیابی) | داده‌ی encryptشده هنوز شخصی است؛ کمینه‌سازی داده و کنترل دسترسی لازم می‌ماند |
 
 > **In practice:** سه اصل «منبع حقیقت»، «خرابی بخشی از طراحی» و «درستی سرتاسری» در یک backfill به هم می‌رسند.
 >
 > **Your turn:** باید شش ماه داده‌ی یک جدول Silver را دوباره بسازید، در حالی که loader هر ساعت داده‌ی تازه می‌آورد. ترتیب کار چیست؟
 >
-> *Answer:* از Bronze بخوانید، چون منبع حقیقت است ([۱](chapters/01-trade-offs-in-data-systems-architecture.md))؛ هر partition را جدا و idempotent بنویسید تا retry امن باشد ([۸](chapters/08-transactions.md)، [۱۱](chapters/11-batch-processing.md))؛ نسخه‌ی تازه را کنار نسخه‌ی قدیم بسازید و با یک جابه‌جایی اتمی عوض کنید؛ و در آخر شمارش و جمع را سرتاسری با منبع مقایسه کنید ([۱۳](chapters/13-a-philosophy-of-streaming-systems.md)).
+> *Answer:* از Bronze بخوانید تا روی منبع، که system of record است، بار تازه نگذارید ([۱](chapters/01-trade-offs-in-data-systems-architecture.md#مفهوم-system-of-record-و-derived-data-pp-1012))؛ بیشتر جدول‌های Bronze فقط آخرین نسخه را دارند، پس تاریخچه‌ای که نگه نداشته‌اید برنمی‌گردد. هر ماه را کامل در جدول staging بسازید، بررسی کنید و با `REPLACE PARTITION` یک‌جا عوض کنید تا retry امن باشد ([۸](chapters/08-transactions.md#سطحهای-ضعیف-isolation)، [۱۱](chapters/11-batch-processing.md))؛ برای ماه جاری نگذارید اجرای روزانه‌ی dbt هم‌زمان بنویسد، وگرنه swap نوشته‌هایش را از بین می‌برد؛ و در آخر شمارش و جمع را سرتاسری با منبع مقایسه کنید ([۱۳](chapters/13-a-philosophy-of-streaming-systems.md)).
 
 ## نقشه‌ی فصل‌ها
 

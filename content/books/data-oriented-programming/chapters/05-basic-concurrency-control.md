@@ -38,7 +38,7 @@ lang: fa
 
 - ۵.۱ optimistic concurrency control — ص. ۹۲
 - ۵.۲ reconciliation میان mutationهای concurrent — ص. ۹۴
-- ۵.۳ تحویل بردن مجموعه‌ها — ص. ۹۷
+- ۵.۳ عمل reduce روی مجموعه‌ها — ص. ۹۷
 - ۵.۴ تفاوت ساختاری — ص. ۹۹
 - ۵.۵ پیاده کردن الگوریتم reconciliation — ص. ۱۰۶
 - خلاصه — ص. ۱۰۸
@@ -58,7 +58,7 @@ lang: fa
 
 ![نمودار فعالیت: فازی حساب state سیستم را می‌گیرد و version پسین را حساب می‌کند؛ فاز commit وقتی mutation concurrency نبوده یک‌راست state را به‌روز می‌کند، وگرنه سر ناسازی abort می‌کند یا reconciliation می‌دهد و بعد به‌روز](../figures/05-01.png)
 
-*Figure 5.1 (p. 94): تنها فاز commit لازم است از mutationهای دیگر خبر داشته باشد؛ و فاز حساب تابعی سرراست از state گرفته‌شده است.*
+*Figure 5.1 (p. 94): تنها فاز commit لازم است از mutationهای دیگر خبر داشته باشد؛ و فاز حساب تابعی pure از state گرفته‌شده است.*
 
 > **In practice:** دو merge request که یک فایل config را عوض می‌کنند همان mutationهای concurrent کتاب‌اند و GitLab با rebase آن‌ها را reconcile می‌کند.
 >
@@ -104,7 +104,7 @@ lang: fa
 >
 > *Answer:* تفاوت را drift می‌بیند و state را به آنچه git می‌گوید برمی‌گرداند. reconciliation در کتاب سه‌طرفه است، با نسخه‌ی پایه، و این‌جا git منبع حقیقت است؛ تغییر دستی باید از راه merge request بیاید (pp. 94–97).
 
-### ۵.۳ تحویل بردن مجموعه‌ها
+### ۵.۳ عمل reduce روی مجموعه‌ها
 
 آن diff از `_.reduce` کار می‌کشد، که مجموعه‌ای و تابعی دوآرگومانی `f` و مقداری آغازین می‌گیرد. از مقدار آغازین آغاز می‌کند و خروجی را برای هر عضوی با `f(result, x)` به‌روز (p. 97). تئو عبارت `reduce([1, 2, 3], +, 0)` را به `f(f(f(0, 1), 2), 3)` باز می‌کند (شکل ۵.۵، ص. ۹۸) و `reduce` خودش را به‌شکل حلقه‌ای می‌نویسد (listing ۵.۲).
 
@@ -126,14 +126,14 @@ lang: fa
 پیاده‌سازی جو حدود ۳۰ خط است، «بازگشتی درون یک reduce» (listing ۵.۴، صص. ۱۰۰–۱۰۱):
 
 - تابع `diff(a, b)` وقتی هر دو مجموعه باشند به `diffObjects` بازگشت می‌کند. وگرنه اگر مقدارها فرق داشتند `b` را برمی‌گرداند، یا نشانه‌ی `"no-diff"` را.
-- تابع `diffObjects(a, b)` وقتی `a == b` باشد همان‌جا شیء یا آرایه‌ای تهی برمی‌گرداند. وگرنه روی اجتماع کلیدها تحویل می‌برد و تنها diffهای فرزند ناتهی را نگه می‌دارد.
+- تابع `diffObjects(a, b)` وقتی `a == b` باشد همان‌جا شیء یا آرایه‌ای تهی برمی‌گرداند. وگرنه روی اجتماع کلیدها reduce می‌کند و تنها diffهای فرزند ناتهی را نگه می‌دارد.
 
 **چرا تند است** (p. 102): به‌طور کلی هر diffی به هر برگی از هر دو map سر می‌زند. ولی دو versionی که با شریک شدن ساختاری از همان یک map ساخته شده‌اند بیشتر nodeها را شریکند، پس `diffObjects` معمولاً همان‌جا برمی‌گردد چون `data1` و `data2` همان یک ارجاعند.
 
 تئو آن را روی کتابخانه‌ای ناچیز با تنها *Watchmen* می‌آزماید (listing ۵.۶، ص. ۱۰۲). دو mutation بی‌ناسازی دارد (listing ۵.۷، ص. ۱۰۳):
 
-- مفهوم version **`next`** سال نشر را روی ۱۹۸۶ می‌گذارد.
-- مفهوم version **`current`** عنوان را روی «The Watchmen» و نام دیو گیبونز را روی «David Chester Gibbons» می‌گذارد.
+- مقدار **`next`** سال نشر را روی ۱۹۸۶ می‌گذارد.
+- مقدار **`current`** عنوان را روی «The Watchmen» و نام دیو گیبونز را روی «David Chester Gibbons» می‌گذارد.
 
 **مسیرهای خبر** از diffهایشان (listingهای ۵.۱۰ تا ۵.۱۲، صص. ۱۰۴–۱۰۵) جدا از همند، پس ناسازی نیست. تابع `havePathInCommon` می‌سنجد که `_.intersection` دو فهرست مسیر تهی است یا نه (listing ۵.۱۳)، و آن وصله یک `_.merge(current, diff(previous, next))` بازگشتی است (listing ۵.۱۴، صص. ۱۰۵–۱۰۶).
 
@@ -173,25 +173,25 @@ lang: fa
 ## پیوندها
 
 - **پیشین:** [۴. مدیریت state](04-state-management.md) همان فازهای حساب و commit را ساخت که این فصل گسترششان می‌دهد.
-- **مفهوم thread safety:** [۸. کنترل پیشرفته‌ی concurrency](08-advanced-concurrency-control.md) آن سنجش-بعد-سپردن را با compare-and-swap اتمی جانشین می‌کند.
-- **مفهوم diff کارآمد شریک شدن می‌خواهد:** [۹. ساختارهای داده‌ی persistent](09-persistent-data-structures.md).
+- **رفتن به سوی thread safety:** [۸. کنترل پیشرفته‌ی concurrency](08-advanced-concurrency-control.md) آن سنجش-بعد-سپردن را با compare-and-swap اتمی جانشین می‌کند.
+- **برای diff کارآمد، شریک شدن لازم است:** [۹. ساختارهای داده‌ی persistent](09-persistent-data-structures.md).
 - **Run it:** [three-way merge به Python](../lab/05-three-way-merge/README.md) — listingهای ۵.۶ تا ۵.۱۶ را replay می‌کند، آن شرط برگشته و دام همانندی آرایه را نشان می‌دهد، و abortها را می‌شمارد وقتی mutationها روی فیلدهای کم‌تری جمع می‌شوند.
 
 ## خودتان را بسنجید
 
-1. **«به‌جای اجازه، بخشش خواستن» این‌جا چه معنا دارد؟**
+1. **در optimistic concurrency control، «به‌جای اجازه، بخشش خواستن» چه معنا دارد؟**
 
    *Answer:* همه‌ی mutationها پیش از حساب کردن قفل نمی‌گیرند. فاز حساب چنان اجرا می‌شود که گویی تنهاست، و فاز commit با mutationهای concurrent reconciliation می‌دهد، یا اگر ناساز بودند abort می‌کند (p. 93).
 
 2. **سه version موجود سر commit را نام ببرید، و بگویید `current` کِی از `previous` فرق دارد.**
 
-   *Answer:* مفهوم version `previous` پایه‌ی حساب است، `current` همان state سر commit، و `next` خروجی حساب. مقدار `current` وقتی از `previous` فرق دارد که mutationهای دیگری concurrent commit کرده باشند (p. 95).
+   *Answer:* مقدار `previous` پایه‌ی حساب است، `current` همان state سر commit، و `next` خروجی حساب. مقدار `current` وقتی از `previous` فرق دارد که mutationهای دیگری concurrent commit کرده باشند (p. 95).
 
 3. **آن commit کِی تند پیش می‌رود، کِی درهم می‌آمیزد و کِی abort می‌کند؟**
 
    *Answer:* اگر `current` همان `previous` باشد تند پیش می‌رود. وگرنه اگر diff(previous, current) و diff(previous, next) هیچ مسیر خبری را شریک نبودند درهم می‌آمیزد، و اگر بودند abort (pp. 95–96).
 
-4. **چرا سنجیدن `current == previous` با ارجاع این‌جا درست است؟**
+4. **وقتی داده immutable است، چرا سنجیدن `current == previous` با ارجاع درست است؟**
 
    *Answer:* داده immutable است، پس همان ارجاع یعنی همان داده، و آن سنجش فوق‌تند است (p. 107).
 
@@ -199,11 +199,11 @@ lang: fa
 
    *Answer:* همه‌ی versionهایی که با شریک شدن ساختاری از همان یک map ساخته شده‌اند بیشتر nodeها را شریکند، پس `diffObjects` معمولاً همان‌جا برمی‌گردد چون هر دو آرگومانش همان یک شیءاند (p. 102).
 
-6. **آن diff این فصل چه را نمی‌تواند بگوید؟**
+6. **تابع `diff` ساختاری ساده‌ی کتاب DOP کدام تغییر را نمی‌تواند بگوید؟**
 
    *Answer:* برداشتن فیلدها یا عضوهای آرایه؛ تنها جانشینی و افزودن پشتیبانی می‌شوند (pp. 99–100).
 
-7. **چرا `SystemConsistency` این فصل thread-safe نیست، و کِی اشکالی ندارد؟**
+7. **چرا سنجش-و-سپس-سپردن در `SystemConsistency` کتاب DOP به‌خودی‌خود thread-safe نیست، و کِی اشکالی ندارد؟**
 
    *Answer:* عوض شدن زمینه میان سنجیدن state و به‌روز کردنش می‌تواند بگذارد mutationی تغییرهای mutationی دیگر را از رو بنویسد. در JavaScript single-threaded با حلقه‌ی رویدادش اشکالی ندارد؛ و فصل ۸ آن را برای محیط‌های multi-threaded درست می‌کند (p. 108).
 

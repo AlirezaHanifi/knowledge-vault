@@ -115,7 +115,7 @@ flowchart TD
 
 - **پیش از عوض کردن، log کنید**؛ steal به undo نیاز دارد و no-force به redo ([۵](chapters/05-transaction-processing-and-recovery.md)).
 - **انباره‌ی in-memory با log و snapshot روی دیسک پایا می‌ماند** ([۱](chapters/01-introduction-and-overview.md)).
-- **همین ایده در بخش دو برمی‌گردد**: پخش اتمی با consensus هم‌ارز است و log تکثیرشده هسته‌ی Raft و ZAB است ([۱۴](chapters/14-consensus.md)).
+- **همین ایده در بخش دو برمی‌گردد**: پخش اتمی با consensus هم‌ارز است و log replicate‌شده هسته‌ی Raft و ZAB است ([۱۴](chapters/14-consensus.md)).
 
 ### اصل ۴: تشخیص شکست همیشه حدس است
 
@@ -140,7 +140,7 @@ flowchart TD
 ```
 
 - **حرف C و A در CAP نه C در ACID‌اند و نه availability روزمره** ([۱۱](chapters/11-replication-and-consistency.md)).
-- **شرط R + W > N هم‌پوشانی را تضمین می‌کند** و CRDT با merge جابه‌جاپذیر هم‌گرا می‌شود ([۱۱](chapters/11-replication-and-consistency.md)).
+- **شرط R + W > N هم‌پوشانی را تضمین می‌کند** و CRDT با merge commutative هم‌گرا می‌شود ([۱۱](chapters/11-replication-and-consistency.md)).
 - **عمل read repair فقط آنچه خوانده می‌شود را درست می‌کند**؛ درخت Merkle واگرایی را محلی می‌کند ([۱۲](chapters/12-anti-entropy-and-dissemination.md)).
 
 ### اصل ۶: توافق یعنی ایمنی همیشه، پیشرفت گاهی
@@ -154,7 +154,7 @@ flowchart TD
 
 - **روش 2PC سر شکست coordinator بند می‌آید** ([۱۳](chapters/13-distributed-transactions.md)).
 - **قضیه‌ی FLP consensus تضمین‌شده در زمان bounded را رد می‌کند**، پس الگوریتم‌ها ایمنی را همیشه و پیشرفت را با فرض زمان‌بندی تضمین می‌کنند ([۱۴](chapters/14-consensus.md)).
-- **الگوریتم Paxos زیر هر تعداد شکست ایمن است و با f شکست از 2f + 1 زنده** ([۱۴](chapters/14-consensus.md)).
+- **الگوریتم Paxos زیر هر تعداد شکست ایمن است و با f شکست از 2f + 1 همچنان liveness دارد** ([۱۴](chapters/14-consensus.md)).
 
 ## از پرسش به فصل
 
@@ -196,16 +196,16 @@ flowchart TD
 | ClickHouse با MergeTree | ۲ | [۷](chapters/07-log-structured-storage.md) | partهای immutable و merge پس‌زمینه همان ایده‌ی LSM است؛ insertهای ریز partهای زیاد می‌سازند |
 | کلید مرتب‌سازی و sparse index | ۱ | [۲](chapters/02-b-tree-basics.md)، [۴](chapters/04-implementing-b-trees.md) | سرعت خواندن از پریدن از granuleها می‌آید، نه از مقایسه |
 | فایل‌های Parquet در staging | ۱، ۲ | [۱](chapters/01-introduction-and-overview.md)، [۳](chapters/03-file-formats.md) | چیدمان ستونی و checksum در سطح صفحه |
-| دو replica با ClickHouse Keeper | ۵، ۶ | [۱۱](chapters/11-replication-and-consistency.md)، [۱۴](chapters/14-consensus.md) | Keeper همان consensus است؛ با دو ماشین Keeper شکست یکی همه را می‌ایستاند |
+| دو replica با ClickHouse Keeper | ۵، ۶ | [۱۱](chapters/11-replication-and-consistency.md)، [۱۴](chapters/14-consensus.md) | Keeper همان consensus است؛ برای همین کنار دو replica عضو سومی فقط برای هماهنگی هست، چون از دو عضو با شکست یکی اکثریتی نمی‌ماند |
 | controllerهای Kubernetes | ۴ | [۹](chapters/09-failure-detection.md)، [۱۰](chapters/10-leader-election.md) | Lease یعنی leader با مهلت؛ fencing را فراموش نکنید |
 | liveness و readiness probe | ۴ | [۹](chapters/09-failure-detection.md) | probe کند را با مرده یکی نگیرید |
 | Prometheus و Grafana | ۴ | [۹](chapters/09-failure-detection.md) | هشدار بر پایه‌ی چند نمونه، نه یک timeout |
 
 > **In practice:** سه اصل «تغییر در جا یا immutable»، «log پیش از تغییر» و «توافق» در یک insert ساده‌ی ClickHouse به هم می‌رسند.
 >
-> **Your turn:** loader هر ثانیه چند ردیف در یک جدول replicated insert می‌کند و بعد از چند ساعت خطای «too many parts» می‌آید. چه اتفاقی افتاده و چه می‌کنید؟
+> **Your turn:** یک job کوچک هر ثانیه چند ردیف در یک جدول Replicated insert می‌کند و بعد از چند ساعت خطای «too many parts» می‌آید. چه اتفاقی افتاده و چه می‌کنید؟
 >
-> *Answer:* هر insert یک part immutable تازه می‌سازد و merge پس‌زمینه عقب می‌ماند، همان فشار compaction در LSM ([۷](chapters/07-log-structured-storage.md))؛ هر part تازه هم باید در log مشترک Keeper ثبت شود، پس هزینه‌ی توافق هم بالا می‌رود ([۱۴](chapters/14-consensus.md)). insertها را دسته‌ای کنید، مثلاً در staging جمع کنید و چند دقیقه یک بار بنویسید.
+> *Answer:* هر insert یک part immutable تازه می‌سازد و merge پس‌زمینه عقب می‌ماند، همان فشار compaction در LSM ([۷](chapters/07-log-structured-storage.md))؛ هر part تازه هم باید در log مشترک Keeper ثبت شود، پس هزینه‌ی توافق هم بالا می‌رود ([۱۴](chapters/14-consensus.md)). insertها را دسته‌ای کنید، مثلاً مثل loader اول فایل staging بسازید و یک‌جا با `INSERT … SELECT` بنویسید.
 
 ## نقشه‌ی فصل‌ها
 

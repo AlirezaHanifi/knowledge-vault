@@ -41,7 +41,7 @@
   <ul class="notice-list">
     <li><strong>با lens قالب و schema:</strong> schema در loader همراه داده می‌شود و تا Gold می‌ماند؛ دو سر pipeline، یعنی خروجی‌های notebook و پاسخ JSON، جایی‌اند که خواننده باید type را حدس بزند.</li>
     <li><strong>با lens سازگاری:</strong> پرخطرترین تغییرها در دو مرز سازمانی‌اند: تیم منبع که بدون خبر schema را عوض می‌کند، و clientهایی که هم‌زمان با API به‌روز نمی‌شوند.</li>
-    <li><strong>با lens تکرار با retry:</strong> loader تنها جایی است که retry کار را تکرار می‌کند؛ Silver با dedup آن را خنثی می‌کند، پس امنیت کل pipeline به یک مرحله‌ی بعدی وابسته است.</li>
+    <li><strong>با lens تکرار با retry:</strong> loader تنها جایی است که retry کار را تکرار می‌کند؛ staging viewهای dbt با dedup آن را خنثی می‌کنند، پس امنیت کل pipeline به یک مرحله‌ی بعدی وابسته است.</li>
   </ul>
 
     <h2>فهمتان را بسنجید</h2>
@@ -105,7 +105,7 @@
         bronze: { tag: "ستون nullable تازه", level: 1, pages: "ص. ۱۷۹", slide: "جریان-داده-از-طریق-دیتابیس",
           text: "اضافه کردن ستون nullable سازگار backward است: ردیف‌های قدیم null می‌گیرند و هیچ چیز بازنویسی نمی‌شود." },
         silver: { tag: "خواندن هر دو شکل", level: 2, pages: "ص. ۱۷۹", slide: "جریان-داده-از-طریق-دیتابیس",
-          text: "کوئری Silver باید هم ردیف‌های قدیم و هم ردیف‌های جدید Bronze را بفهمد؛ migration تنبل در زمان خواندن." },
+          text: "staging view در dbt باید هم ردیف‌های قدیم و هم ردیف‌های جدید Bronze را بفهمد؛ migration تنبل در زمان خواندن." },
         gold: { tag: "ستون‌هایی که داشبورد می‌شناسد", level: 2, pages: "ص. ۱۶۲", slide: "introduction",
           text: "حذف یا تغییر نام یک ستون Gold داشبوردهای قدیمی را می‌شکند؛ اضافه کردن ستون بی‌خطر است." },
         nb: { tag: "تحلیل یک‌باره", level: 1, pages: "ص. ۱۶۴", slide: "قالبهای-مخصوص-یک-زبان",
@@ -121,12 +121,12 @@
           text: "خواندن از replica را می‌شود هر چند بار تکرار کرد؛ هیچ چیز عوض نمی‌شود." },
         loader: { tag: "append در retry", level: 4, pages: "صص. ۱۸۴ و ۱۸۹", slide: "مفهوم-durable-execution-و-workflow",
           text: "اگر load نیمه‌کاره شکست بخورد و Airflow آن را retry کند، با write_disposition: append نیمه‌ی اول دو بار نوشته می‌شود." },
-        bronze: { tag: "تکراری‌ها می‌مانند", level: 3, pages: "ص. ۱۸۹", slide: "مفهوم-durable-execution-و-workflow",
-          text: "جدول Bronze تکراری‌های retry را نگه می‌دارد؛ بی‌خطر بودن به مرحله‌ی بعد سپرده شده." },
+        bronze: { tag: "تکراری‌ها تا merge می‌مانند", level: 3, pages: "ص. ۱۸۹", slide: "مفهوم-durable-execution-و-workflow",
+          text: "تکراری‌های retry در Bronze تا merge، و در جدول‌های append-only همیشه، می‌مانند؛ بی‌خطر بودن به مرحله‌ی بعد سپرده شده." },
         silver: { tag: "dedup با آخرین نسخه", level: 1, pages: "ص. ۱۸۹", slide: "مفهوم-durable-execution-و-workflow",
-          text: "جدول Silver برای هر id جدیدترین نسخه را انتخاب می‌کند؛ ساخت دوباره‌اش idempotent است و تکراری‌های Bronze را خنثی می‌کند." },
-        gold: { tag: "بازسازی کامل", level: 1, pages: "ص. ۱۸۸", slide: "مفهوم-durable-execution-و-workflow",
-          text: "جدول Gold هر بار از Silver دوباره ساخته می‌شود؛ اجرای دوباره همان نتیجه را می‌دهد." },
+          text: "staging viewهای dbt برای هر id جدیدترین نسخه را به Silver می‌دهند؛ ساخت دوباره‌اش idempotent است و تکراری‌های Bronze را خنثی می‌کند." },
+        gold: { tag: "بازسازی تکرارپذیر", level: 1, pages: "ص. ۱۸۸", slide: "مفهوم-durable-execution-و-workflow",
+          text: "جدول Gold با dbt از Silver ساخته می‌شود؛ اجرای دوباره‌ی همان run_date همان نتیجه را می‌دهد." },
         nb: { tag: "اجرای دوباره‌ی cellها", level: 2, pages: "ص. ۱۸۹", slide: "مفهوم-durable-execution-و-workflow",
           text: "اجرای دوباره‌ی یک cell که به جدولی append می‌کند همان مشکل loader را دارد؛ cellهای خوانشی بی‌خطرند." },
         serve: { tag: "timeout و retry در client", level: 3, pages: "صص. ۱۸۳–۱۸۴", slide: "جریان-داده-از-طریق-سرویس-rest-و-rpc",

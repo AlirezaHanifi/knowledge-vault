@@ -147,15 +147,15 @@ flowchart TD
 
 | موقعیت | اول بخوانید | بعد |
 |---|---|---|
-| یک report درخواست شده ولی grain روشن نیست | [۳](chapters/03-retail-sales.md) | [۲](chapters/02-kimball-dimensional-modeling-techniques-overview.md)، [۱۸](chapters/18-dimensional-modeling-process-and-tasks.md) |
-| موجودی و فروش باید در یک تحلیل کنار هم بیایند | [۴](chapters/04-inventory.md) | [۸](chapters/08-customer-relationship-management.md) |
-| وضعیت سفارش در چند milestone تغییر می‌کند | [۶](chapters/06-order-management.md) | [۴](chapters/04-inventory.md) |
-| تغییر attribute باید تاریخ را حفظ یا اصلاح کند | [۵](chapters/05-procurement.md) | [۱۹](chapters/19-etl-subsystems-and-techniques.md) |
-| Hierarchy یا رابطه‌ی چندمقداری double count می‌سازد | [۷](chapters/07-accounting.md)، [۹](chapters/09-human-resources-management.md) | [۱۴](chapters/14-healthcare.md) |
-| چند source تعریف متفاوت از customer دارند | [۸](chapters/08-customer-relationship-management.md) | [۲۱](chapters/21-big-data-analytics.md) |
-| رویداد measure عددی ندارد ولی coverage مهم است | [۱۳](chapters/13-education.md) | [۳](chapters/03-retail-sales.md) |
+| یک report درخواست شده ولی grain روشن نیست | [۳](chapters/03-retail-sales.md#گام-دو-اعلام-grain) | [۲](chapters/02-kimball-dimensional-modeling-techniques-overview.md)، [۱۸](chapters/18-dimensional-modeling-process-and-tasks.md) |
+| موجودی و فروش باید در یک تحلیل کنار هم بیایند | [۴](chapters/04-inventory.md#بررسی-drilling-across-روی-جدولهای-fact) | [۸](chapters/08-customer-relationship-management.md) |
+| وضعیت سفارش در چند milestone تغییر می‌کند | [۶](chapters/06-order-management.md#بررسی-accumulating-snapshot-برای-pipeline-تحقق-سفارش) | [۴](chapters/04-inventory.md#جدول-fact-نوع-accumulating-snapshot) |
+| تغییر attribute باید تاریخ را حفظ یا اصلاح کند | [۵](chapters/05-procurement.md#مبانی-slowly-changing-dimension) | [۱۹](chapters/19-etl-subsystems-and-techniques.md) |
+| Hierarchy یا رابطه‌ی چندمقداری double count می‌سازد | [۷](chapters/07-accounting.md)، [۹](chapters/09-human-resources-management.md) | [۱۴](chapters/14-healthcare.md#بررسی-diagnosis-چندمقداری) |
+| چند source تعریف متفاوت از customer دارند | [۸](chapters/08-customer-relationship-management.md#بررسی-conformity-جزئی-چند-customer-dimension) | [۲۱](chapters/21-big-data-analytics.md) |
+| رویداد measure عددی ندارد ولی coverage مهم است | [۱۳](chapters/13-education.md#factless-fact) | [۳](chapters/03-retail-sales.md#جدول-fact-بدون-اندازهگیری) |
 | باید scope و مسئولیت ساخت DW/BI را مشخص کرد | [۱۷](chapters/17-kimball-dw-bi-lifecycle-overview.md) | [۱۸](chapters/18-dimensional-modeling-process-and-tasks.md) |
-| Load موفق است ولی ردیف گم یا key نادرست داریم | [۱۹](chapters/19-etl-subsystems-and-techniques.md) | [۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md) |
+| Load موفق است ولی ردیف گم یا key نادرست داریم | [۱۹](chapters/19-etl-subsystems-and-techniques.md#زیرسیستم-۱۴-surrogate-key-pipeline) | [۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md) |
 | Business داده‌ی آنی می‌خواهد | [۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md) | [۲۱](chapters/21-big-data-analytics.md) |
 | Event خام و ساختار ناشناخته باید تحلیل شود | [۲۱](chapters/21-big-data-analytics.md) | [۳](chapters/03-retail-sales.md)، [۱۹](chapters/19-etl-subsystems-and-techniques.md) |
 
@@ -181,17 +181,17 @@ flowchart TD
 
 | بخش stack | اصل | فصل‌ها | یادآوری |
 |---|---|---|---|
-| لایه‌ی Gold و KPI در Metabase | ۱، ۲ | [۳](chapters/03-retail-sales.md)، [۴](chapters/04-inventory.md) | grain هر table و تعریف measure و dimension مشترک باید مستقل از ظاهر dashboard روشن باشد |
-| لایه‌های Bronze و Silver و Gold | ۱، ۴ | [۱](chapters/01-data-warehousing-business-intelligence-and-dimensional-modeling-primer.md)، [۱۹](chapters/19-etl-subsystems-and-techniques.md) | Bronze خام برای rebuild است؛ Silver پاک‌سازی و Gold قرارداد business را منتشر می‌کند |
-| لودر dlt با cursor روی `update_date` | ۴ | [۱۹](chapters/19-etl-subsystems-and-techniques.md) | hard delete دیده نمی‌شود و checkpoint و reconciliation باید شکاف CDC را مدیریت کنند |
-| تبدیل SQL و Airflow | ۴ | [۱۸](chapters/18-dimensional-modeling-process-and-tasks.md)، [۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md) | dependency و retry و نوشتن idempotent و backfill بخشی از specification‌اند |
-| کیفیت و reconciliation بین لایه‌ها | ۴ | [۶](chapters/06-order-management.md)، [۱۹](chapters/19-etl-subsystems-and-techniques.md) | freshness و volume و uniqueness و tie-back باید نتیجه‌ی قابل‌تحلیل بسازند |
+| لایه‌ی Gold و KPI در Metabase | ۱، ۲ | [۳](chapters/03-retail-sales.md#گام-دو-اعلام-grain)، [۴](chapters/04-inventory.md#بررسی-factهای-conformed) | grain هر table و تعریف measure و dimension مشترک باید مستقل از ظاهر dashboard روشن باشد |
+| لایه‌های Bronze و Silver و Gold | ۱، ۴ | [۱](chapters/01-data-warehousing-business-intelligence-and-dimensional-modeling-primer.md)، [۱۹](chapters/19-etl-subsystems-and-techniques.md) | Bronze آخرین حالت را برای rebuild دارد و تاریخ فقط در جدول‌های append-only می‌ماند؛ Silver پاک‌سازی و Gold قرارداد business را منتشر می‌کند |
+| لودر dlt با cursor روی `update_date` | ۴ | [۱۹](chapters/19-etl-subsystems-and-techniques.md#زیرسیستم-۲-change-data-capture) | hard delete دیده نمی‌شود و checkpoint و reconciliation باید شکاف CDC را مدیریت کنند |
+| dbt و Airflow | ۴ | [۱۸](chapters/18-dimensional-modeling-process-and-tasks.md)، [۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md) | `ref()` و retry و `delete_insert` و backfill بخشی از specification‌اند |
+| کیفیت و reconciliation بین لایه‌ها | ۴ | [۶](chapters/06-order-management.md)، [۱۹](chapters/19-etl-subsystems-and-techniques.md#کیفیت-داده) | freshness و volume و uniqueness و tie-back باید نتیجه‌ی قابل‌تحلیل بسازند |
 | پارتیشن ماهانه‌ی ClickHouse | ۱، ۵ | [۴](chapters/04-inventory.md)، [۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md) | grain منطقی از partition فیزیکی جداست و performance نباید تعریف رویداد را عوض کند |
 | GitLab CI و Argo CD | ۴ | [۱۷](chapters/17-kimball-dw-bi-lifecycle-overview.md)، [۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md) | version و rollback و release باید logic و schema و dashboard را هم‌راستا نگه دارند |
-| Authentik و hashing داده‌ی شخصی | ۳، ۵ | [۸](chapters/08-customer-relationship-management.md)، [۲۱](chapters/21-big-data-analytics.md) | کنترل دسترسی و کمینه‌سازی و حفاظت از ابتدای prototype اعمال می‌شود |
-| Prometheus و OpenTelemetry و Grafana | ۴، ۵ | [۱۹](chapters/19-etl-subsystems-and-techniques.md)، [۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md) | سلامت run و سلامت داده هر دو باید به table و trace و خطا وصل شوند |
+| Authentik و encryption داده‌ی شخصی | ۳، ۵ | [۸](chapters/08-customer-relationship-management.md)، [۲۱](chapters/21-big-data-analytics.md) | دسترسی و کمینه‌سازی از ابتدای prototype اعمال می‌شود و token قطعی join را نگه می‌دارد |
+| Prometheus و OpenTelemetry و Grafana | ۴، ۵ | [۱۹](chapters/19-etl-subsystems-and-techniques.md)، [۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md) | سلامت run و سلامت داده هر دو باید به table و run و log وصل شوند |
 
-> **In practice:** در stack مرجع، backfill شش‌ماهه‌ی Gold از Bronze آغاز می‌شود، چون Bronze تاریخ خام را برای rebuild نگه می‌دارد. مدل ابعادی و grain و version transformation در Git روشن می‌شود، load هر partition idempotent و با checkpoint اجرا می‌شود و dimensionها پیش از fact کامل می‌شوند. Reconciliation با source و کیفیت key و freshness پیش از جابه‌جایی dashboard بررسی می‌شود؛ release از GitLab CI و Argo CD عبور می‌کند و rollback به نسخه‌ی قبلی ممکن است. اگر در همان زمان dashboard سریع‌تر روی Silver داده نشان دهد، وضعیت provisional و اصلاح بعدی با Gold باید صریح باشد ([۱۸](chapters/18-dimensional-modeling-process-and-tasks.md)–[۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md)).
+> **In practice:** در stack مرجع، backfill شش‌ماهه‌ی Gold از Bronze آغاز می‌شود، چون آخرین حالت ردیف‌ها آن‌جاست و منبع دوباره خوانده نمی‌شود؛ تاریخ گذشته‌ی یک ویژگی فقط از جدول append-only برمی‌گردد. مدل ابعادی و grain و version transformation در Git روشن می‌شود، هر ماه در staging ساخته و سنجیده و با `REPLACE PARTITION` جابه‌جا می‌شود و dimensionها پیش از fact کامل می‌شوند. Reconciliation با source و کیفیت key و freshness پیش از جابه‌جایی dashboard بررسی می‌شود؛ release از GitLab CI و Argo CD عبور می‌کند و rollback به نسخه‌ی قبلی ممکن است. اگر در همان زمان dashboard سریع‌تر روی Silver داده نشان دهد، وضعیت provisional و اصلاح بعدی با Gold باید صریح باشد ([۱۸](chapters/18-dimensional-modeling-process-and-tasks.md)–[۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md)).
 >
 > **Your turn:** پس از backfill، count ردیف برابر است ولی sum یک KPI با source تفاوت دارد. چرا count کافی نیست و اصلاح از کجا شروع می‌شود؟
 >

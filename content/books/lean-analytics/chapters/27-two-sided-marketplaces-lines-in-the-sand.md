@@ -20,7 +20,7 @@ lang: fa
 - **دو مدل تحلیلی ترکیب می‌شوند**: transaction از e-commerce و listing از UGC می‌آید (p. 341).
 - **داده‌ی aggregate مزیت marketplace است**: مالک بازار می‌تواند pricing و عکس و copy را بهتر از seller منفرد تحلیل کند (p. 341).
 - **اندازه‌ی transaction خط پایه‌ی واحد ندارد**: خرید بزرگ معمولاً comparison بیشتر و conversion پایین‌تر دارد (p. 342).
-- **سایت Etsy عرضه و تقاضا را در search می‌سنجد**: query و item و price و conversion باید در سطح keyword و category دیده شوند (pp. 342–344).
+- **سایت Etsy عرضه و تقاضا را در search می‌سنجد**: برای همه‌ی keywordها، search نشان تقاضا و item نشان عرضه است (pp. 342–343).
 - **نرخ‌ها و health برای deployment مهم‌اند**: checkout و error و page load در کنار metric رشد، کیفیت سیستم را نشان می‌دهند (p. 343).
 - **فهرست top-10 ابزار کشف فرصت است**: buyer و seller و category و زمان فروش، مسیر acquisition هدفمند supply را نشان می‌دهند (pp. 344–345).
 
@@ -70,6 +70,8 @@ lang: fa
 فهرست ده buyer و seller و category و price range و زمان پرفروش، نقطه‌ی شروع تحلیل کیفی است. تغییر این فهرست‌ها می‌تواند به hypothesis کمی و سپس innovation تبدیل شود. برخلاف retailer سنتی، marketplace inventory را کنترل نمی‌کند، اما می‌تواند seller مشابه را جذب یا تشویق کند (pp. 344–345).
 
 ## بده‌بستان‌ها در یک نگاه
+
+> **Vault note:** این جدول جمع‌بندی vault است؛ همه‌ی فایده‌ها و ریسک‌های آن متن کتاب نیستند.
 
 | انتخاب | فایده | ریسک |
 |---|---|---|

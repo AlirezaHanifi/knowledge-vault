@@ -175,7 +175,7 @@ lang: fa
 
 - **فصل‌های مرتبط:** [فصل ۴](04-inventory.md) bus و انواع fact را معرفی می‌کند، [فصل ۶](06-order-management.md) نقش‌های date و pipeline را اجرا می‌کند، [فصل ۸](08-customer-relationship-management.md) ویژگی مشتری و segmentation و [فصل ۱۹](19-etl-subsystems-and-techniques.md) تشخیص تغییر و نگاشت surrogate را شرح می‌دهند.
 
-> **In practice:** در reference stack، قرارداد جدول Gold باید برای هر ویژگی‌ی dimension رفتار SCD را بگوید. برای type 2 در ClickHouse، surrogate نسخه هنگام ساختن fact انتخاب می‌شود و durable key هویت ثابت را نگه می‌دارد. گزارش as-is و as-was نام و view جدا دارند تا کاربر بدون دانستن پیاده‌سازی، دو معنای تاریخ را مخلوط نکند.
+> **In practice:** در reference stack، قرارداد جدول Gold باید برای هر ویژگی‌ی dimension رفتار SCD را بگوید. تاریخ type 2 گذشته فقط برای جدولی بازساخته می‌شود که Bronze آن از ابتدا append-only بوده؛ بیشتر جدول‌ها فقط آخرین نسخه را نگه می‌دارند و بستن ردیف قبلی با dbt snapshot در ClickHouse ارزان نیست. گزارش as-is و as-was نام و view جدا دارند تا کاربر بدون دانستن پیاده‌سازی، دو معنای تاریخ را مخلوط نکند.
 >
 > **Your turn:** دسته‌ی محصول اصلاح اشتباه تایپی شده، منطقه‌ی فروش برای تحلیل سازمان قدیم و جدید تغییر کرده و امتیاز درآمد مشتری ماهانه عوض می‌شود. کدام سه نوع پیشنهاد می‌شود؟
 >

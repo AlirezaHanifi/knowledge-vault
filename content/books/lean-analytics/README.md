@@ -8,7 +8,7 @@ year: 2024
 pages: 438
 published: "2024-02-23"
 isbn_print: "978-1-098-16818-6"
-toc_source: "Book PDF bookmarks, checked against the printed Contents (O'Reilly, first edition, 2024 softcover release)"
+toc_source: "Book PDF bookmarks for parts and chapters, headings printed in the page text for sections, checked against the printed Contents (O'Reilly, first edition, 2024 softcover release)"
 toc_verified: "2026-12-04"
 source_file: "book.pdf (kept locally, gitignored; 438 PDF pages; printed page = PDF page − 25)"
 cover: "cover.jpg"
@@ -113,16 +113,16 @@ flowchart LR
 
 ## این یادداشت‌ها چطور نوشته شده‌اند
 
-- **هر چیزی بالای *فراتر از کتاب* در یادداشت فصل، خود کتاب را بازگو می‌کند** و ارجاع صفحه‌ی چاپی دارد. تفسیر vault زیر *فراتر از کتاب* و پیوند کار روزمره در `> **In practice:**` می‌نشیند.
-- فهرست بخش‌ها از ساختار خود PDF گرفته شده و صفحه‌ها با متن منبع بررسی شده‌اند.
+- **هر چیزی بالای *فراتر از کتاب* در یادداشت فصل، خود کتاب را بازگو می‌کند** و ارجاع صفحه‌ی چاپی دارد؛ استثنا بلوک‌های `> **Vault note:**` است. تفسیر vault زیر *فراتر از کتاب* و پیوند کار روزمره در `> **In practice:**` می‌نشیند.
+- فهرست بخش‌های هر فصل از تیترهای چاپ‌شده در متن صفحه‌ها گرفته شده و هر جا گروه‌بندی مال vault است، همان‌جا گفته شده است.
 - شکل‌های کتاب با برچسب و صفحه‌ی خودشان می‌آیند و cropها در `figures/figures.tsv` ثبت شده‌اند.
 - پرسش‌های *خودتان را بسنجید* ساخت vault‌اند و از یادداشت همان فصل آمده‌اند.
-- پنج شبیه‌سازی تعاملی OMTM و cohort و viral loop و payback و diminishing returns را با مثال‌های عددی کتاب نشان می‌دهند؛ سه آزمایش Python نیز churn در رشد سریع، cycle time و سقف بهینه‌سازی را با خروجی قطعی بازتولید می‌کنند.
+- شش شبیه‌سازی تعاملی vault به OMTM و حالت e-commerce و cohort و viral loop و payback و diminishing returns می‌پردازند؛ چهار آزمایش Python نیز حالت repurchase، churn در رشد سریع، cycle time و سقف بهینه‌سازی را با خروجی قطعی بازتولید می‌کنند.
 
 ## منبع
 
 - **منبع اصلی:** PDF ناشر از softcover ویراست اول، © 2024 O'Reilly Media، با ۴۳۸ صفحه‌ی PDF. صفحه‌ی copyright انتشار اصلی hardcover در مارس ۲۰۱۳ و softcover در ۲۳ فوریه‌ی ۲۰۲۴ را ثبت می‌کند.
 - **نگاشت صفحه:** صفحه‌ی چاپی برابر صفحه‌ی PDF منهای ۲۵ است؛ فصل ۱ در صفحه‌ی چاپی ۳ و صفحه‌ی PDF بیست‌وهشت شروع می‌شود.
-- **فهرست مطالب:** عنوان و ترتیب بخش‌ها و فصل‌ها از bookmarkهای PDF آمده و با Contents چاپی در صفحه‌های xiii تا xv بررسی شده است.
+- **فهرست مطالب:** عنوان و ترتیب چهار بخش و فصل‌ها از bookmarkهای PDF آمده و با Contents چاپی در صفحه‌های xiii تا xv بررسی شده است. این bookmarkها تا سطح فصل‌اند؛ عنوان بخش‌های داخل فصل از تیترهای چاپ‌شده در متن است.
 - **پوشش:** هر ۳۱ فصل یادداشت کامل فارسی و درس ساخته‌شده دارند و چارچوب میان‌فصلی نیز در `framework.md` آمده است.
 - **فایل محلی:** `book.pdf` با `.gitignore` بیرون از کنترل نسخه می‌ماند و `cover.jpg` از صفحه‌ی اول آن ساخته شده است.

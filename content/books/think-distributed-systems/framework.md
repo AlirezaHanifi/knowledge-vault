@@ -126,8 +126,8 @@ flowchart TD
 ```
 
 - **پارتیشن‌بندی از سقف مقیاس‌پذیری یک مؤلفه رد می‌شود** و با متوازن کردن فرق دارد ([۷](chapters/07-partitioning.md)).
-- **مفهوم redundancy برابر replication به‌علاوه‌ی هم‌آهنگی است** و برای قابلیت اطمینان است ([۸](chapters/08-replication.md)).
-- **مفهوم latency replication ذاتی است** ([۸](chapters/08-replication.md))، پس هر خواندن از follower قولی درباره‌ی تازگی می‌خواهد ([۹](chapters/09-consistency.md)).
+- **مفهوم redundancy برابر duplication به‌علاوه‌ی هم‌آهنگی است** و برای قابلیت اطمینان است ([۸](chapters/08-replication.md)).
+- **مفهوم replication lag ذاتی است** ([۸](chapters/08-replication.md))، پس هر خواندن از follower قولی درباره‌ی تازگی می‌خواهد ([۹](chapters/09-consistency.md)).
 
 ### اصل ۵: تضمین مجموعه‌ای از تاریخ‌های مجاز است
 
@@ -148,15 +148,15 @@ flowchart TD
 
 | پرسش | اول بخوانید | بعد |
 |---|---|---|
-| این الگوریتم در چه شرایطی درست است؟ | [۲](chapters/02-system-models-order-and-time.md) | [۱](chapters/01-thinking-in-distributed-systems-models-mindsets-and-mechanics.md) |
-| سرویس پاسخ نداد؛ دوباره بفرستم؟ | [۴](chapters/04-message-delivery-and-processing.md) | [۳](chapters/03-failure-tolerance.md) |
-| retry ردیف تکراری ساخته | [۴](chapters/04-message-delivery-and-processing.md) | [۱۱](chapters/11-durable-executions.md) |
-| نوشتن روی دو سیستم باید با هم باشد | [۶](chapters/06-distributed-transactions.md) | [۱۱](chapters/11-durable-executions.md) |
-| داده برای یک ماشین زیاد است | [۷](chapters/07-partitioning.md) | [۸](chapters/08-replication.md) |
-| خواندن از replica داده‌ی کهنه می‌دهد | [۹](chapters/09-consistency.md) | [۸](chapters/08-replication.md) |
-| دو leader هم‌زمان | [۱۰](chapters/10-distributed-consensus.md) | [۳](chapters/03-failure-tolerance.md) |
-| کار چندمرحله‌ای وسطش می‌شکند | [۱۱](chapters/11-durable-executions.md) | [۵](chapters/05-transactions.md) |
-| serverless یا سرویس همیشه‌روشن؟ | [۱۲](chapters/12-cloud-and-services.md) | [۷](chapters/07-partitioning.md) |
+| این الگوریتم در چه شرایطی درست است؟ | [۲](chapters/02-system-models-order-and-time.md#۲۱-مدلهای-سیستم) | [۱](chapters/01-thinking-in-distributed-systems-models-mindsets-and-mechanics.md) |
+| سرویس پاسخ نداد؛ دوباره بفرستم؟ | [۴](chapters/04-message-delivery-and-processing.md#۴۲-اصل-عدم-قطعیت-تحویل-و-پردازش-پیام) | [۳](chapters/03-failure-tolerance.md#۳۳۴-تشخیص-شکست-pp-5052) |
+| retry ردیف تکراری ساخته | [۴](chapters/04-message-delivery-and-processing.md#۴۵-ویژگی-idempotence) | [۱۱](chapters/11-durable-executions.md) |
+| نوشتن روی دو سیستم باید با هم باشد | [۶](chapters/06-distributed-transactions.md#۶۱-تعهد-اتمی-از-یک-rm-به-چند-rm) | [۱۱](chapters/11-durable-executions.md) |
+| داده برای یک ماشین زیاد است | [۷](chapters/07-partitioning.md#۷۴-پارتیشنبندی-و-پارتیشنبندی-دوباره) | [۸](chapters/08-replication.md) |
+| خواندن از replica داده‌ی کهنه می‌دهد | [۹](chapters/09-consistency.md#۹۲۲-تعریف-صوری-linearizability-pp-123124) | [۸](chapters/08-replication.md#۸۴۳-replication-از-نوع-synchronous-در-برابر-asynchronous-pp-113114) |
+| دو leader هم‌زمان | [۱۰](chapters/10-distributed-consensus.md#۱۰۶۳-پروتکل-leader-election-pp-139140) | [۳](chapters/03-failure-tolerance.md) |
+| کار چندمرحله‌ای وسطش می‌شکند | [۱۱](chapters/11-durable-executions.md#۱۱۱-دامهای-اجرای-جزئی) | [۵](chapters/05-transactions.md#۵۲-جادوی-تراکنش) |
+| serverless یا سرویس همیشه‌روشن؟ | [۱۲](chapters/12-cloud-and-services.md#۱۲۴-محاسبات-serverless) | [۷](chapters/07-partitioning.md) |
 
 ## دام‌ها
 
@@ -179,19 +179,19 @@ flowchart TD
 
 | بخش stack | اصل | فصل‌ها | یادآوری |
 |---|---|---|---|
-| retry در Airflow و Kubernetes Job | ۲، ۳ | [۳](chapters/03-failure-tolerance.md)، [۴](chapters/04-message-delivery-and-processing.md) | retry فقط با نوشتن idempotent امن است |
-| loader با cursor روی `update_date` | ۳ | [۴](chapters/04-message-delivery-and-processing.md) | cursor کلید idempotence طبیعی است؛ اجرای دوباره همان پنجره را می‌خواند |
-| دو replica در ClickHouse | ۴، ۵ | [۸](chapters/08-replication.md)، [۹](chapters/09-consistency.md) | replication asynchronous یعنی eventual consistency بین replicaها |
-| Keeper و etcd | ۵ | [۱۰](chapters/10-distributed-consensus.md) | هر دو consensus با term و quorum‌اند |
-| DAGهای چندمرحله‌ای | ۲، ۳ | [۱۱](chapters/11-durable-executions.md) | هر task را جدا قابل‌تکرار کنید، مثل یک اجرای پایای دستی |
-| Argo CD و GitOps | ۱ | [۱۲](chapters/12-cloud-and-services.md) | حالت مطلوب در Git، reconciliation به‌سمت آن |
-| prediction API | ۳ | [۴](chapters/04-message-delivery-and-processing.md)، [۱۲](chapters/12-cloud-and-services.md) | سرویس قرارداد است؛ retry کلاینت را در طراحی بپذیرید |
+| retry در Airflow و Kubernetes Job | ۲، ۳ | [۳](chapters/03-failure-tolerance.md)، [۴](chapters/04-message-delivery-and-processing.md#۴۵-ویژگی-idempotence) | retry فقط با نوشتن idempotent امن است |
+| loader با cursor روی `update_date` | ۳ | [۴](chapters/04-message-delivery-and-processing.md#۴۵-ویژگی-idempotence) | اجرای دوباره همان پنجره را می‌خواند و staging view در dbt تکرار را حذف می‌کند |
+| دو replica در ClickHouse | ۴، ۵ | [۸](chapters/08-replication.md#۸۴۳-replication-از-نوع-synchronous-در-برابر-asynchronous-pp-113114)، [۹](chapters/09-consistency.md#۹۳۲-گونههای-eventual-consistency-p-125) | replication asynchronous یعنی eventual consistency بین replicaها |
+| Keeper و etcd | ۵ | [۱۰](chapters/10-distributed-consensus.md#۱۰۶-الگوریتم-raft) | هر دو consensus با term و quorum‌اند |
+| DAGهای چندمرحله‌ای | ۲، ۳ | [۱۱](chapters/11-durable-executions.md#۱۱۵۲-پیادهسازی-در-سطح-پلتفرم-اجرای-پایا-pp-153155) | هر task را جدا قابل‌تکرار کنید، مثل یک اجرای پایای دستی |
+| Argo CD و GitOps | ۱ | [۱۲](chapters/12-cloud-and-services.md#۱۲۳-محاسبات-cloud-native) | حالت مطلوب در Git، reconciliation به‌سمت آن |
+| prediction API | ۳ | [۴](chapters/04-message-delivery-and-processing.md#۴۲-اصل-عدم-قطعیت-تحویل-و-پردازش-پیام)، [۱۲](chapters/12-cloud-and-services.md) | سرویس قرارداد است؛ retry کلاینت را در طراحی بپذیرید |
 
 > **In practice:** اصل‌های «تحویل جدا از پردازش» و «شکست در پایین‌ترین لایه‌ی کامل» در یک DAG چندمرحله‌ای به هم می‌رسند.
 >
-> **Your turn:** یک DAG سه task دارد: بارگذاری، ساختن Silver و ساختن Gold. task دوم بعد از نوشتن نصف partitionها می‌افتد و Airflow کل DAG را از اول اجرا می‌کند. چه چیزی ممکن است خراب شود و کجا درستش می‌کنید؟
+> **Your turn:** یک مسیر سه مرحله دارد: بارگذاری در Bronze، ساختن Silver و ساختن Gold. مرحله‌ی دوم وسط کار می‌افتد و کل مسیر از اول اجرا می‌شود. چه چیزی ممکن است خراب شود و چه چیزی جلویش را می‌گیرد؟
 >
-> *Answer:* بارگذاری ممکن است داده را دوباره بیاورد و Silver ردیف تکراری بگیرد، چون تحویل دوباره بدون پردازش idempotent یعنی تکرار ([۴](chapters/04-message-delivery-and-processing.md)). درمان در خود هر task است، پایین‌ترین لایه‌ای که کامل مدیریت می‌کند: هر task partition خودش را بازنویسی کند و retry فقط task شکسته را اجرا کند ([۳](chapters/03-failure-tolerance.md)، [۱۱](chapters/11-durable-executions.md)).
+> *Answer:* بارگذاری همان پنجره را دوباره می‌خواند و ردیف‌ها دوباره به Bronze می‌رسند، ولی staging view در dbt هر نسخه را یک بار نگه می‌دارد: تحویل دوباره با پردازش idempotent بی‌ضرر است ([۴](chapters/04-message-delivery-and-processing.md#۴۵-ویژگی-idempotence)). مدل incremental با `delete_insert` کلیدهایی را که می‌خواهد بنویسد اول حذف می‌کند، پس اجرای دوباره‌ی همان `run_date` درست تمام می‌شود ([۱۱](chapters/11-durable-executions.md)). خطر باقی‌مانده این است که تراکنشی در کار نیست و خواننده شاید میان حذف و درج جای خالی ببیند، و مدلی که staging را دور بزند عدد نادرست می‌دهد. درمان در خود هر مرحله است، یعنی پایین‌ترین لایه‌ای که می‌تواند کامل مدیریتش کند ([۳](chapters/03-failure-tolerance.md)).
 
 ## نقشه‌ی فصل‌ها
 

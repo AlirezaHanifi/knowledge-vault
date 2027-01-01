@@ -145,15 +145,15 @@ flowchart TD
 
 | موقعیت | اول بخوانید | بعد |
 |---|---|---|
-| تازه رهبر تیمی آشفته شده‌اید | [۱](chapters/01-embracing-the-unknown.md) | [۲](chapters/02-understanding-your-role.md) |
-| نمی‌دانید وقتتان را کجا بگذارید | [۲](chapters/02-understanding-your-role.md) | [۳](chapters/03-navigating-chaos.md) |
+| تازه رهبر تیمی آشفته شده‌اید | [۱](chapters/01-embracing-the-unknown.md#آشوب-چه-شکلی-است) | [۲](chapters/02-understanding-your-role.md) |
+| نمی‌دانید وقتتان را کجا بگذارید | [۲](chapters/02-understanding-your-role.md) | [۳](chapters/03-navigating-chaos.md#تشخیص-زمینه) |
 | تیم می‌ترسد و همه را سرزنش می‌کنند | [۴](chapters/04-building-cohesive-teams.md) | [۱۱](chapters/11-fitting-it-all-together.md) |
-| بیست اولویت «حیاتی» دارید | [۵](chapters/05-setting-direction.md) | [۶](chapters/06-shipping-products-and-code-in-chaotic-environments.md) |
-| process سنگین شده و کسی رعایتش نمی‌کند | [۶](chapters/06-shipping-products-and-code-in-chaotic-environments.md) | [۹](chapters/09-collaborative-technical-practices-and-decision-making.md) |
-| باید برای نیروی تازه یا ابزار پول بگیرید | [۷](chapters/07-budgeting-costs-and-vendors.md) | [۵](chapters/05-setting-direction.md) |
-| بحث فناوری بی‌پایان است | [۸](chapters/08-technical-principles-and-strategy.md) | [۹](chapters/09-collaborative-technical-practices-and-decision-making.md) |
-| تصمیم‌ها گم می‌شوند و دوباره بحث می‌شوند | [۹](chapters/09-collaborative-technical-practices-and-decision-making.md) | [۸](chapters/08-technical-principles-and-strategy.md) |
-| مدیر می‌پرسد تیم چطور است | [۱۰](chapters/10-metrics-that-matter-for-engineering-teams.md) | [۱۱](chapters/11-fitting-it-all-together.md) |
+| بیست اولویت «حیاتی» دارید | [۵](chapters/05-setting-direction.md#دامهایی-که-رانش-میسازند) | [۶](chapters/06-shipping-products-and-code-in-chaotic-environments.md#تکنیکهای-اولویتبندی) |
+| process سنگین شده و کسی رعایتش نمی‌کند | [۶](chapters/06-shipping-products-and-code-in-chaotic-environments.md#سبک-و-تطبیقپذیر-باشید) | [۹](chapters/09-collaborative-technical-practices-and-decision-making.md) |
+| باید برای نیروی تازه یا ابزار پول بگیرید | [۷](chapters/07-budgeting-costs-and-vendors.md#فهمیدن-مدیریت-هزینه) | [۵](chapters/05-setting-direction.md) |
+| بحث فناوری بی‌پایان است | [۸](chapters/08-technical-principles-and-strategy.md#فناوری-کسلکننده-را-انتخاب-کنید) | [۹](chapters/09-collaborative-technical-practices-and-decision-making.md) |
+| تصمیم‌ها گم می‌شوند و دوباره بحث می‌شوند | [۹](chapters/09-collaborative-technical-practices-and-decision-making.md#ارتباط-همکاری-و-اجرا) | [۸](chapters/08-technical-principles-and-strategy.md) |
+| مدیر می‌پرسد تیم چطور است | [۱۰](chapters/10-metrics-that-matter-for-engineering-teams.md#انتخاب-متریک-درست-برای-زمینهی-خودتان) | [۱۱](chapters/11-fitting-it-all-together.md) |
 | خودتان فرسوده شده‌اید | [۱](chapters/01-embracing-the-unknown.md) | [۱۱](chapters/11-fitting-it-all-together.md) |
 
 ## دام‌ها
@@ -178,19 +178,19 @@ flowchart TD
 
 | بخش stack | اصل | فصل‌ها | یادآوری |
 |---|---|---|---|
-| درخواست‌های ذی‌نفع‌ها و interrupt «داده غلط است» | ۱، ۳ | [۱](chapters/01-embracing-the-unknown.md)، [۵](chapters/05-setting-direction.md) | نشانه‌ی آشوب را بشناسید و چند اولویت با روایت بدهید |
-| on-call و incident review بی‌سرزنش | ۲ | [۴](chapters/04-building-cohesive-teams.md) | سطح تهدید پایین؛ اقدام پیگیری، نه مقصر |
-| board و issueها در GitLab | ۲، ۴ | [۴](chapters/04-building-cohesive-teams.md)، [۶](chapters/06-shipping-products-and-code-in-chaotic-environments.md) | همه‌ی کار دیدنی؛ backlog هرس‌شده |
-| هزینه‌ی warehouse و ابزارها | ۴ | [۷](chapters/07-budgeting-costs-and-vendors.md) | خرج را به اولویت‌ها و اقتصاد واحد وصل کنید |
-| انتخاب dbt یا ابزار تازه | ۵ | [۸](chapters/08-technical-principles-and-strategy.md)، [۹](chapters/09-collaborative-technical-practices-and-decision-making.md) | فناوری کسل‌کننده، RFC پیش از تصمیم، ADR بعد از آن |
-| merge request و review | ۵ | [۹](chapters/09-collaborative-technical-practices-and-decision-making.md) | مفهوم review یعنی یاد گرفتن، نه دروازه |
-| lead time و deploy frequency از GitLab و Argo CD | ۵ | [۱۰](chapters/10-metrics-that-matter-for-engineering-teams.md) | متریک DORA برای تیم، هرگز برای فرد |
+| درخواست‌های ذی‌نفع‌ها و interrupt «داده غلط است» | ۱، ۳ | [۱](chapters/01-embracing-the-unknown.md#آشوب-چه-شکلی-است)، [۵](chapters/05-setting-direction.md) | نشانه‌ی آشوب را بشناسید و چند اولویت با روایت بدهید |
+| on-call و incident review بی‌سرزنش | ۲ | [۴](chapters/04-building-cohesive-teams.md#از-امنیت-شروع-میشود) | سطح تهدید پایین؛ اقدام پیگیری، نه مقصر |
+| board و issueها در GitLab | ۲، ۴ | [۴](chapters/04-building-cohesive-teams.md#کار-را-بفهمید)، [۶](chapters/06-shipping-products-and-code-in-chaotic-environments.md) | همه‌ی کار دیدنی؛ backlog هرس‌شده |
+| هزینه‌ی warehouse و ابزارها | ۴ | [۷](chapters/07-budgeting-costs-and-vendors.md#فهمیدن-سمت-درآمد) | خرج را به اولویت‌ها و اقتصاد واحد وصل کنید |
+| انتخاب data catalog یا ابزار تازه | ۵ | [۸](chapters/08-technical-principles-and-strategy.md#فناوری-کسلکننده-را-انتخاب-کنید)، [۹](chapters/09-collaborative-technical-practices-and-decision-making.md) | فناوری کسل‌کننده، RFC پیش از تصمیم، ADR بعد از آن |
+| merge request و review | ۵ | [۹](chapters/09-collaborative-technical-practices-and-decision-making.md) | هدف review یاد گرفتن است، نه دروازه‌بانی |
+| lead time و deploy frequency از GitLab و Argo CD | ۵ | [۱۰](chapters/10-metrics-that-matter-for-engineering-teams.md#انتخاب-متریک-درست-برای-زمینهی-خودتان) | متریک DORA برای تیم، هرگز برای فرد |
 
-> **In practice:** تیم داده هر هفته چند درخواست فوری از product و finance و risk می‌گیرد و پروژه‌ی مهاجرت به dbt هم نیمه‌کاره مانده است.
+> **In practice:** تیم داده هر هفته چند درخواست فوری از product و finance و risk می‌گیرد و کار راه‌اندازی data catalog هم نیمه‌کاره مانده است.
 >
 > **Your turn:** با این چارچوب، سه قدم اول شما چیست؟
 >
-> *Answer:* اول تشخیص بدهید: آیا این حالت بحران دائمی یکی از نشانه‌های آشوب است و کدام ستون نقشتان کم‌کار مانده ([۱](chapters/01-embracing-the-unknown.md)، [۲](chapters/02-understanding-your-role.md)). بعد همه‌ی کار را روی board دیدنی کنید و چند اولویت با روایت روشن بگذارید، حتی اگر یعنی نه گفتن ([۴](chapters/04-building-cohesive-teams.md)، [۵](chapters/05-setting-direction.md)). تصمیم dbt را با یک RFC کوتاه بگیرید و نتیجه را در یک ADR ثبت کنید ([۹](chapters/09-collaborative-technical-practices-and-decision-making.md)).
+> *Answer:* اول تشخیص بدهید: آیا این حالت بحران دائمی یکی از نشانه‌های آشوب است و کدام ستون نقشتان کم‌کار مانده ([۱](chapters/01-embracing-the-unknown.md#آشوب-چه-شکلی-است)، [۲](chapters/02-understanding-your-role.md)). بعد همه‌ی کار را روی board دیدنی کنید و چند اولویت با روایت روشن بگذارید، حتی اگر یعنی نه گفتن ([۴](chapters/04-building-cohesive-teams.md)، [۵](chapters/05-setting-direction.md)). دامنه و مالک catalog را با یک RFC کوتاه مشخص کنید و نتیجه را در یک ADR ثبت کنید ([۹](chapters/09-collaborative-technical-practices-and-decision-making.md)).
 
 ## نقشه‌ی فصل‌ها
 
@@ -203,7 +203,7 @@ flowchart TD
 | [۳](chapters/03-navigating-chaos.md) | تشخیص | ۱ | دامنه، چهار عدسی و سه نقش |
 | [۴](chapters/04-building-cohesive-teams.md) | پایه | ۲ | امنیت، کارکرد، توانمندی، رشد |
 | [۵](chapters/05-setting-direction.md) | فانوس دریایی | ۳ | رانش، تمرکز و روایت |
-| [۶](chapters/06-shipping-products-and-code-in-chaotic-environments.md) | موتور | ۴ | مفهوم process سبک و اولویت‌بندی |
+| [۶](chapters/06-shipping-products-and-code-in-chaotic-environments.md) | موتور | ۴ | process سبک و اولویت‌بندی |
 | [۷](chapters/07-budgeting-costs-and-vendors.md) | موتور | ۴ | بودجه، هزینه، فروشنده و اقتصاد واحد |
 | [۸](chapters/08-technical-principles-and-strategy.md) | قطب‌نما | ۳، ۵ | اصول و استراتژی فنی |
 | [۹](chapters/09-collaborative-technical-practices-and-decision-making.md) | قطب‌نما | ۵ | ارتباط، code review، RFC و ADR |

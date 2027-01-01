@@ -2,7 +2,7 @@
 
 درگاهی از فاز commit این فصل: تابع `diff` ساختاری و `informationPaths` و `havePathInCommon` و آن درهم‌آمیزی و `reconcile`. کتابخانه‌ی ناچیز listingهای ۵.۶ و ۵.۷ را replay می‌کند: mutationی سال نشر Watchmen را عوض می‌کند و آن یکی عنوانش و نام نویسنده‌ای را. بعد دو دام کد چاپی را نشان می‌دهد. و در پایان می‌سنجد که دو mutation concurrent چند بار abort می‌شوند وقتی روی فیلدهای کم‌تری جمع می‌شوند.
 
-*تصویری از فصل ۵ کتاب Data-Oriented Programming، بخش‌های ۵.۲ تا ۵.۵، صص. ۹۴–۱۰۸ (listingهای ۵.۴ تا ۵.۱۶). آزمون abort، با یک فیلد تصادفی برای هر جهشی، مال vault است، با seed.*
+*تصویری از فصل ۵ کتاب Data-Oriented Programming، بخش‌های ۵.۲ تا ۵.۵، صص. ۹۴–۱۰۸ (listingهای ۵.۴ تا ۵.۱۶). آزمون abort، با یک فیلد تصادفی برای هر mutationی، مال vault است، با seed.*
 
 ## اجرا
 

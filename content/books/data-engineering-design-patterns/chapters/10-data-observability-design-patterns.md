@@ -25,7 +25,7 @@ lang: fa
 - الگوی **Lag Detector** می‌سنجد consumer چقدر از تأمین‌کننده‌اش عقب است، با تجمیع MAX و صدک‌ها و هیچ‌وقت میانگین.
 - الگوی **SLA Misses Detector** زمان اجرا را با یک سقف بررسی می‌کند، در زمان پردازش و جدا در زمان رویداد.
 
-**مفهوم lineage داده** نشان می‌دهد چه کسی به چه کسی وابسته است:
+ابزار **lineage داده** نشان می‌دهد چه کسی به چه کسی وابسته است:
 
 - الگوی **Dataset Tracker** شجره‌نامه‌ای از جدول‌ها و topicها و pipelineها می‌سازد، یا مدیریت‌شده با Unity Catalog و Dataplex، یا خود‌ساخته با OpenLineage و Marquez.
 - الگوی **Fine-Grained Tracker** تا سطح ستون، از نقشه‌ی اجرا، و ردیف، با headerهای lineage، پایین می‌رود.
@@ -75,7 +75,7 @@ flowchart TB
 
 ##### مسئله
 
-یک job streaming داده را با یک ذخیره‌سازی object synchronous می‌کند که به jobهای batch تیم‌های زیادی می‌خوراند. بعد از هفت ماه، رکوردها را پردازش می‌کرد ولی نوشتنشان را قطع کرده بود. شکست نخورد، و فقط وقتی فهمیدید که consumerی شکایت کرد (p. 306).
+یک job streaming داده را با یک object storage سینک می‌کند که به jobهای batch تیم‌های زیادی می‌خوراند. بعد از هفت ماه، رکوردها را پردازش می‌کرد ولی نوشتنشان را قطع کرده بود. شکست نخورد، و فقط وقتی فهمیدید که consumerی شکایت کرد (p. 306).
 
 ##### راه‌حل (pp. 306–308)
 
@@ -101,14 +101,14 @@ flowchart TB
 ##### پیامدها (pp. 308–309)
 
 - **آستانه.** شرط «دست‌کم یک رکورد در دقیقه» آسان گذاشته می‌شود ولی برای جریان‌های پرحجم واقع‌بینانه نیست. آستانه‌هایی که از حجم گذشته یاد گرفته می‌شوند وقتی مثلاً یک کمپین بازاریابی فعالیت را عوض می‌کند مثبت کاذب می‌دهند.
-- **مفهوم metadata.** ممکن است نباشد، و زمان تغییر با تکامل schema هم عوض می‌شود که هیچ رکوردی اضافه نمی‌کند.
+- **محدودیت metadata.** ممکن است نباشد، و زمان تغییر با تکامل schema هم عوض می‌شود که هیچ رکوردی اضافه نمی‌کند.
 - **مثبت کاذب ذخیره‌سازی.** عملیات compaction فایل تازه می‌نویسد بی داده‌ی تازه.
 
 ##### نمونه‌ها (pp. 309–310)
 
 - **سیستم Kafka با Prometheus و Grafana.** عبارت `sum without(instance)(rate(kafka_server_brokertopicmetrics_messagesin_total{topic="visits"}[1m]))` را حساب کنید و بعد در Grafana وقتی پنج مقدار آخر صفرند هشدار بدهید.
 - **سیستم PostgreSQL.** با روشن بودن `track_commit_timestamp`، روی `NOW() - MAX(pg_xact_commit_timestamp(xmin))` هشدار بدهید.
-- **مفهوم metric فرستاده‌ی producer.** یک writer در Delta Lake بعد از هر نوشتن یک gauge به نام `visits_last_update_time` به Prometheus Pushgateway می‌فرستد.
+- **روش metric فرستاده‌ی producer.** یک writer در Delta Lake بعد از هر نوشتن یک gauge به نام `visits_last_update_time` به Prometheus Pushgateway می‌فرستد.
 
 #### الگو: Skew Detector (pp. 310–313)
 
@@ -127,7 +127,7 @@ flowchart TB
 - اختلاف درصدی **پنجره به پنجره**، برای jobهای batch یا برای پنجره‌های زمان پردازش و زمان رویداد در streaming.
 - **نسبت انحراف معیار**، یعنی `STDDEV(x)/AVG(x)`، برای ذخیره‌سازی‌های پارتیشن‌بندی‌شده مثل یک topic کافکا یا یک جدول PostgreSQL.
 
-الگوی Skew Detector در مرحله‌ی audit اول AWAP جا می‌گیرد، جایی که مجموعه‌داده‌های جزئی را می‌بندد (p. 311).
+الگوی Skew Detector در مرحله‌ی audit اول AWAP جا می‌گیرد، جایی که جلوی مجموعه‌داده‌های ناقص را می‌گیرد (p. 311).
 
 ##### پیامدها (pp. 311–312)
 
@@ -164,7 +164,7 @@ flowchart LR
 
 ##### مسئله
 
-یک هفته پیش یک job streaming شروع کرد سی درصد داده‌ی بیشتر بگیرد. اعلامش را ندیدید و حالا consumerی از تحویل کندتر شکایت دارد. پیش از مقیاس دادن، بسنجید consumer چقدر تند عقب نمی‌افتد (p. 314).
+یک هفته پیش یک job streaming شروع کرد سی درصد داده‌ی بیشتر بگیرد. اعلامش را ندیدید و حالا consumerی از تحویل کندتر شکایت دارد. پیش از مقیاس دادن، بسنجید consumer داده‌ی ورودی را با چه سرعتی پردازش می‌کند (p. 314).
 
 ##### راه‌حل (pp. 314–315)
 
@@ -199,9 +199,9 @@ flowchart LR
 
 زمان پردازش را با بیشینه‌ی مجاز مقایسه کنید:
 
-- **مفهوم batch:** زمان پایان منهای زمان شروع.
-- **مفهوم micro-batch یا streaming پنجره‌ای:** همان محاسبه برای هر تکرار.
-- **مفهوم streaming رکورد‌به‌رکورد:** زمان نوشتن منهای زمان خواندن هر رکورد، با تجمیع MAX یا صدک‌ها و جمع شدن با Online یا Offline Observer.
+- **در batch:** زمان پایان منهای زمان شروع.
+- **در micro-batch یا streaming پنجره‌ای:** همان محاسبه برای هر تکرار.
+- **در streaming رکورد‌به‌رکورد:** زمان نوشتن منهای زمان خواندن هر رکورد، با تجمیع MAX یا صدک‌ها و جمع شدن با Online یا Offline Observer.
 
 مقدار lag و از دست رفتن SLA همیشه با هم نمی‌آیند:
 
@@ -228,7 +228,7 @@ flowchart LR
 - **سیستم Airflow.** دکوراتور `@task(sla=datetime.timedelta(seconds=10))`. در Airflow نسخه‌ی **۲٫۱۰٫۲**، مقدار SLA از شروع *pipeline* شمرده می‌شود و نه از شروع task: برای اجرای ۸:۰۰، `processing_task_2` اگر بعد از ۰۸:۰۰:۱۰ شروع شود دیر است. بازسازی SLA با AIP-57 برای Airflow نسخه‌ی ۳٫۱ برنامه‌ریزی شده.
 - **دو job در Flink.** اولی به هر رکورد `start_processing_time_unix_ms` اضافه می‌کند. دومی آن را از metadata به نام `append_time` در Kafka کم می‌کند و صدک‌ها را روی پنجره‌های tumbling یک‌دقیقه‌ای زمان رویداد منتشر می‌کند.
 
-> **In practice:** freshness در stack ما همان lag است: `now() - max(update_date)` در هر جدول Bronze.
+> **In practice:** freshness در stack ما پیش از هر build بررسی می‌شود و همان lag است: `now() - max(update_date)` در هر جدول Bronze.
 >
 > **Your turn:** SLA داشبورد مدیریت «داده تا ساعت ۹ صبح» است. alert را روی چه می‌گذارید؟
 >
@@ -289,11 +289,11 @@ flowchart LR
 
 یک job به نام `visits_decorator_job` در header های کافکا `job_version` و `job_name` و `batch_version` را می‌نویسد. job به نام `visits_reducer_job` همان headerها را به‌علاوه‌ی `parent_lineage` می‌نویسد، که headerهای upstreamی را به‌عنوان JSON دارد، پس هر ردیفی را می‌شود تا منبعش ردیابی کرد.
 
-> **In practice:** trace در OpenTelemetry یک run را دنبال می‌کند و lineage یک جدول را؛ هر دو برای پیدا کردن ریشه‌ی خطا لازم‌اند.
+> **In practice:** وابستگی جدول‌ها در stack ما از `ref()` در dbt درمی‌آید، و data catalog که در حال راه‌اندازی است مالک و توضیح را کنارش می‌گذارد.
 >
 > **Your turn:** ستونی در Gold غلط است. چطور می‌فهمید از کدام جدول Bronze آمده؟
 >
-> *Answer:* با lineage در سطح dataset: اگر DAGها inlet و outlet خود را اعلام کنند، Airflow با OpenLineage گراف جدول‌ها را می‌سازد، و dbt هم این گراف را از `ref()` درمی‌آورد. Dataset Tracker کتاب برای همین پرسش است (pp. 321–325).
+> *Answer:* زنجیر `ref()` را از مدل Gold عقب بروید تا به staging viewی برسید که تنها خواننده‌ی آن جدول Bronze است؛ این Dataset Tracker کتاب است. این‌که غلط از کدام ستون ورودی آمده سؤال دیگری است: باید SQL همان مدل‌ها را خواند یا ابزاری در سطح ستون داشت، یعنی Fine-Grained Tracker (pp. 321–328).
 
 ### خلاصه
 

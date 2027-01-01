@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تکرار کردن یک شمارنده</title>
-<meta name="description" content="عملیات increment-by(n) را به یک leader با دو follower بدهید، بین تأیید هم‌زمان و asynchronous و quorum و بین پیام‌های state-based و log‌محور جابه‌جا شوید، بعد پیوندی را قطع کنید تا latency ذاتی replication تحمیلی شود. تصویری از فصل ۸ کتاب Think Distributed Systems.">
+<title>شمارنده‌ای با سه replica</title>
+<meta name="description" content="عملیات increment-by(n) را به یک leader با دو follower بدهید، بین تأیید synchronous و asynchronous و quorum و بین پیام‌های state-based و log‌محور جابه‌جا شوید، بعد پیوندی را قطع کنید تا replication lag ذاتی تحمیلی شود. تصویری از فصل ۸ کتاب Think Distributed Systems.">
 <link rel="stylesheet" href="../../../../assets/kit.css">
 <style>
   .rm { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: start; }
@@ -28,7 +28,7 @@
       <a href="../../../../index.html">کتابخانه</a><span aria-hidden="true">/</span>
       <a href="../index.html">TDS</a><span aria-hidden="true">/</span>
       <a href="../chapters/08-replication.html">فصل ۸</a><span aria-hidden="true">/</span>
-      <span aria-current="page">تکرار کردن یک شمارنده</span>
+      <span aria-current="page">شمارنده‌ای با سه replica</span>
     </nav>
     <span data-kit-theme></span>
   </div>
@@ -37,9 +37,9 @@
 <main class="page">
   <div class="stage-screen">
     <header class="stage-head">
-      <h1>تکرار کردن یک شمارنده</h1>
-      <p class="lede">کلاینتی عملیات <strong>increment-by(n)</strong> را به leader می‌فرستد، که تغییر را روی پیوندهای نقطه‌به‌نقطه به دو follower تکرار می‌کند. replication <strong>هم‌زمان</strong> پس از تأیید هر followerی به کلاینت پاسخ می‌دهد، <strong>asynchronous</strong> فوری، و <strong>quorum</strong> پس از اکثریتی. تغییر یا به‌شکل <strong>حالت</strong> تازه سفر می‌کند یا به‌شکل <strong>عملیات</strong>.</p>
-      <p class="source-note">تصویری از «latency replication» و «replication هم‌زمان در برابر asynchronous» و «replication state-based در برابر log‌محور» و آن لحظه‌ی آها! درباره‌ی خواندن از follower (صص. ۱۱۱–۱۱۵، شکل‌های ۸.۵ تا ۸.۸). latency پیام، یعنی ۲ تیک برای هر پرش، و مدل تیک و دکمه‌های خواندن مال vault است. پیاده‌سازی مال خود vault است.</p>
+      <h1>شمارنده‌ای با سه replica</h1>
+      <p class="lede">کلاینتی عملیات <strong>increment-by(n)</strong> را به leader می‌فرستد، که تغییر را روی پیوندهای نقطه‌به‌نقطه به دو follower می‌رساند. replication از نوع <strong>synchronous</strong> پس از تأیید هر followerی به کلاینت پاسخ می‌دهد، <strong>asynchronous</strong> فوری، و <strong>quorum</strong> پس از اکثریتی. تغییر یا به‌شکل <strong>حالت</strong> تازه سفر می‌کند یا به‌شکل <strong>عملیات</strong>.</p>
+      <p class="source-note">تصویری از «replication lag» و «replication از نوع synchronous در برابر asynchronous» و «replication state-based در برابر log‌محور» و آن لحظه‌ی آها! درباره‌ی خواندن از follower (صص. ۱۱۱–۱۱۵، شکل‌های ۸.۵ تا ۸.۸). latency پیام، یعنی ۲ تیک برای هر پرش، و مدل تیک و دکمه‌های خواندن مال vault است. پیاده‌سازی مال خود vault است.</p>
     </header>
 
     <div class="sim-stage">
@@ -71,8 +71,8 @@
   <section class="stage-more">
     <h2>به چه چیزی دقت کنید</h2>
     <ul class="notice-list">
-      <li><strong>latency ذاتی:</strong> حتی با پیوندهای سالم، هر followerی هر تغییری را چند تیک پس از leader اعمال می‌کند، چون به‌روزرسانی‌ها نمی‌توانند در همان قدم به هر replicaیی برسند.</li>
-    <li><strong>latency تحمیلی:</strong> پیوندی را قطع کنید و آن follower بیشتر عقب می‌افتد. کلاینت هم‌زمان حالا بی‌پایان منتظر می‌ماند؛ و کلاینت quorum باز هم پاسخش را از leader به‌علاوه‌ی آن یکی follower می‌گیرد.</li>
+      <li><strong>lag ذاتی:</strong> حتی با پیوندهای سالم، هر followerی هر تغییری را چند تیک پس از leader اعمال می‌کند، چون به‌روزرسانی‌ها نمی‌توانند در همان قدم به هر replicaیی برسند.</li>
+    <li><strong>lag تحمیلی:</strong> پیوندی را قطع کنید و آن follower بیشتر عقب می‌افتد. کلاینت synchronous حالا بی‌پایان منتظر می‌ماند؛ و کلاینت quorum باز هم پاسخش را از leader به‌علاوه‌ی آن یکی follower می‌گیرد.</li>
     <li><strong>حالت در برابر log:</strong> روی سیم یا counter = 5 می‌رود یا increment-by(3). اعمال دو بار یک پیام حالت بی‌آزار است؛ و اعمال دو بار یک عملیات نه، که از همین‌جاست که replication لاگ‌محور هر عملیات را دقیقاً یک بار و به ترتیب لازم دارد.</li>
     <li><strong>خواندن از یک follower</strong> می‌تواند مقداری قدیمی‌تر از آن چیزی برگرداند که کلاینت از قبل تأییدش را گرفته بود، که همان هشدار کتاب درباره‌ی «follower برای خواندن» است.</li>
     </ul>
@@ -92,7 +92,7 @@
 <script>
 (function () {
   "use strict";
-  var ACK = { sync: "هم‌زمان", quorum: "quorum", async: "asynchronous" }, TMAX = 12, HOP = 2;
+  var ACK = { sync: "synchronous", quorum: "quorum", async: "asynchronous" }, TMAX = 12, HOP = 2;
   var DEF = { ack: "async", fmt: "log", cut: "none", dup: "no", T: TMAX }, OPS = [[0, 2], [1, 3]], view = Object.assign({}, DEF), tour, ctl = {}, msg, kind;
   function at(o) { return function () { view = Object.assign({}, DEF, o); }; }
   function need(a) { return a === "sync" ? 2 : a === "quorum" ? 1 : 0; }
@@ -133,8 +133,8 @@
     ctl.ack.set(view.ack); ctl.fmt.set(view.fmt); ctl.cut.set(view.cut); ctl.dup.set(view.dup); ctl.T.set(view.T);
   }
   function tw(f) { return function (v) { f(v); render(); tour.free(msg, kind); }; }
-  ctl.ack = Kit.segmented({ label: "تأیید به کلاینت پس از", value: DEF.ack, options: [{ value: "sync", label: "همه، هم‌زمان" }, { value: "quorum", label: "quorum" }, { value: "async", label: "فقط leader" }], onChange: tw(function (v) { view.ack = v; }) });
-  ctl.fmt = Kit.segmented({ label: "چه چیزی تکرار شود", value: DEF.fmt, options: [{ value: "log", label: "عملیات، log" }, { value: "state", label: "حالت" }], onChange: tw(function (v) { view.fmt = v; }) });
+  ctl.ack = Kit.segmented({ label: "تأیید به کلاینت پس از", value: DEF.ack, options: [{ value: "sync", label: "همه، synchronous" }, { value: "quorum", label: "quorum" }, { value: "async", label: "فقط leader" }], onChange: tw(function (v) { view.ack = v; }) });
+  ctl.fmt = Kit.segmented({ label: "چه چیزی فرستاده شود", value: DEF.fmt, options: [{ value: "log", label: "عملیات، log" }, { value: "state", label: "حالت" }], onChange: tw(function (v) { view.fmt = v; }) });
   ctl.cut = Kit.segmented({ label: "پارتیشن شبکه", value: DEF.cut, options: [{ value: "none", label: "هیچ" }, { value: "f2", label: "قطع پیوند follower ۲" }], onChange: tw(function (v) { view.cut = v; }) });
   ctl.dup = Kit.segmented({ label: "تحویل تکراری عملیات ۲ به follower ۱", value: DEF.dup, options: [{ value: "no", label: "نه" }, { value: "yes", label: "بله" }], onChange: tw(function (v) { view.dup = v; }) });
   ctl.T = Kit.slider({ label: "تیک", min: 0, max: TMAX, step: 1, value: DEF.T, onInput: tw(function (v) { view.T = v; }) });
@@ -145,14 +145,14 @@
   tour = Kit.tour({
     captionMount: document.getElementById("caption"), barMount: document.getElementById("bar"), tweak: document.getElementById("tweak"),
     reset: at({}), render: render, interval: 8000,
-    intro: "کلاینت increment-by(2) و بعد increment-by(3) را به leader می‌فرستد و leader آن‌ها را به دو follower تکرار می‌کند (صص. ۱۱۱–۱۱۵، شکل‌های ۸.۵ تا ۸.۸). latency دو تیکی هر پرش و تحویل تکراری مدل vault است.",
+    intro: "کلاینت increment-by(2) و بعد increment-by(3) را به leader می‌فرستد و leader آن‌ها را به دو follower می‌رساند (صص. ۱۱۱–۱۱۵، شکل‌های ۸.۵ تا ۸.۸). latency دو تیکی هر پرش و تحویل تکراری مدل vault است.",
     end: "سناریو تمام شد. «خودتان تغییر بدهید» را باز کنید و حالت تأیید، قالب پیام و پیوندها را عوض کنید.",
     steps: [
       { kind: "ok", run: at({ T: 1 }), say: "در asynchronous، leader عملیات را اعمال می‌کند و کلاینت همان دم تأیید می‌گیرد. followerها هنوز ۰ دارند: پیام‌ها در راه‌اند." },
-      { kind: "ok", run: at({}), say: function () { return "حتی با پیوندهای سالم، هر follower هر تغییر را " + HOP + " تیک پس از leader می‌بیند: خانه‌های زرد. این latency ذاتی replication است، چون پیام نمی‌تواند در همان قدم به همه برسد."; } },
-      { kind: "warn", run: at({ ack: "sync", T: 3 }), say: "در هم‌زمان، کلاینت فقط وقتی تأیید می‌گیرد که هر دو follower تأیید کرده باشند. در تیک ۳ هنوز منتظر است." },
+      { kind: "ok", run: at({}), say: function () { return "حتی با پیوندهای سالم، هر follower هر تغییر را " + HOP + " تیک پس از leader می‌بیند: خانه‌های زرد. این replication lag ذاتی است، چون پیام نمی‌تواند در همان قدم به همه برسد."; } },
+      { kind: "warn", run: at({ ack: "sync", T: 3 }), say: "در حالت synchronous، کلاینت فقط وقتی تأیید می‌گیرد که هر دو follower تأیید کرده باشند. در تیک ۳ هنوز منتظر است." },
       { kind: "ok", run: at({ ack: "sync" }), say: function () { return "رفت و برگشت کامل: عملیات ۱ در تیک " + doneAt({ ack: "sync" }, 1) + " و عملیات ۲ در تیک " + doneAt({ ack: "sync" }, 2) + " تأیید می‌گیرند. بهای این تضمین، latency بیشتر برای کلاینت است." } },
-      { kind: "warn", run: at({ ack: "sync", cut: "f2" }), say: "حالا پیوند follower ۲ قطع است: latency تحمیلی. کلاینت هم‌زمان بی‌پایان منتظر می‌ماند، چون یکی از تأییدها هیچ‌وقت نمی‌رسد." },
+      { kind: "warn", run: at({ ack: "sync", cut: "f2" }), say: "حالا پیوند follower ۲ قطع است: lag تحمیلی. کلاینت synchronous بی‌پایان منتظر می‌ماند، چون یکی از تأییدها هیچ‌وقت نمی‌رسد." },
       { kind: "bad", run: at({ ack: "quorum", cut: "f2" }), say: function () { var s = S({ ack: "quorum", cut: "f2" }); return "با quorum، leader به‌علاوه‌ی follower ۱ کافی است و کلاینت تأیید می‌گیرد. ولی خواندن از follower ۲ مقدار " + s.R[2] + " را می‌دهد، با این‌که کلاینت از قبل " + s.acked + " را دیده: هشدار کتاب درباره‌ی خواندن از follower."; } },
       { kind: "bad", run: at({ dup: "yes" }), say: function () { var s = S({ dup: "yes" }); return "اگر شبکه عملیات ۲ را دو بار به follower ۱ برساند، replication لاگ‌محور آن را دو بار اعمال می‌کند: follower ۱ به " + s.R[1] + " می‌رسد، جلوتر از leader. پس هر عملیات باید دقیقاً یک بار و به ترتیب برسد."; } },
       { kind: "ok", run: at({ dup: "yes", fmt: "state" }), say: "همان تحویل تکراری با replication state-based بی‌آزار است: پیام حالت، یعنی «شمارنده برابر ۵»، هر چند بار هم برسد، همان ۵ را می‌نشاند." }
@@ -160,14 +160,14 @@
   });
 
   Kit.quiz(document.getElementById("quiz"), [
-    { q: "با replication هم‌زمان و یک follower نادست‌یافتنی، کلاینت …",
+    { q: "با replication از نوع synchronous و یک follower نادست‌یافتنی، کلاینت …",
       options: ["فوری پاسخی می‌گیرد", "منتظر می‌ماند تا آن follower تأیید کند", "فوری خطایی می‌گیرد"], answer: 1,
       explain: "تمام شدن به تأیید هر نودی گره خورده (ص. ۱۱۳)." },
     { q: "replication لاگ‌محور برای increment-by(2) و increment-by(3) چه پیام‌هایی می‌فرستد؟",
       options: ["counter = 2 و counter = 5", "increment-by(2) و increment-by(3)", "۲ و ۳ و ۵"], answer: 1,
       explain: "ص. ۱۱۴." },
     { q: "چرا خواندنی از یک follower می‌تواند کلاینت را غافلگیر کند؟",
-      options: ["followerها کندترند", "latency replication: شاید آن follower تازه‌ترین مقدار را نداشته باشد", "followerها دروغ می‌گویند"], answer: 1,
+      options: ["followerها کندترند", "replication lag: شاید آن follower تازه‌ترین مقدار را نداشته باشد", "followerها دروغ می‌گویند"], answer: 1,
       explain: "ص. ۱۱۵." }
   ]);
 })();

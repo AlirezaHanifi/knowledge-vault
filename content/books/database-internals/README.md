@@ -65,9 +65,9 @@ flowchart TB
 
 چند رشته از هر دو بخش رد می‌شوند:
 
-- **مفهوم log**ها به‌شکل WAL در فصل ۵، LSM-Tree در فصل ۷، لاگ تکرارشده در فصل ۱۱ و consensus در فصل ۱۴ پیدا می‌شوند.
+- **ایده‌ی log** به‌شکل WAL در فصل ۵، LSM-Tree در فصل ۷، log replicateشده در فصل ۱۱ و consensus در فصل ۱۴ پیدا می‌شوند.
 - **ترتیب و زمان** به‌شکل ساعت منطقی و consistency model در فصل ۱۱، TrueTime در Spanner در فصل ۱۳ و termها در Raft در فصل ۱۴.
-- **مفهوم quorum**ها به‌شکل consistency قابل تنظیم در فصل ۱۱، و Paxos و quorumهای Flexible Paxos در فصل ۱۴، و 3f + 1 در PBFT در فصل ۱۴.
+- **ایده‌ی quorum** به‌شکل consistency قابل تنظیم در فصل ۱۱، و Paxos و quorumهای Flexible Paxos در فصل ۱۴، و 3f + 1 در PBFT در فصل ۱۴.
 
 ## فصل‌ها
 

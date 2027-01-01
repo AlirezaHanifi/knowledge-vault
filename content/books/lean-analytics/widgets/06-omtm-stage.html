@@ -26,7 +26,7 @@
 <header class="topbar"><div class="topbar-inner"><nav class="crumbs" aria-label="مسیر صفحه"><a href="../../../../index.html">کتابخانه</a><span>/</span><a href="../index.html">Lean Analytics</a><span>/</span><a href="../chapters/06-the-discipline-of-one-metric-that-matters.html">فصل ۶</a><span>/</span><span aria-current="page">انتخاب OMTM</span></nav><span data-kit-theme></span></div></header>
 <main class="page">
 <div class="stage-screen">
-<header class="stage-head"><h1>با تغییر گلوگاه مرحله، OMTM را عوض کنید</h1><p class="lede">هر مرحله یک پرسش ریسکی دارد. metric انتخابی را با پرسش همان مرحله مقایسه کنید و ببینید چرا ثبت‌نام یا CLV همیشه پاسخ درست نیستند.</p><p class="source-note">تصویری از OMTM و چهار دلیل استفاده از آن (صص. ۵۵–۶۱). ترتیب پنج مرحله از فصل‌های بعدی کتاب است؛ برچسب‌های خلاصه و انتخاب‌های مقایسه‌ای ساخت vault‌اند. پیاده‌سازی مال خود vault است.</p></header>
+<header class="stage-head"><h1>با تغییر گلوگاه مرحله، OMTM را عوض کنید</h1><p class="lede">هر مرحله یک پرسش ریسکی دارد. metric انتخابی را با پرسش همان مرحله مقایسه کنید و ببینید چرا ثبت‌نام یا CLV همیشه پاسخ درست نیستند.</p><p class="source-note">تصویری از OMTM و چهار دلیل استفاده از آن (صص. ۵۵–۶۲). ترتیب پنج مرحله از فصل‌های بعدی کتاب است؛ برچسب‌های خلاصه و انتخاب‌های مقایسه‌ای ساخت vault‌اند. پیاده‌سازی مال خود vault است.</p></header>
 <div class="sim-stage">
 <div class="stage-caption" id="caption"></div>
 <div class="stage-scene"><div class="om6"><div class="om6-grid" id="stages"></div><p class="om6-verdict" id="verdict"></p></div></div>
@@ -67,8 +67,8 @@ function scene(stage,metric){return function(){cfg={stage:stage,metric:metric};}
 tour=Kit.tour({captionMount:Kit.$("#caption"),barMount:Kit.$("#bar"),tweak:Kit.$("#tweak"),reset:fresh,render:render,interval:5500,intro:"پنج مرحله را ببینید. کارت روشن مرحله‌ی فعلی است و کادر پایین می‌گوید metric انتخابی به همان پرسش وصل است یا نه.",end:"مرحله و metric را خودتان عوض کنید؛ سپس یک خط success پیش از آزمایش برایش بنویسید.",steps:[
  {kind:"bad",run:scene(0,3),say:"در مرحله‌ی empathy انتخاب CLV وسوسه‌انگیز اما زودهنگام است؛ اول باید evidence مسئله‌ی واقعی را پیدا کنیم (ص. ۵۶)."},
  {kind:"ok",run:scene(0,0),say:"OMTM درست برای empathy شاهد نیاز واقعی است. تمرکز یعنی پاسخ به مهم‌ترین پرسش، نه حذف بقیه‌ی داده‌ها (صص. ۵۵–۵۸)."},
- {kind:"ok",run:scene(1,1),say:"در stickiness، retention در cohort می‌گوید تغییر محصول واقعاً بازگشت را بهتر کرده یا فقط signup بیشتر شده است (ص. ۵۶)."},
- {kind:"ok",run:scene(3,3),say:"در revenue، CLV/CAC باید با payback و margin خوانده شود. یک نسبت خوب با بازگشت خیلی دیر هنوز می‌تواند cash را خالی کند (صص. ۵۸–۶۱)."},
+ {kind:"ok",run:scene(1,1),say:"در stickiness، retention در cohort می‌گوید تغییر محصول واقعاً بازگشت را بهتر کرده یا فقط signup بیشتر شده است (ص. ۵۸)."},
+ {kind:"ok",run:scene(3,3),say:"در revenue، CLV/CAC باید با payback و margin خوانده شود. یک نسبت خوب با بازگشت خیلی دیر هنوز می‌تواند cash را خالی کند (ص. ۴۸)."},
  {kind:"bad",run:scene(4,2),say:"در scale، viral coefficient به‌تنهایی رشد خالص و economics کانال تازه را نشان نمی‌دهد؛ گلوگاه عوض شده و OMTM هم باید عوض شود (ص. ۶۱)."},
  {kind:"ok",run:scene(4,4),say:"Net Adds و economics برای این سناریو تمرکز مناسب‌تری می‌سازند. پس از انتخاب، خط success باید از قبل روشن باشد تا نتیجه توجیه بعدی پیدا نکند (صص. ۶۰–۶۱)."}
 ]});

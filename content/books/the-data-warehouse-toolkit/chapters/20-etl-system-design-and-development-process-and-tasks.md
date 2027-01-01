@@ -246,7 +246,7 @@ lang: fa
 
 - **فصل‌های مرتبط:** [فصل ۵](05-procurement.md) نوع‌های SCD، [فصل ۱۸](18-dimensional-modeling-process-and-tasks.md) mapping و specification، [فصل ۱۹](19-etl-subsystems-and-techniques.md) capabilityها و [فصل ۲۱](21-big-data-analytics.md) cacheهای با latency متفاوت را به این فرایند وصل می‌کنند.
 
-> **In practice:** در reference stack، dlt با cursor روی update_date برای incremental load استفاده می‌شود و Bronze نسخه‌ی خام نزدیک به extract staging است. Silver پاک‌سازی و Gold مدل ابعادی را می‌سازد؛ surrogate key در Gold و lookup زمانی type 2 باید پیش از انتشار fact کامل شود. Airflow dependency و retry و checkpoint، GitLab CI انتشار versionشده و Great Expectations quality gate را اجرا می‌کند. اگر dashboard سریع‌تر روی Silver موقت بماند، باید status موقت و reconciliation بعدی با Gold روشن باشد؛ job سبز به‌تنهایی صحت late data یا hard delete را ثابت نمی‌کند.
+> **In practice:** در reference stack، dlt با cursor روی update_date برای incremental load استفاده می‌شود و Bronze نسخه‌ی خام نزدیک به extract staging است. Silver پاک‌سازی و Gold مدل ابعادی را می‌سازد؛ surrogate key در Gold و lookup زمانی type 2 باید پیش از انتشار fact کامل شود. Airflow retry و checkpoint و GitLab CI انتشار versionشده را اداره می‌کنند؛ source freshness و dbt test نقش quality screen را دارند و testِ ناموفق مدل‌های پایین‌دست را متوقف می‌کند. اگر dashboard سریع‌تر روی Silver موقت بماند، باید status موقت و reconciliation بعدی با Gold روشن باشد؛ job سبز به‌تنهایی صحت late data یا hard delete را ثابت نمی‌کند.
 >
 > **Your turn:** برای KPI ساعتی، pipeline مستقیم به dashboard داده می‌فرستد و بعداً fact اصلاح‌شده با model رسمی متفاوت می‌شود. کدام بخش طراحی ناقص است؟
 >

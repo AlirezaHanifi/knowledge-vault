@@ -28,13 +28,18 @@ lang: fa
 
 *از عنوان‌های خود متن کتاب؛ شماره‌ها صفحه‌ی چاپی‌اند.*
 
-- بخش تفاوت مشتری enterprise — pp. 353–357
-- بخش lifecycle و مسیرهای ورود — pp. 358–359
-- بخش empathy و مطالعه‌ی Coradiant — pp. 359–362
-- بخش stickiness و virality و revenue و scale — pp. 362–364
-- بخش metricهای enterprise — pp. 364–370
-- بخش user group و discrete choice — pp. 367–368
-- بخش pitch و API و barrier to exit — pp. 369–370
+- تفاوت مشتری enterprise: معامله‌ی بزرگ و رسمیت خرید — pp. 354–355
+- محصول legacy، incumbent و چرخه‌ی کند — pp. 355–357
+- عقلانیت و کم‌جرئتی خریدار — p. 357
+- چرخه‌ی عمر startupهای enterprise و الهام — pp. 358–359
+- مرحله‌ی empathy، consulting و segmentation — p. 359
+- مطالعه‌ی موردی Coradiant — pp. 360–362
+- مراحل stickiness، virality، revenue و scale — pp. 362–364
+- کدام metricها مهم‌اند — pp. 364–366
+- بخش disentanglement و support cost — pp. 366–367
+- بخش user group و feedback — pp. 367–368
+- موفقیت pitch و مانع خروج — pp. 369–370
+- جمع‌بندی: startup همان startup است — p. 370
 
 ## یادداشت‌ها
 
@@ -54,13 +59,13 @@ lang: fa
 
 *Figure 29-1 (p. 359): فعالیت و ریسک هر مرحله با فروش سازمانی تطبیق داده می‌شود؛ از consulting تا channel و ecosystem.*
 
-| مرحله | کار اصلی | ریسک برجسته |
+| مرحله | کار اصلی (Figure 29-1، p. 359) | از چه بترسید |
 |---|---|---|
-| empathy | consulting و آزمون ایده و segment اولیه | custom work و overfitting به یک مشتری |
-| stickiness | standardization و integration | شکست deployment و support سنگین |
-| virality | referral و reference و case study | اعتبار کم و ضعیف‌شدن اعتماد |
-| revenue | direct sales و support و pipeline | cash flow و commission و margin |
-| scale | channel و API و ecosystem | عبور از early adopter و هماهنگی partner |
+| empathy | consulting برای آزمودن ایده و تأمین هزینه‌ی کسب‌وکار | lock-in، کنترل IP و overfitting |
+| stickiness | standardization و integration، گذر از سفارشی به عمومی | ناتوانی در integration و بار support |
+| virality | word of mouth، reference و case study | حس بد در بازار و انحصار |
+| revenue | رشد direct sales، خدمات حرفه‌ای و support | مشکل pipeline، شناسایی درآمد و نظام پاداش فروش |
+| scale | channel، analyst، ecosystem، API و محصول ویژه‌ی هر vertical | عبور از chasm و رقبای غول |
 
 ### بررسی consulting، standardization و Coradiant
 
@@ -90,19 +95,21 @@ lang: fa
 | pitch success | کیفیت message و عملکرد channel |
 | API usage | عمق integration و switching cost |
 
-ورود روزانه یا login در enterprise لزوماً علاقه نیست، چون کاربر ممکن است برای شغلش مجبور باشد. باید task completion و productivity و baseline واقعی مشتری پیش از deployment سنجیده شود. buyer و user جدا هستند و دسترسی به user ممکن است محدود باشد؛ بنابراین instrumentation و evidence عملیاتی اهمیت بیشتری می‌یابد (pp. 364–366).
+ورود روزانه یا login در enterprise لزوماً علاقه نیست، چون کاربر ممکن است برای شغلش مجبور باشد. باید task completion و productivity و baseline واقعی مشتری پیش از deployment سنجیده شود. buyer و user جدا هستند و دسترسی به user ممکن است محدود باشد؛ حتی survey گرفتن ممکن است خوشایند کارفرما نباشد (pp. 364–366).
 
 ### بررسی customer profitability و roadmap
 
-مشتریان را با revenue و support و discount و ارتباط راهبردی segment کنید. در نقل‌قول کتاب، ۲۰٪ بالایی ممکن است ۱۵۰ تا ۳۰۰٪ سود را تولید کنند و ۱۰٪ پایینی بخش بزرگی از سود را از بین ببرند. قیمت‌گذاری یا تغییر سرویس می‌تواند جای «فiring» مستقیم مشتری را بگیرد (p. 367).
+مشتریان اولیه‌ی high-touch را جدا کنید و بار support و درخواست‌هایشان را با بقیه بسنجید (p. 366). به نقل کتاب، در بسیاری از شرکت‌های B2B بیست درصد بالایی ۱۵۰ تا ۳۰۰٪ سود را می‌سازند و ده درصد پایینی ۵۰ تا ۲۰۰٪ سود را کم می‌کنند. تغییر قیمت می‌تواند جای اخراج مستقیم مشتری را بگیرد (p. 367).
 
 گروه user group برای validation roadmap مفید است، اما حضوری‌ها ممکن است همه‌ی featureها را تأیید کنند. discrete choice آن‌ها را وادار به بده‌بستان می‌کند: مقایسه‌ی دو بسته‌ی feature و حذف یکی، اطلاعات بهتری از rating یکسان همه‌ی گزینه‌ها می‌دهد (pp. 367–368).
 
 ### بررسی channel و ecosystem
 
-پیام و collateral channel باید ابتدا توسط خود startup آزموده شود تا baseline response و pitch success ساخته شود. URL یا کود اختصاصی partner می‌تواند traffic را به channel وصل کند. API و developer ecosystem integration عمیق‌تر و barrier to exit می‌سازند، اما موفقیت ecosystem می‌تواند هم فرصت acquisition و هم رقابت باشد. در پایان، اصل Lean ثابت است: ریسکی‌ترین فرض را پیدا، کمی و سریع کاهش دهید (pp. 369–370).
+پیام و collateral channel باید ابتدا توسط خود startup آزموده شود تا baseline response و pitch success ساخته شود. URL یا کد اختصاصی partner می‌تواند traffic را به channel وصل کند. API و developer ecosystem integration عمیق‌تر و barrier to exit می‌سازند، و نشان می‌دهد کدام نوآوری‌های بیرونی را باید copy یا acquire کرد. در پایان، اصل Lean ثابت است: ریسکی‌ترین فرض را پیدا، کمی و سریع کاهش دهید (pp. 369–370).
 
 ## بده‌بستان‌ها در یک نگاه
+
+> **Vault note:** این جدول جمع‌بندی vault است؛ همه‌ی فایده‌ها و ریسک‌های آن متن کتاب نیستند.
 
 | انتخاب | فایده | ریسک |
 |---|---|---|

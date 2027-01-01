@@ -99,7 +99,7 @@ flowchart LR
 
 **امنیت:** prompt injection، data poisoning، jailbreak، injection غیرمستقیم از داده‌ی بیرونی و نشت داده‌ی آموزش (p. 366). مدل‌های سنتی و برنامه‌های LLM در یک cluster، با همان ingress و HPA اجرا می‌شوند (p. 367).
 
-> **In practice:** API پیش‌بینی stack مرجع در MLflow نسخه‌ی مدل و پارامترها را ثبت می‌کند و GitLab CI و Argo CD آن را deploy می‌کنند.
+> **In practice:** نسخه‌ی مدل و پارامترهای API پیش‌بینی stack مرجع در MLflow ثبت می‌شود و GitLab CI و Argo CD آن API را deploy می‌کنند.
 >
 > **Your turn:** team می‌خواهد یک دستیار پرسش و پاسخ روی مستندات dbt و runbookها بسازد. کدام چیزها باید مثل وزن مدل نسخه‌گذاری و از همان CI و Argo CD رد شوند؟
 >
@@ -263,7 +263,7 @@ sequenceDiagram
 
 *جدول vault بر پایه‌ی سه مرحله‌ی pp. 400 و 406.*
 
-> **In practice:** stack مرجع Prometheus و Grafana و OTel دارد.
+> **In practice:** stack مرجع Prometheus و Grafana برای متریک و OpenTelemetry Collector برای log دارد، نه trace.
 >
 > **Your turn:** دستیار مستندات team راه افتاده. Grafana نشان می‌دهد latency و نرخ خطا عالی است، ولی کاربران می‌گویند پاسخ‌ها درباره‌ی DAGهای Airflow غلط‌اند. کدام داده را باید نگاه کنید که الان ندارید؟
 >

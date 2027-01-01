@@ -4,6 +4,8 @@
 # scope: * (every Persian book), TECH (the technical books), DIST (storage and distributed-systems books), or comma-separated book slugs.
 # scripts/validate.py fails on any match in a Persian note, README, framework, widget or lab README; scripts/fa_terms.py --fix rewrites them.
 # Longer phrases come first, so they win over the single words inside them.
+# Two words hide two source terms each, and --fix cannot tell: «گذرا» is transient (a failure) or transitive (a dependency),
+# «تکثیر» is replication or duplication. Read the source before you accept the rewrite.
 کنترل خوش‌بینانه‌ی هم‌روندی	optimistic concurrency control	*
 هم‌روندی	concurrency	*
 همروندی	concurrency	*

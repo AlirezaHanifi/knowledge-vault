@@ -123,7 +123,7 @@
       else { if (rule === "gset") { ev.push(["مجموعه‌ی فقط‌رشدی عملیات برداشتن ندارد: remove(" + x + ") نادیده ماند", "bad"]); return; }
         if (items(R[i]).indexOf(x) < 0) return; Object.keys(R[i].tags).forEach(function (t) { if (R[i].tags[t] === x) R[i].removed[t] = true; }); }
       R[i].ts = ++clock; if (!parted) R[1 - i] = clone(R[i]);
-      ev.push(["replica " + (i + 1) + ": " + (o[1] === "+" ? "add" : "remove") + "(" + x + ")" + (parted ? "" : "، و تکرار شد"), "muted"]);
+      ev.push(["replica " + (i + 1) + ": " + (o[1] === "+" ? "add" : "remove") + "(" + x + ")" + (parted ? "" : "، و replicate شد"), "muted"]);
     });
     return { R: R, parted: parted, ev: ev, last: last };
   }
@@ -136,7 +136,7 @@
       b.appendChild(Kit.el("div", { class: "nm" }, "replica " + (i + 1))); b.appendChild(Kit.el("div", { class: "items" }, fmt(items(R[i])))); b.appendChild(tg);
     });
     var n = document.getElementById("net"); n.className = "net " + (out.parted ? "cut" : "up");
-    n.textContent = out.parted ? "✕ پارتیشن: هر تغییر روی همان replica می‌ماند" : "✓ وصل: هر تغییر فوری تکرار می‌شود";
+    n.textContent = out.parted ? "✕ پارتیشن: هر تغییر روی همان replica می‌ماند" : "✓ وصل: هر تغییر فوری replicate می‌شود";
     var same = items(R[0]).join() === items(R[1]).join(), mg = Kit.clear(document.getElementById("merged"));
     mg.className = "merged " + (same ? "ok" : "warn");
     mg.appendChild(Kit.el("span", null, same ? "✓ هر دو replica هم‌گرا شده‌اند:" : "⚠ واگرا: دو سبد متفاوت")); if (same) mg.appendChild(Kit.el("span", { class: "items" }, fmt(items(R[0]))));

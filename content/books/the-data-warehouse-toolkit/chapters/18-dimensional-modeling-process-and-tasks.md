@@ -159,7 +159,7 @@ lang: fa
 
 - **فصل‌های مرتبط:** [فصل ۳](03-retail-sales.md) چهار تصمیم مدل‌سازی، [فصل ۴](04-inventory.md) conformed dimension و bus matrix، [فصل ۱۶](16-insurance.md) detailed implementation matrix، [فصل ۱۷](17-kimball-dw-bi-lifecycle-overview.md) جای این کار در Lifecycle و [فصل ۲۰](20-etl-system-design-and-development-process-and-tasks.md) ادامه‌ی mapping به ETL را پیوند می‌دهند.
 
-> **In practice:** در reference stack، worksheet به issue و مدل SQL نسخه‌دار در GitLab تبدیل می‌شود و نام و grain و source-to-target mapping در merge request بررسی می‌گیرد. Profiling روی replica و sample واقعی، uniqueness و freshness و schema drift را آشکار می‌کند؛ conformed dimension در Silver و fact اتمی در Gold با تست CI ساخته می‌شود. Stakeholderهای product و finance و risk در review معنای metric مشارکت دارند و open issue صاحب مشخص دارد.
+> **In practice:** در reference stack، worksheet به issue و مدل dbt نسخه‌دار در GitLab تبدیل می‌شود و نام و grain و source-to-target mapping در merge request بررسی می‌گیرد. Profiling روی replica و sample واقعی، uniqueness و freshness و schema drift را آشکار می‌کند؛ conformed dimension در Silver و fact اتمی در Gold با dbt ساخته و با dbt test سنجیده می‌شوند. Stakeholderهای product و finance و risk در review معنای metric مشارکت دارند و open issue صاحب مشخص دارد.
 >
 > **Your turn:** مدل‌ساز از روی schema منبع یک fact ساخته، اما stakeholder می‌گوید metric موردنیازش در source نیست. کدام مرحله جا افتاده است؟
 >

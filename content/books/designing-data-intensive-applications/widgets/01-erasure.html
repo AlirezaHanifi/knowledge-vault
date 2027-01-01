@@ -111,7 +111,7 @@
     ],
     practice: [
       { id: "src", name: "دیتابیس منبع", kind: "record", note: "همان system of record محصول. تیم داده فقط از یک replica می‌خواند." },
-      { id: "bronze", name: "Bronze", kind: "log", from: "src", note: "کپی append-only هر نسخه از ردیف که loader دیده است. hard delete در منبع هیچ‌وقت به آن نمی‌رسد." },
+      { id: "bronze", name: "Bronze", kind: "log", from: "src", note: "ردیف‌ها همان‌طور که loader آن‌ها را دیده؛ این‌جا جدولی append-only که همه‌ی نسخه‌ها را نگه می‌دارد. hard delete در منبع هیچ‌وقت به آن نمی‌رسد." },
       { id: "silver", name: "Silver", kind: "derived", from: "bronze", note: "تازه‌ترین نسخه‌ی هر ردیف، که SQL از روی Bronze دوباره می‌سازد." },
       { id: "gold", name: "Gold: خرج هر segment", kind: "derived", from: "silver", note: "داده‌ی تجمیعی. کسی را شناسایی نمی‌کند، اما ردیف‌های این آدم تا rebuild بعدی هنوز در آن شمرده می‌شوند." },
       { id: "csv", name: "خروجی CSV یک تحلیلگر", kind: "snapshot", note: "ماه پیش از یک notebook دانلود شده. هیچ pipelineی از وجودش خبر ندارد." },
@@ -189,7 +189,7 @@
       { say: "حالا rebuild همه‌ی کپی‌های derived را پاک می‌کند: search index و داده‌ی آموزش ML.", kind: "ok", run: function () { rebuild(); } },
       { say: "فقط backup دیشب مانده: snapshotی که هیچ rebuildی به آن نمی‌رسد. باید پیدا و دستی پاک شود؛ بخشی از هزینه‌ی واقعی نگهداری داده (ص. ۲۵).", run: function () { del("backup"); } },
       { say: "صفر کپی، و صفر بعد از rebuild. در نمای کتاب کار تمام است.", kind: "ok", run: function () { focus = null; } },
-      { say: "همین در reference stack: منبع، Bronze که append-only است، Silver و Gold و training set که derived هستند، و یک CSV که تحلیلگری دانلود کرده.", run: function () { setWorld("practice"); seg.set("practice"); } },
+      { say: "همین در reference stack: منبع، جدولی append-only در Bronze، Silver و Gold و training set که derived هستند، و یک CSV که تحلیلگری دانلود کرده.", run: function () { setWorld("practice"); seg.set("practice"); } },
       { say: "ردیف از دیتابیس منبع پاک می‌شود. loader افزایشی hard delete را نمی‌بیند، پس Bronze هنوز همه‌ی نسخه‌های قبلی را دارد.", run: function () { del("src"); } },
       { say: "rebuild هیچ چیزی را پاک نمی‌کند: Silver، Gold و training set همه از روی Bronze ساخته می‌شوند.", kind: "bad", run: function () { rebuild(); } },
       { say: "پس باید از Bronze پاک کرد؛ همان بازنویسی تاریخچه‌ی append-only.", kind: "warn", run: function () { del("bronze"); } },
