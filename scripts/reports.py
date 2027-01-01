@@ -700,14 +700,11 @@ FENCE_RE = re.compile(r"^```(kpi|chart)\n(.*?)\n```$", re.S | re.M)
 PRIORISH = re.compile(r"_(?:q\d_\d\d|h\d_\d\d|fy\d\d|\d\d|\d{4}|ly|py)$")
 
 
-def link_for(lang: str = "fa"):
-    """Links are written for GitHub; on the site a README is its folder's index.html."""
+def link_for(source: Path):
+    """Links in the Persian report README `source` are written for GitHub; the site opens the page."""
     def link(u: str) -> str:
-        if re.match(r"^[a-z]+:", u) or u.startswith("#"):
-            return u
-        u = re.sub(r"(^|/)README\.md(?=$|#)", r"\1index.html", u)
-        return re.sub(r"(chapters/\d\d-[a-z0-9-]+)\.md", r"\1.html", u)
-    link.lang, link.ui = lang, build.UI[lang]
+        return u if u.startswith("#") else build.page_link(u, source)
+    link.lang, link.ui = "fa", build.UI["fa"]
     return link
 
 
@@ -831,7 +828,7 @@ class Period(Renderer):
         return f"../index.html#{anchor}"
 
     def render(self) -> str:
-        link = link_for("fa")
+        link = link_for(self.folder / "README.md")
         self.charts: list[str] = []
         c, m = self.company, self.meta
         intro = self.render_md("\n".join(l for l in (sections(self.body, 2)[0][1]).split("\n")
@@ -919,7 +916,7 @@ class Company(Renderer):
         return f'<ul class="cards library">{"".join(cards)}</ul>'
 
     def render(self) -> str:
-        link = link_for("fa")
+        link = link_for(self.folder / "README.md")
         self.charts = []
         intro = self.render_md("\n".join(l for l in sections(self.body, 2)[0][1].split("\n")
                                          if not l.startswith("# ")), link)
@@ -1008,7 +1005,7 @@ class Sector(Renderer):
         return "".join(out) + self.render_md(content[pos:], link)
 
     def render(self) -> str:
-        link = link_for("fa")
+        link = link_for(self.folder / "README.md")
         self.charts = []
         intro = self.render_md("\n".join(l for l in sections(self.body, 2)[0][1].split("\n")
                                          if not l.startswith("# ")), link)
@@ -1128,7 +1125,7 @@ def library_groups() -> list[dict]:
     for s in sectors():
         rel = s.folder.relative_to(ROOT).as_posix()
         groups.append({"title": s.title, "count": len(s.companies),
-                       "note": f'{inline(s.meta.get("library_note", ""), link_for("fa"))} '
+                       "note": f'{inline(s.meta.get("library_note", ""), link_for(s.folder / "README.md"))} '
                                f'<a href="{rel}/index.html">صفحه‌ی {esc(s.title)} ←</a>',
                        "cards": "".join(company_card(c, f"{rel}/") for c in s.companies)})
     return groups

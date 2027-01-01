@@ -3,6 +3,7 @@
 
     python3 scripts/build.py           # write the HTML
     python3 scripts/build.py --check   # exit 1 if any generated page is stale
+    python3 scripts/build.py --anchors <chapter.md>   # the #fragments to paste in a link to its headings
 
 Chapter notes are the single source of truth. From them this script
 generates, with no dependencies beyond the standard library:
@@ -12,6 +13,7 @@ generates, with no dependencies beyond the standard library:
   content/books/<slug>/index.html           the book hub (chapters, simulations, labs, glossary)
   content/articles/<slug>/…                 a web post series, built like a book (`kind: articles`)
   content/reports/<sector>/…/index.html     company pages for financial reports (scripts/reports.py)
+  …/lab/<name>/index.html, practice/reference-stack.html   lab READMEs and the reference stack
   index.html                                the library (books, articles, then the report sectors)
 
 Generated files are committed so the site opens straight from disk.
@@ -19,11 +21,13 @@ Never edit them by hand — change the Markdown and rebuild.
 """
 from __future__ import annotations
 
+import functools
 import html
 import json
 import os
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,6 +59,7 @@ UI = {
         "toc_aria": "Lesson contents", "nav_aria": "Slide navigation",
         "framework": "Analytical framework", "framework_eyebrow": "The vault’s synthesis",
         "framework_link": "Where this fits in the framework →", "framework_flag": "The vault’s own synthesis across the chapters; every claim names the chapters it rests on.",
+        "ideas": "The same idea in other books", "used": "Where it is used",
     },
     "fa": {
         "dir": "rtl", "library": "کتابخانه", "search": "جست‌وجو", "chapter": "فصل {n}", "skip": "رفتن به متن",
@@ -74,6 +79,7 @@ UI = {
         "figure": "شکل", "fig_open": "باز کردن شکل در اندازه‌ی کامل", "run_marker": "اجرا کنید:",
         "framework": "چارچوب تحلیلی", "framework_eyebrow": "سنتز vault",
         "framework_link": "جایگاه این نوشته در چارچوب ←", "framework_flag": "سنتز خود vault از همه‌ی نوشته‌ها؛ هر ادعا نوشته‌هایی را که بر آن‌ها تکیه دارد نام می‌برد.",
+        "ideas": "همین ایده در کتاب‌های دیگر", "used": "کجا به کار می‌آید",
     },
 }
 UI["en"].update({"figure": "Figure", "fig_open": "Open the figure at full size", "run_marker": "Run it:"})
@@ -199,6 +205,25 @@ def slugify(text: str) -> str:
     return text.replace(" ", "-")
 
 
+HEADING_RE = re.compile(r"^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
+
+
+def github_headings(text: str) -> list[tuple[int, str, str]]:
+    """(level, title, anchor) of every heading outside code fences, with the anchor GitHub gives it:
+    unlike a slide id it keeps the page suffix and numbers repeats. scripts/validate.py checks links with it."""
+    found, counts, fence = [], {}, False
+    for line in text.splitlines():
+        if line.lstrip().startswith(("```", "~~~")):
+            fence = not fence
+        m = None if fence else HEADING_RE.match(line)
+        if m:
+            s = re.sub(r"[^\w\- ]", "", m.group(2).strip().lower()).replace(" ", "-")
+            n = counts.get(s, 0)
+            counts[s] = n + 1
+            found.append((len(m.group(1)), m.group(2), s if n == 0 else f"{s}-{n}"))
+    return found
+
+
 INLINE_HTML = re.compile(r"&lt;(/?(?:sup|sub|kbd|br\s*/?))&gt;")
 
 
@@ -236,7 +261,7 @@ def indent_of(line: str) -> int:
 
 
 def is_block_start(line: str) -> bool:
-    return bool(line.startswith(("```", "#", ">", "|", "![")) or LIST_RE.match(line) or line.strip() == "---")
+    return bool(line.startswith(("```", "#", ">", "|", "![", "<details>", "</details>")) or LIST_RE.match(line) or line.strip() == "---")
 
 
 def table_cells(line: str) -> list[str]:
@@ -268,6 +293,15 @@ def md(text: str, link=lambda u: u) -> str:
                 out.append(f'<figure class="diagram"><pre class="mermaid">{esc(code)}</pre></figure>')
             else:
                 out.append(f'<pre class="code"><code>{esc(code)}</code></pre>')
+            i = j + 1
+            continue
+        m = re.match(r"<details>\s*<summary>(.*?)</summary>\s*$", line)
+        if m:  # a folded hint in a lab README; no nesting
+            j = i + 1
+            while j < n and lines[j].strip() != "</details>":
+                j += 1
+            inner = md("\n".join(lines[i + 1:j]), link)
+            out.append(f'<details class="fold"><summary>{inline(m.group(1), link)}</summary>{inner}</details>')
             i = j + 1
             continue
         m = re.match(r"(#{1,6})\s+(.*)", line)
@@ -441,24 +475,83 @@ def first_sentence(text: str, limit: int = 190) -> str:
     return blurb
 
 
-def page_link(url: str, folder: Path) -> str:
-    """A link written for GitHub in a note inside `folder`, as its generated page: a chapter note of this
-    or another book, a framework, or a book README becomes the HTML page; anything else stays."""
-    if re.match(r"^[a-z]+:", url) or url.startswith("#"):
+def page_link(url: str, source: Path) -> str:
+    """A link written for GitHub in the Markdown file `source`, as its generated page: a chapter note of this
+    or another book, a framework, a book or lab README, a work problem or the reference stack becomes the
+    HTML page, and a fragment naming a heading of a note becomes that slide's id; anything else stays."""
+    if re.match(r"^[a-z]+:", url):
         return url
     path, _, frag = url.partition("#")
-    parts = Path(os.path.normpath(folder / path)).relative_to(ROOT).parts if path.endswith(".md") else ()
+    if not path:  # a heading of the note itself
+        return "#" + slide_id(source, frag, source) if frag and is_deck(source) else url
+    target = Path(os.path.normpath(source.parent / path))
+    parts = target.relative_to(ROOT).parts if path.endswith(".md") else ()
     if len(parts) >= 4 and parts[0] == "content" and parts[1] in {d.name for d in SOURCE_DIRS.values()}:
         inside = "/".join(parts[3:])
-        if inside == "README.md":
+        if inside == "README.md" or re.fullmatch(r"lab/[^/]+/README\.md", inside):
             path = path[:-len("README.md")] + "index.html"
-        elif inside == "framework.md" or re.fullmatch(r"chapters/\d\d-[a-z0-9-]+\.md", inside):
+        elif is_deck(target):
             path = path[:-3] + ".html"
-    elif parts and parts[:2] == ("content", "reports") and parts[-1] == "README.md":
+            if frag:
+                frag = slide_id(target, frag, source)
+    elif parts and parts[-1] == "README.md" and (parts[:2] == ("content", "reports") or parts[:2] == ("practice", "lab")):
         path = path[:-len("README.md")] + "index.html"
-    elif len(parts) == 3 and parts[:2] == ("practice", "problems"):
+    elif parts == ("practice", "reference-stack.md") or (len(parts) == 3 and parts[:2] == ("practice", "problems")):
         path = path[:-3] + ".html"
     return path + ("#" + frag if frag else "")
+
+
+def is_deck(path: Path) -> bool:
+    """A Markdown file that becomes a slide deck: a chapter note or a framework."""
+    return path.name == "framework.md" or (path.parent.name == "chapters" and bool(re.fullmatch(r"\d\d-[a-z0-9-]+\.md", path.name)))
+
+
+# The `##` sections of a chapter note that are one slide each (the Summary and outline share the cover).
+H2_SLIDES = {"Summary": "overview", "Section outline": "overview", "Trade-offs at a glance": "trade-offs",
+             "Key takeaways": "takeaways", "Check yourself": "check", "Beyond the book": "beyond", "Connections": "next"}
+
+
+def plain_link(lang: str):
+    """A link function that keeps every URL, for reading a deck's structure without following its links."""
+    def link(u: str) -> str:
+        return u
+    link.lang, link.ui = lang, UI[lang]
+    return link
+
+
+@functools.lru_cache(maxsize=None)
+def plan_book(folder: Path) -> "Book":
+    return Book(folder)
+
+
+@functools.lru_cache(maxsize=None)
+def deck_plan(path: Path) -> tuple[list[dict], dict[str, str]]:
+    """A note's or framework's slides, and GitHub anchor → slide id for each of its headings. Links are
+    not rewritten here, so two notes that link each other's sections do not recurse."""
+    fw = path.name == "framework.md"
+    book = plan_book(path.parent if fw else path.parent.parent)
+    deck_ = book.framework if fw else next(c for c in book.chapters if c.path == path)
+    deck_.link = plain_link(deck_.lang)
+    slides = framework_slides(deck_) if fw else build_lesson_slides(deck_)
+    queue = [(head, s["id"]) for s in slides for head in s.get("heads", ())]
+    anchors, current, top, q = {}, "overview", "", 0
+    for level, title, anchor in github_headings(split_front_matter(path.read_text(encoding="utf-8"))[1]):
+        if level <= 2:
+            top = H2_ALIASES.get(title, title)
+            current = "overview" if level == 1 else H2_SLIDES.get(top, slides[min(1, len(slides) - 1)]["id"])
+        if q < len(queue) and queue[q][0] == title and (fw and level > 1 or top == "Notes" and level > 2):
+            current = queue[q][1]
+            q += 1
+        anchors[anchor] = current
+    return slides, anchors
+
+
+def slide_id(note: Path, frag: str, source: Path) -> str:
+    sid = deck_plan(note)[1].get(urllib.parse.unquote(frag))
+    if not sid:
+        raise SystemExit(f"{source.relative_to(ROOT)}: no heading for the anchor #{frag} in {note.relative_to(ROOT)}"
+                         " (python3 scripts/build.py --anchors lists them)")
+    return sid
 
 
 def rebase(html_text: str, frm: str, to: str) -> str:
@@ -504,7 +597,7 @@ class Chapter:
 
     def rewrite(self, url: str) -> str:
         """Rewrite a link written for GitHub (Markdown) into one for the lesson (HTML)."""
-        return page_link(url, self.path.parent)
+        return page_link(url, self.path)
 
 
 class Book:
@@ -567,7 +660,7 @@ class Framework:
         self.title = self.meta.get("title") or self.t["framework"]
 
         def link(url: str) -> str:  # links are written for GitHub, relative to the book folder
-            return page_link(url, path.parent)
+            return page_link(url, path)
         link.ui, link.lang = self.t, self.lang
         self.link = link
 
@@ -662,10 +755,12 @@ def question_html(qd: dict, n: int, name: str, link, t=UI["en"]) -> str:
             f'<div class="answer">{answer_html}</div></details>')
 
 
-def quiz_html(text: str, link, t=UI["en"]) -> str:
+def quiz_html(text: str, link, t=UI["en"], back: dict[int, str] = {}) -> str:
     note, questions = parse_quiz(text)
     out = [f'<div class="quiz-note">{md(note, link)}</div>'] if note else []
-    out += [question_html(qd, qi + 1, f"q{qi}", link, t) for qi, qd in enumerate(questions)]
+    for qi, qd in enumerate(questions):
+        q = question_html(qd, qi + 1, f"q{qi}", link, t)
+        out.append(f'<div class="qa-item">{q}{back[qi]}</div>' if back.get(qi) else q)
     return '<div class="quiz-list">' + "\n".join(out) + "</div>"
 
 
@@ -761,8 +856,14 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
     slides: list[dict] = []
     wpages = {w["file"]: w for w in book.widget_pages()}
 
+    pending: list[str] = []  # headings read but not yet on a slide: the next slide made is theirs
+
     def content_slides(sid: str, title: str, text: str, eyebrow: str, nav: str = ""):
+        first = len(slides)
         add_content_slides(slides, sid, title, text, eyebrow, link=link, t=t, lang=ch.lang, wpages=wpages, nav=nav)
+        if len(slides) > first:
+            slides[first]["heads"] = pending[:]
+            pending.clear()
 
     # `#####` titles that repeat in a chapter (a pattern book's Problem/Solution/…) are named
     # with their `####` section in the slide list.
@@ -789,6 +890,7 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
             if text.strip():  # the chapter's own introduction, before its first section
                 content_slides("introduction", t["post_text"] if book.kind == "articles" else t["introduction"], text, t["from_post"] if book.kind == "articles" else t["from_book"])
             continue
+        pending.append(h3)
         subs = sections(text, 4)
         intro = subs[0][1]
         parent = strip_pages(h3)[0]
@@ -798,6 +900,7 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
         if intro.strip():
             content_slides(slugify(parent), h3, intro, t["from_book"])
         for h4, sub in subs[1:]:
+            pending.append(h4)
             # A `#####` heading (the book's own sub-subsection) gets a slide of its own,
             # after the `####` section's lead-in.
             parts = sections(sub, 5)
@@ -808,6 +911,7 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
             if parts[0][1].strip():
                 content_slides(h4_id, h4, parts[0][1], parent)
             for k, (h5, body) in enumerate(parts[1:]):
+                pending.append(h5)
                 # A generic title (Problem, Solution…) without a lead-in: the first slide keeps the `####` anchor.
                 repeated = h5_count.get(nav_label(h5), 0) > 1
                 sid = h4_id if repeated and k == 0 and not parts[0][1].strip() else slugify(strip_pages(h5)[0])
@@ -829,7 +933,8 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
         slides.append(slide("takeaways", t["takeaways"], md(ch.h2["Key takeaways"], link), eyebrow=t["recap"],
                             kind="takeaways"))
     if ch.h2.get("Check yourself"):
-        slides.append(slide("check", t["check"], quiz_html(ch.h2["Check yourself"], link, t),
+        back = {qi: review_back(s, "", REVIEW[ch.lang]) for qi, s in quiz_targets(ch, slides).items()}
+        slides.append(slide("check", t["check"], quiz_html(ch.h2["Check yourself"], link, t, back),
                             eyebrow=t["practice"], kind="quiz"))
     if ch.h2.get("Beyond the book"):
         slides.append(slide("beyond", t["beyond"],
@@ -840,7 +945,7 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
     labs = [l for l in book.labs() if l["chapter"] == ch.number]
     parts = []
     for l in labs:
-        parts.append(f'<div class="lab-card"><p class="lab-title"><a href="../lab/{l["dir"]}/README.md">{esc(l["title"])}</a></p>'
+        parts.append(f'<div class="lab-card"><p class="lab-title"><a href="../lab/{l["dir"]}/index.html">{esc(l["title"])}</a></p>'
                      f'<p>{inline(l["desc"], link)}</p>'
                      f'<pre class="code"><code>cd {book.rel}/lab/{l["dir"]}\n{esc(l["cmd"])}</code></pre></div>')
     conn = ch.h2.get("Connections", "")
@@ -857,8 +962,10 @@ def build_lesson_slides(ch: Chapter) -> list[dict]:
     return unique_ids(slides)
 
 
-def deck(slides: list[dict], *, t: dict, lang: str, link, cover_head: str, toc_title: str, toc_foot: str) -> str:
-    """The slide-deck body shared by lessons and a book's framework page."""
+def deck(slides: list[dict], *, t: dict, lang: str, link, cover_head: str, toc_title: str, toc_foot: str,
+         asides: dict[str, str] = {}) -> str:
+    """The slide-deck body shared by lessons and a book's framework page. `asides` (slide id → HTML) close a
+    slide; they are not part of the slide's own HTML, so search and review never see them."""
     toc, open_group = [], None
     for i, s in enumerate(slides):
         cls = f' class="toc-{s["kind"]}"' if s["kind"] else ""
@@ -883,7 +990,7 @@ def deck(slides: list[dict], *, t: dict, lang: str, link, cover_head: str, toc_t
         kind = f' slide-{s["kind"]}' if s["kind"] else ""
         sections_html.append(
             f'<section class="slide{kind}" id="{s["id"]}" aria-label="{esc(re.sub(r"<[^>]+>", "", s["title"]))}">'
-            f'<div class="slide-inner">{head}<div class="slide-body">{s["html"]}</div></div></section>')
+            f'<div class="slide-inner">{head}<div class="slide-body">{s["html"]}{asides.get(s["id"], "")}</div></div></section>')
     return f"""<div class="progress" aria-hidden="true"><div class="progress-bar"></div></div>
 <div class="lesson-shell">
   <nav class="toc" id="toc" aria-label="{t["toc_aria"]}">
@@ -917,7 +1024,7 @@ def render_lesson(ch: Chapter) -> str:
     toc_foot = (f'<a href="{ch.path.name}">{t["md_source"]}</a>' +
                 (f' · <a href="{prev_ch.html_name}">{t["prev_post" if book.kind == "articles" else "prev_ch"].format(n=num(prev_ch.number, ch.lang))}</a>' if prev_ch else ''))
     body = deck(slides, t=t, lang=ch.lang, link=ch.link, cover_head=cover_head,
-                toc_title=t["chapter"].format(n=num(ch.number, ch.lang)), toc_foot=toc_foot)
+                toc_title=t["chapter"].format(n=num(ch.number, ch.lang)), toc_foot=toc_foot, asides=lesson_asides(ch))
     has_mermaid = any("pre class=\"mermaid\"" in s["html"] for s in slides)
     return page(title=f"{num(ch.number, ch.lang)}. {ch.display_title} · {book.short}",
                 description=ch.blurb(), root=book.up + "../",
@@ -935,14 +1042,24 @@ def framework_slides(fw: Framework) -> list[dict]:
     slides = [slide("overview", fw.title, f'<p class="vault-flag">{t["framework_flag"]}</p>'
                     f'<div class="cover-summary">{md(fw.summary, link)}</div>',
                     eyebrow=t["framework_eyebrow"], kind="cover", nav=t["overview"])]
+    pending: list[str] = []
+
+    def content(title: str, text: str, eyebrow: str):
+        first = len(slides)
+        add_content_slides(slides, slugify(title), title, text, eyebrow, link=link, t=t, lang=lang, wpages=wpages)
+        if len(slides) > first:
+            slides[first]["heads"] = pending[:]
+            pending.clear()
     for h2, text in sections(fw.body, 2):
         if not h2:
             continue
         subs = sections(text, 3)
+        pending.append(h2)
         if subs[0][1].strip() or len(subs) == 1:
-            add_content_slides(slides, slugify(h2), h2, subs[0][1], t["framework"], link=link, t=t, lang=lang, wpages=wpages)
+            content(h2, subs[0][1], t["framework"])
         for h3, sub in subs[1:]:
-            add_content_slides(slides, slugify(h3), h3, sub, h2, link=link, t=t, lang=lang, wpages=wpages)
+            pending.append(h3)
+            content(h3, sub, h2)
     first = book.chapters[0].html_name if book.chapters else ""
     slides.append(slide("next", t["keep"], f'<p class="next-row"><a class="btn primary" href="chapters/{first}">'
                         f'{esc(HUB[lang]["start"])}</a> <a class="btn" href="index.html">{t["back"]}</a></p>',
@@ -974,9 +1091,12 @@ REVIEW = {
 
 
 def quiz_slides(ch: Chapter) -> dict[int, dict]:
+    return quiz_targets(ch, lesson_slides(ch))
+
+
+def quiz_targets(ch: Chapter, slides: list[dict]) -> dict[int, dict]:
     """Question number → the lesson slide that teaches it: where its checkpoint sits or, for a web post
     (no pages), the first section its answer names as «بخش «…»»."""
-    slides = lesson_slides(ch)
     found = {qi: s for s in slides for qi in s.get("quiz", ())}
     by_title = {strip_pages(s["title"])[0]: s for s in reversed(slides) if s["kind"] == ""}
     for qi, qd in enumerate(parse_quiz(ch.h2.get("Check yourself", ""))[1]):
@@ -1126,7 +1246,7 @@ class Problem:
         self.url = path.relative_to(ROOT).with_suffix(".html").as_posix()
 
         def link(u: str) -> str:
-            return page_link(u, path.parent)
+            return page_link(u, path)
         link.lang, link.ui = "fa", UI["fa"]
         self.link = link
 
@@ -1161,7 +1281,7 @@ def practice_labs() -> list[dict]:
     for readme in sorted((PRACTICE / "lab").glob("*/README.md")):
         text = readme.read_text(encoding="utf-8")
         title, para = re.search(r"^# (.+)$", text, re.M), re.search(r"^# .+?\n\n(.+?)\n\n", text, re.S)
-        found.append({"url": f"lab/{readme.parent.name}/README.md", "title": title.group(1), "desc": re.sub(r"\s+", " ", para.group(1))})
+        found.append({"url": f"lab/{readme.parent.name}/index.html", "title": title.group(1), "desc": re.sub(r"\s+", " ", para.group(1))})
     return found
 
 
@@ -1175,7 +1295,7 @@ def render_practice(every: list[Problem]) -> str:
     <p class="eyebrow">{PROBLEMS["eyebrow"]}</p>
     <h1>{PROBLEMS["h1"]}</h1>
     <p class="lede">{PROBLEMS["lede"]}</p>
-    <p class="row"><a class="btn" href="reference-stack.md">{PROBLEMS["stack"]}</a><a class="btn" href="../review.html">{MIXED["h1"]}</a></p>
+    <p class="row"><a class="btn" href="reference-stack.html">{PROBLEMS["stack"]}</a><a class="btn" href="../review.html">{MIXED["h1"]}</a></p>
   </section>
   <h2 id="problems">{PROBLEMS["pages"]}</h2>
   <ul class="cards">{cards}</ul>
@@ -1187,6 +1307,156 @@ def render_practice(every: list[Problem]) -> str:
                 src="practice/problems/*.md", body_class="hub-page")
 
 
+# ---------------------------------------------------------------- backlinks: who points at a lesson slide
+
+CHAPTER_LINK = re.compile(r"\]\(([^)#\s]*chapters/\d\d-[a-z0-9-]+\.md)(?:#([^)\s]+))?\)")
+
+
+def chapter_links(source: Path, text: str) -> list[tuple[str, str]]:
+    """(lesson page from the root, slide id) for each chapter link in `text`; no fragment means the last slide."""
+    found = []
+    for path, frag in CHAPTER_LINK.findall(text):
+        note = Path(os.path.normpath(source.parent / path))
+        if note.exists():
+            found.append((note.relative_to(ROOT).with_suffix(".html").as_posix(),
+                          slide_id(note, frag, source) if frag else "next"))
+    return found
+
+
+@functools.lru_cache(maxsize=None)
+def backlinks() -> dict[tuple[str, str], dict[str, list]]:
+    """(lesson page, slide id) → {"ideas": [(title, url, [(book, url)])], "used": [(title, url, [])]}: shared
+    concepts (content/concepts.md), then work problems, cross-book labs and report pages that link the slide."""
+    found: dict[tuple[str, str], dict[str, list]] = {}
+
+    def add(key: tuple[str, str], group: str, title: str, url: str, more: list = []) -> None:
+        items = found.setdefault(key, {"ideas": [], "used": []})[group]
+        if url not in [x[1] for x in items]:
+            items.append((title, url, more))
+
+    books = [plan_book(p.parent) for d in SOURCE_DIRS.values() for p in sorted(d.glob("*/README.md"))]
+    rows = {(r["book"].short, r["term"]): r for b in books for r in glossary_rows(b)}
+    for c in shared_concepts():
+        members = [rows[k] for k in c["members"] if k in rows]
+        for r in members:
+            if r["chapters"]:
+                lesson, _, sid = r["chapters"][0][1].partition("#")
+                others: dict[str, str] = {}  # one link per book, its first row
+                for o in members:
+                    if o["book"] is not r["book"] and o["chapters"]:
+                        others.setdefault(o["book"].short, o["chapters"][0][1])
+                add((lesson, sid or "next"), "ideas", c["title"], f"concepts.html#{concept_anchor(c['title'])}", list(others.items()))
+    for p in problems():
+        for key in chapter_links(p.path, p.body):
+            add(key, "used", p.title, p.url)
+    for readme in sorted((PRACTICE / "lab").glob("*/README.md")):
+        text = readme.read_text(encoding="utf-8")
+        title = re.search(r"^# (.+)$", text, re.M).group(1)
+        for key in chapter_links(readme, text):
+            add(key, "used", title, readme.with_name("index.html").relative_to(ROOT).as_posix())
+    reports = CONTENT / "reports"
+    for readme in sorted(reports.glob("**/README.md")):
+        meta, body = split_front_matter(readme.read_text(encoding="utf-8"))
+        parts = readme.relative_to(reports).parts  # sector/[company/[period/]]README.md
+        if len(parts) > 2:
+            company = split_front_matter((reports / parts[0] / parts[1] / "README.md").read_text(encoding="utf-8"))[0]
+            name = company.get("name") or parts[1]
+        else:
+            name = meta.get("title") or parts[0]
+        url = readme.with_name("index.html").relative_to(ROOT).as_posix()
+        for h2, content in sections(body, 2):
+            for h3, text in sections(content, 3):
+                head = h3 or h2
+                for key in chapter_links(readme, text):
+                    add(key, "used", f"{name} · {plain(inline(head, lambda u: u))}" if head else name,
+                        url + (f"#{slugify(head)}" if head else ""))
+    return found
+
+
+def lesson_asides(ch: Chapter) -> dict[str, str]:
+    """The quiet «elsewhere» aside of each slide of a lesson that something points at."""
+    page_ = ch.path.with_suffix(".html").relative_to(ROOT).as_posix()
+    here = f"{ch.book.rel}/chapters"
+
+    def a(url: str, label: str) -> str:
+        path, _, frag = url.partition("#")
+        return f'<a href="{esc(os.path.relpath(path, here) + ("#" + frag if frag else ""))}">{label}</a>'
+
+    def name(text: str) -> str:  # a title keeps its own direction
+        return f"<bdi>{esc(text)}</bdi>"
+    out = {}
+    for (lesson, sid), groups in backlinks().items():
+        if lesson != page_:
+            continue
+        html_ = ""
+        for group, items in groups.items():
+            lis = "".join(
+                "<li>" + a(url, name(title)) + (": " + " · ".join(a(u, name(b)) for b, u in more) if more else "") + "</li>"
+                for title, url, more in items[:5 if sid == "next" else 3])
+            if lis:
+                html_ += f'<div><p class="elsewhere-head">{ch.t["ideas" if group == "ideas" else "used"]}</p><ul>{lis}</ul></div>'
+        out[sid] = f'<aside class="elsewhere">{html_}</aside>'
+    return out
+
+
+# ---------------------------------------------------------------- lab READMEs and the reference stack as pages
+
+def render_document(source: Path, *, lang: str, crumbs: list[tuple[str, str | None]], eyebrow: str, row: str = "") -> str:
+    """One Markdown file as a page that looks like a work problem: title, the map of its `##` sections, the text."""
+    text = split_front_matter(source.read_text(encoding="utf-8"))[1]
+    title = re.search(r"^# (.+)$", text, re.M).group(1)
+    body_md = re.sub(r"\A\s*# .+\n", "", text)
+
+    def link(u: str) -> str:
+        return page_link(u, source)
+    link.lang, link.ui = lang, UI[lang]
+    nav = "".join(f'<li><a href="#{slugify(h)}">{inline(h, link)}</a></li>' for h, _ in sections(body_md, 2) if h)
+    plain_title = plain(inline(title, link))
+    body = f"""<main class="page hub problem-page" id="main">
+  <section class="hero">
+    <p class="eyebrow">{esc(eyebrow)}</p>
+    <h1>{inline(title, link)}</h1>
+    {row}
+  </section>
+  <div class="problem-grid">
+    <nav class="problem-nav" aria-label="{UI[lang]["contents"]}"><ul>{nav}</ul></nav>
+    <article class="problem-body">{md(body_md, link)}</article>
+  </div>
+  <p class="footer"><a href="{source.name}">{source.name}</a></p>
+</main>"""
+    return page(title=plain_title, description=plain_title, root="../" * (len(source.relative_to(ROOT).parts) - 1),
+                lang=lang, crumbs=crumbs + [(plain_title, None)], body=body, src=source.relative_to(ROOT).as_posix(),
+                body_class="hub-page", mermaid="```mermaid" in body_md)
+
+
+def document_pages(books: list[Book]) -> dict[Path, str]:
+    out = {}
+    for book in books:
+        t = UI[book.lang]
+        for lab in book.labs():
+            readme = book.folder / "lab" / lab["dir"] / "README.md"
+            ch = next((c for c in book.chapters if c.number == lab["chapter"]), None)
+            label = t["chapter"].format(n=num(lab["chapter"], book.lang))
+            crumbs = [(t["library"], "../../" + book.up + "index.html"), (book.short, "../../index.html")]
+            row = ""
+            if ch:
+                crumbs.append((label, f"../../chapters/{ch.html_name}"))
+                row = (f'<p class="row"><a class="btn" href="../../chapters/{ch.html_name}">{esc(label)}: '
+                       f'<bdi>{esc(ch.display_title)}</bdi></a></p>')
+            out[readme.with_name("index.html")] = render_document(
+                readme, lang=book.lang, crumbs=crumbs, eyebrow=HUB[book.lang]["lab_exp"], row=row)
+    for lab in practice_labs():
+        readme = (PRACTICE / lab["url"]).with_name("README.md")
+        out[readme.with_name("index.html")] = render_document(
+            readme, lang="fa", eyebrow=PROBLEMS["lab"],
+            crumbs=[(UI["fa"]["library"], "../../../index.html"), (PROBLEMS["h1"], "../../index.html")])
+    stack = PRACTICE / "reference-stack.md"
+    if stack.exists():
+        out[stack.with_suffix(".html")] = render_document(
+            stack, lang="en", eyebrow="Practice", crumbs=[("Library", "../index.html"), ("Work problems", "index.html")])
+    return out
+
+
 # ---------------------------------------------------------------- book hub
 
 def render_book(book: Book) -> str:
@@ -1196,7 +1466,7 @@ def render_book(book: Book) -> str:
     fa = lang == "fa"
 
     def link(u: str) -> str:
-        return page_link(u, book.folder)
+        return page_link(u, book.folder / "README.md")
     link.lang, link.ui = lang, UI[lang]
 
     def attr(text_lang: str) -> str:  # a Persian piece of text on an English page, or vice versa
@@ -1228,9 +1498,9 @@ def render_book(book: Book) -> str:
         f'<span class="card-title"{attr(w["lang"])}>{esc(w["title"])}</span><span class="card-desc"{attr(w["lang"])}>{esc(w["desc"])}</span></a></li>'
         for w in widgets)
     lrows = "".join(
-        f'<tr><td class="num">{num(l["chapter"], lang)}</td><td{attr("fa" if rtl_attr(l["title"]) else "en")}><a href="lab/{l["dir"]}/README.md">{esc(l["title"])}</a></td>'
+        f'<tr><td class="num">{num(l["chapter"], lang)}</td><td{attr("fa" if rtl_attr(l["title"]) else "en")}><a href="lab/{l["dir"]}/index.html">{esc(l["title"])}</a></td>'
         f'<td><code>{esc(l["cmd"])}</code></td></tr>' for l in labs)
-    glossary = book.h2.get("Key concepts", "")
+    glossary = "\n".join(link_sections(book, l) for l in book.h2.get("Key concepts", "").split("\n"))
     gtable = md(glossary, link)
     m = book.meta
     authors = h["and"].join(m.get("authors") or [])
@@ -1400,9 +1670,14 @@ def shared_concepts() -> list[dict]:
             continue
         head, _, rest = body.strip().partition("\n")
         members = [(s.strip(), term) for s, term in re.findall(r"(?:^کتاب‌ها:|؛)\s*([^«؛]+)«([^»]+)»", head)]
+        symptoms = ""  # «نشانه‌ها: … ؛ …» directly below: words for the search only, never shown
+        if rest.startswith("نشانه‌ها:"):
+            symptoms, _, rest = rest.partition("\n")
+            symptoms = symptoms.removeprefix("نشانه‌ها:").strip()
         text, _, qa = rest.partition("**پرسش:**")
         q, _, a = qa.partition("*Answer:*")
-        found.append({"title": title, "members": members, "text": text.strip(), "q": q.strip(), "a": a.strip()})
+        found.append({"title": title, "members": members, "text": text.strip(), "q": q.strip(), "a": a.strip(),
+                      "symptoms": symptoms})
     return found
 
 
@@ -1434,14 +1709,14 @@ def render_concepts(books: list[Book]) -> str:
     groups, _ = concept_groups(books)
 
     def note_link(u: str) -> str:
-        return u if re.match(r"^[a-z]+:|^#", u) else "content/" + page_link(u, CONTENT)
+        return u if re.match(r"^[a-z]+:|^#", u) else "content/" + page_link(u, CONCEPTS_MD)
     note_link.lang, note_link.ui = "fa", UI["fa"]
 
     def book_link(book: Book):
         def link(u: str) -> str:
             if re.match(r"^[a-z]+:", u) or u.startswith("#"):
                 return u
-            return f"{book.rel}/{page_link(u, book.folder)}"
+            return f"{book.rel}/{page_link(u, book.folder / 'README.md')}"
         link.lang, link.ui = book.lang, UI[book.lang]
         return link
 
@@ -1511,6 +1786,45 @@ def plain(html_text: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
+def words(text: str) -> str:
+    """Text as normalized words between spaces, so that `a in b` compares whole words (Persian and Latin)."""
+    text = text.lower().translate(str.maketrans("يىكۀةأإآ", "ییکههااا"))
+    text = re.sub(r"[\u200c-\u200f\u0640\u064b-\u065f\u0670]", "", text)
+    return " " + " ".join(re.findall(r"[^\W_]+", text)) + " "
+
+
+def term_slide(note: Path, term: str) -> str | None:
+    """The slide of a note that a glossary term is about: the first whose title has the term, else the first
+    content slide that has it in bold (a checkpoint's bold does not count)."""
+    want = words(term)
+    content = [s for s in deck_plan(note)[0] if s["kind"] == ""]
+    if not want.strip():
+        return None
+    for s in content:
+        if want in words(plain(inline(strip_pages(s["title"])[0], lambda u: u))):
+            return s["id"]
+    for s in content:
+        body = s["html"].split('<aside class="checkpoint"')[0]
+        if any(want in words(plain(x)) for x in re.findall(r"<strong>(.*?)</strong>", body, re.S)):
+            return s["id"]
+    return None
+
+
+def link_sections(book: Book, line: str) -> str:
+    """A *Key concepts* row whose chapter links lead to the section: the written fragment, else term_slide."""
+    if not line.strip().startswith("|"):
+        return line
+    term = plain(inline(table_cells(line)[0], lambda u: u))
+
+    def fix(m):
+        url, note = f"chapters/{m.group(1)}.md{m.group(2) or ''}", book.folder / "chapters" / f"{m.group(1)}.md"
+        if m.group(2):
+            return f"]({page_link(url, book.folder / 'README.md')})"
+        sid = term_slide(note, term) if note.exists() else None
+        return f"](chapters/{m.group(1)}.html{'#' + sid if sid else ''})"
+    return re.sub(r"\]\(chapters/(\d\d-[a-z0-9-]+)\.md(#[^)\s]*)?\)", fix, line)
+
+
 def glossary_rows(book: Book) -> list[dict]:
     """The *Key concepts* table: one row per idea, with the chapters (lesson pages) that discuss it."""
     rows = []
@@ -1522,8 +1836,9 @@ def glossary_rows(book: Book) -> list[dict]:
         if len(cells) < 2 or cells[0] in ("Concept", "مفهوم", "Term", "اصطلاح"):
             continue
         term = plain(inline(cells[0], lambda u: u))
-        chapters = [(plain(inline(label, lambda u: u)), f"{book.rel}/chapters/{n}.html")
-                    for label, n in re.findall(r"\[([^\]]+)\]\(chapters/(\d\d-[a-z0-9-]+)\.md[^)]*\)", cells[2] if len(cells) > 2 else "")]
+        linked = table_cells(link_sections(book, line))
+        chapters = [(plain(inline(label, lambda u: u)), f"{book.rel}/{url}")
+                    for label, url in re.findall(r"\[([^\]]+)\]\((chapters/\d\d-[^)]+)\)", linked[2] if len(linked) > 2 else "")]
         rows.append({"term": term, "definition": cells[1], "chapters": chapters, "book": book})
     return rows
 
@@ -1531,10 +1846,10 @@ def glossary_rows(book: Book) -> list[dict]:
 def search_index(books: list[Book]) -> str:
     items: list[list[str]] = []
 
-    def add(kind: str, title: str, ctx: str, url: str, text: str = "") -> None:
+    def add(kind: str, title: str, ctx: str, url: str, text: str = "", keys: str = "") -> None:
         title = plain(title)
-        if title:
-            items.append([kind, title, plain(ctx), url, plain(text)])
+        if title:  # `keys` are symptoms: searched just below the title, never shown
+            items.append([kind, title, plain(ctx), url, plain(text)] + ([plain(keys)] if keys else []))
 
     for b in books:
         topic = TOPICS.get(b.meta.get("topic", ""), ("",))[0]
@@ -1561,16 +1876,18 @@ def search_index(books: list[Book]) -> str:
                         f"{url}#{s['id']}", s["html"])
         for l in b.labs():
             add("lab", l["title"], f"{b.short} · " + UI[b.lang]["chapter"].format(n=num(l["chapter"], b.lang)),
-                f"{b.rel}/lab/{l['dir']}/README.md", l["desc"])
+                f"{b.rel}/lab/{l['dir']}/index.html", l["desc"])
     groups, _ = concept_groups(books)
     for anchor, g in groups.items():
         # the other names an idea goes by count as its context, so any of them finds it
         names = " · ".join(dict.fromkeys(x for r in g["rows"] for x in (r["book"].short, r["term"]) if x != g["title"]))
         add("concept", g["title"], names, f"concepts.html#{anchor}",
-            " ".join(md(r["definition"]) for r in g["rows"]) + (" " + md(g["note"]["text"]) if g["note"] else ""))
+            " ".join(md(r["definition"]) for r in g["rows"]) + (" " + md(g["note"]["text"]) if g["note"] else ""),
+            g["note"]["symptoms"] if g["note"] else "")
     for p in problems():
         intro = md(re.split(r"(?m)^## ", p.body)[0], p.link)
-        add("problem", p.title, PROBLEMS["h1"], p.url, p.meta.get("description", "") + " " + intro)
+        add("problem", p.title, PROBLEMS["h1"], p.url, p.meta.get("description", "") + " " + intro,
+            str(p.meta.get("symptoms") or ""))
         for h, text in sections(p.body, 2):
             if h:
                 add("problem", h, f'{PROBLEMS["h1"]} · {p.title}', f"{p.url}#{slugify(h)}", md(text, p.link))
@@ -1596,6 +1913,7 @@ def outputs() -> dict[Path, str]:
                               PRACTICE / "index.html": render_practice(problems())}
     out.update({p.path.with_suffix(".html"): render_problem(p, problems()) for p in problems()})
     out.update(reports_module().outputs())
+    out.update(document_pages(books))
     for b in books:
         out[b.folder / "index.html"] = render_book(b)
         if b.framework:
@@ -1607,8 +1925,18 @@ def outputs() -> dict[Path, str]:
     return out
 
 
+def print_anchors(note: str) -> int:
+    for level, title, anchor in github_headings(split_front_matter(Path(note).read_text(encoding="utf-8"))[1]):
+        if 3 <= level <= 5:
+            print(f"#{anchor}\t{'#' * level} {title}")
+    return 0
+
+
 def main() -> int:
-    check = "--check" in sys.argv[1:]
+    args = sys.argv[1:]
+    if "--anchors" in args:
+        return print_anchors(args[args.index("--anchors") + 1])
+    check = "--check" in args
     stale = []
     for path, text in outputs().items():
         current = path.read_text(encoding="utf-8") if path.exists() else None

@@ -471,6 +471,15 @@ html[dir="rtl"] .tour-dot.tour-now i::after { transform-origin: right center; }
   }
   .tour-transport .tour-step .btn-label { display: none; }
   .tour-tools { margin-inline-start: 0; }
+  /* A phone: the stage is one screen, so the narration (top) and the step controls (bottom) stay
+     in view together while the picture scrolls between them. */
+  .sim-stage { height: calc(100vh - 8px); min-height: 500px; margin-block: 4px; }
+  .sim-stage, .sim-stage:has(.stage-tweak:not([hidden])) { grid-template-rows: auto auto minmax(180px, 1fr) auto auto; }
+  .stage-caption { max-height: 30vh; overflow: auto; }
+  .stage-side, .stage-side .stats { flex-wrap: nowrap; overflow-x: auto; }
+  .stage-side .stat { flex: none; }
+  .stage-tweak { max-height: 34vh; }
+  html.embed.stage-fill .sim-stage { height: auto; min-height: 0; margin: 0; }
 }
 html.embed .stage-head, html.embed .stage-more { display: none; }
 html.embed.stage-fill .stage-page .page { padding: 2px; }
