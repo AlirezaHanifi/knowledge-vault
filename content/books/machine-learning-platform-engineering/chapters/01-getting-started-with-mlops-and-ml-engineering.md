@@ -157,9 +157,9 @@ lang: fa
 
 > **In practice:** stack مرجع همین زنجیره‌ی شکل ۱.۹ را دارد: GitLab CI image را می‌سازد و tag را در repo deploy بالا می‌برد، و Argo CD cluster را با Git هم‌گام می‌کند.
 >
-> **Your turn:** data scientist مدل تازه‌ای را در MLflow ثبت کرده، ولی API پیش‌بینی هنوز مدل قبلی را جواب می‌دهد. در زنجیره‌ی شکل ۱.۹ کدام حلقه جا افتاده؟
+> **Your turn:** data scientist مدل تازه‌ای را در MLflow ثبت کرده، ولی API پیش‌بینی هنوز مدل قبلی را جواب می‌دهد. در زنجیره‌ی CI، تغییر repo deploy و هم‌گام‌سازی با Argo CD کدام حلقه جا افتاده؟
 >
-> *Answer:* ثبت در registry به‌تنهایی deploy نیست: یا سرویس باید مدل را از registry با نام و مرحله بخواند، یا CI باید image تازه بسازد و tag را در repo deploy عوض کند تا Argo CD آن را sync کند (pp. 16–17). کدام راه را انتخاب کنید، رد آن را در Git نگه دارید.
+> *Answer:* ثبت در registry به‌تنهایی deploy نیست: یا سرویس باید مدل را از registry با نام و مرحله بخواند، و چون فقط هنگام start بار می‌کند restart هم شود، یا CI باید image تازه بسازد و tag را در repo deploy عوض کند تا Argo CD آن را sync کند (pp. 16–17). کدام راه را انتخاب کنید، رد آن را در Git نگه دارید.
 
 ### ۱.۴ ساختن سیستم‌های ML
 

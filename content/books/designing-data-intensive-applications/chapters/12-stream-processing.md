@@ -13,7 +13,7 @@ lang: fa
 
 ## خلاصه
 
-پردازش stream همان پردازش batch روی ورودی unbounded است: رویدادها مدام و کمی بعد از رخ دادنشان پردازش می‌شوند. فصل اول به این می‌پردازد که event streamها چطور **منتقل** می‌شوند: پیام‌رسانی مستقیم، brokerهای سبک AMQP و JMS که پیام‌ها را واگذار و پاک می‌کنند، و **brokerهای مبتنی بر log**، به سبک Kafka، که یک log مرتب و shardشده را نگه می‌دارند و consumerها با offset آن را می‌خوانند. بعد **دیتابیس را به شکل stream** می‌بیند: change data capture و event sourcing سیستم‌های مشتق‌شده را بدون dual write synchronous نگه می‌دارند، و log compaction اجازه می‌دهد یک stream نسخه‌ی کاملی از یک دیتابیس را نگه دارد. در آخر **پردازش streamها** را پوشش می‌دهد: کاربردها، یعنی complex event processing، stream analytics و materialized view؛ دشواری **زمان**، یعنی event time در برابر processing time، late eventها و انواع window؛ سه نوع **stream join**؛ و **تحمل fault** با معنای exactly-once، یا effectively-once، از راه microbatching، checkpointing، تراکنش و idempotence.
+پردازش stream همان پردازش batch روی ورودی unbounded است: رویدادها مدام و کمی بعد از رخ دادنشان پردازش می‌شوند. فصل اول به این می‌پردازد که event streamها چطور **منتقل** می‌شوند: پیام‌رسانی مستقیم، brokerهای سبک AMQP و JMS که پیام‌ها را واگذار و پاک می‌کنند، و **brokerهای مبتنی بر log**، به سبک Kafka، که یک log مرتب و shardشده را نگه می‌دارند و consumerها با offset آن را می‌خوانند. بعد **دیتابیس را به شکل stream** می‌بیند: change data capture و event sourcing سیستم‌های مشتق‌شده را بدون dual write در sync نگه می‌دارند، و log compaction اجازه می‌دهد یک stream نسخه‌ی کاملی از یک دیتابیس را نگه دارد. در آخر **پردازش streamها** را پوشش می‌دهد: کاربردها، یعنی complex event processing، stream analytics و materialized view؛ دشواری **زمان**، یعنی event time در برابر processing time، late eventها و انواع window؛ سه نوع **stream join**؛ و **تحمل fault** با معنای exactly-once، یا effectively-once، از راه microbatching، checkpointing، تراکنش و idempotence.
 
 ## نکته‌های کلیدی
 
@@ -33,7 +33,7 @@ lang: fa
   - سیستم‌های پیام‌رسانی (p. 489)
   - مفهوم message broker مبتنی بر log (p. 495)
 - دیتابیس و stream (p. 500)
-  - مفهوم synchronous نگه داشتن سیستم‌ها (p. 501)
+  - نگه داشتن سیستم‌ها در sync (p. 501)
   - مفهوم change data capture (p. 503)
   - مفهوم state، stream و immutability (p. 508)
 - پردازش streamها (p. 513)
@@ -106,17 +106,17 @@ lang: fa
 
 > **Try it:** [مفهوم partitioned log و consumer offset](../widgets/12-log-offsets.html): یک consumer را crash کنید تا پیام‌ها دوباره پردازش شوند، یا بگذارید یکی از دوره‌ی نگه‌داری عقب بیفتد.
 
-> **In practice:** لایه‌ی Bronze در reference stack فقط append می‌شود و cursor روی `update_date` نشان می‌دهد loader تا کجا خوانده؛ چیزی شبیه یک log و یک consumer offset، با این فرق که دیتابیس منبع log نیست.
+> **In practice:** در reference stack، cursor روی `update_date` نشان می‌دهد loader تا کجا خوانده؛ چیزی شبیه consumer offset، با این فرق که دیتابیس منبع log نیست.
 >
-> **Your turn:** یک تیم تازه می‌خواهد همه‌ی تغییرهای جدول مشتری‌ها در یک سال گذشته را دوباره پردازش کند. Bronze چه چیزی را به آن‌ها می‌دهد که خود دیتابیس منبع نمی‌دهد؟ و چه چیزی را نمی‌دهد؟
+> **Your turn:** یک تیم تازه می‌خواهد همه‌ی تغییرهای جدول مشتری‌ها در یک سال گذشته را دوباره پردازش کند. Bronze کی می‌تواند این را بدهد، و در بهترین حالت هم چه چیزی را ندارد؟
 >
-> *Answer:* Bronze مثل یک log نگه‌داشته‌شده است: می‌شود آن را از هر نقطه دوباره خواند، و خواندنش روی منبع یا consumerهای دیگر اثری ندارد (pp. 495–500)؛ منبع فقط وضعیت فعلی را دارد. اما Bronze فقط نسخه‌هایی را دارد که loader در لحظه‌ی اجرا دیده: اگر یک ردیف بین دو اجرا دو بار عوض شده باشد، تغییر میانی هرگز ثبت نشده؛ این را فقط CDC از روی log دیتابیس می‌دهد (pp. 503–504).
+> *Answer:* فقط اگر آن جدول append-only باشد؛ بیشتر جدول‌های Bronze با merge فقط آخرین نسخه‌ی هر ردیف را نگه می‌دارند، مثل log compaction (pp. 505–506). جدول append-only را می‌شود مثل log از هر نقطه دوباره خواند، بی‌آن‌که روی منبع اثری بگذارد (pp. 495–500). اما همان هم فقط نسخه‌هایی را دارد که loader در لحظه‌ی اجرا دیده: تغییر میانی بین دو اجرا ثبت نشده؛ این را CDC از روی log دیتابیس می‌دهد (pp. 503–504).
 
 ### دیتابیس و stream
 
 مفهوم event sourcing یک event stream را منبع حقیقت می‌کند؛ اما حتی دیتابیس‌های mutable هم stream هستند: هر نوشتن یک رویداد است؛ یک **replication log** streamی از نوشتن‌هاست، و **state machine replication** همان رویدادهای قطعی را به همان ترتیب اعمال می‌کند (pp. 500–501).
 
-#### مفهوم synchronous نگه داشتن سیستم‌ها (pp. 501–502)
+#### نگه داشتن سیستم‌ها در sync (pp. 501–502)
 
 اپلیکیشن‌های واقعی یک دیتابیس OLTP، یک cache، یک search index و یک warehouse را ترکیب می‌کنند که هر کدام نسخه‌ی خودشان را دارند. dumpهای کامل، یعنی ETL، کندند، پس بعضی اپلیکیشن‌ها **dual write** می‌کنند؛ یعنی اپلیکیشن خودش در هر سیستم می‌نویسد. دو حالت شکست:
 
@@ -124,7 +124,7 @@ lang: fa
 
 *Figure 12-4 (p. 502): با dual write، دو سیستم ممکن است همان نوشتن‌ها را به ترتیب‌های متفاوت اعمال کنند و بی‌صدا برای همیشه ناسازگار بمانند.*
 
-بدون version vector حتی متوجه نمی‌شوید؛ و یک نوشتن ممکن است شکست بخورد در حالی که دیگری موفق شده، که مسئله‌ی atomic commit است. دو leader هست و هیچ‌کدام از دیگری followerی نمی‌کند. بهتر: دیتابیس را **تنها leader** کنید و index را **follower** آن.
+بدون version vector حتی متوجه نمی‌شوید؛ و یک نوشتن ممکن است شکست بخورد در حالی که دیگری موفق شده، که مسئله‌ی atomic commit است. دو leader هست و هیچ‌کدام از دیگری تبعیت نمی‌کند. بهتر: دیتابیس را **تنها leader** کنید و index را **follower** آن.
 
 > **Try it:** [مقایسه‌ی dual write و change log](../widgets/13-dual-writes.html): دو به‌روزرسانی هم‌زمان را با و بدون change log به یک دیتابیس و یک search index بفرستید.
 
@@ -134,7 +134,7 @@ lang: fa
 
 ![دو client در دیتابیس منبع حقیقت می‌نویسند؛ change data capture هر تغییر را به یک log اضافه می‌کند، و search index و data warehouse هر کدام log را به ترتیب مصرف می‌کنند](../figures/12-05.png)
 
-*Figure 12-5 (p. 503): سیستم‌های مشتق‌شده از log دیتابیس followerی می‌کنند، پس همه تغییرها را به یک ترتیب اعمال می‌کنند.*
+*Figure 12-5 (p. 503): سیستم‌های مشتق‌شده از log دیتابیس تبعیت می‌کنند، پس همه تغییرها را به یک ترتیب اعمال می‌کنند.*
 
 | جنبه | جزئیات |
 |---|---|
@@ -168,7 +168,7 @@ lang: fa
 وضعیت فعلی، مثل صندلی‌های خالی، موجودی یک حساب یا نمودار زمان پاسخ، نتیجه‌ی رویدادهاست. **مفهوم state انتگرال event stream در طول زمان است؛ change stream مشتق state است**؛ شکل ۱۲-۷. به گفته‌ی Jim Gray و Andreas Reuter در ۱۹۹۲، با داشتن log در اصل به دیتابیس نیازی ندارید؛ دیتابیس برای کارایی خواندن وجود دارد. log compaction بین log و state پل می‌زند (pp. 508–509).
 
 - **فایده‌های رویدادهای immutable** (pp. 509–510): **دفتر کل** حسابدارها فقط append می‌شود و اشتباه‌ها را با ثبت جبرانی درست می‌کند؛ تشخیص و بازیابی از deployهای باگ‌دار آسان‌تر است؛ پشتیبانی مشتری یک audit log دارد؛ رویدادها اطلاعاتی را نگه می‌دارند که state دور می‌ریزد، مثل کالایی که به سبد اضافه و بعد حذف شده؛ که برای تحلیل مفید است.
-- **چند view از یک log** (pp. 510–511): Druid از Kafka ingest می‌کند؛ sinkهای Kafka Connect به هر جایی export می‌کنند؛ به جای یک migration پرخطر، یک view تازه‌ی بهینه برای خواندن را کنار قبلی اجرا کنید. این‌که داده را به همان شکلی بنویسید که کوئری می‌شود یک مغالطه است؛ وقتی viewها مشتق‌شده‌اند، بحث‌های normalization رنگ می‌بازند؛ timeline اجتماعی بسیار denormalize است اما با fan-out synchronous می‌ماند.
+- **چند view از یک log** (pp. 510–511): Druid از Kafka ingest می‌کند؛ sinkهای Kafka Connect به هر جایی export می‌کنند؛ به جای یک migration پرخطر، یک view تازه‌ی بهینه برای خواندن را کنار قبلی اجرا کنید. این‌که داده را به همان شکلی بنویسید که کوئری می‌شود یک مغالطه است؛ وقتی viewها مشتق‌شده‌اند، بحث‌های normalization رنگ می‌بازند؛ timeline اجتماعی بسیار denormalize است اما با fan-out در sync می‌ماند.
 - **کنترل concurrency** (pp. 511–512): viewها asynchronous به‌روز می‌شوند، پس مشکل read-your-writes پیش می‌آید؛ به‌روزرسانی هم‌زمان view تراکنش توزیع‌شده یا انتظار لازم دارد که معمولاً عملی نیست. اما یک رویداد خودبسنده هر کار کاربر را **یک append اتمی** می‌کند؛ اگر log و state به یک شکل shard شوند، یک consumer تک‌thread برای هر shard به کنترل concurrency نیاز ندارد. دیتابیس‌ها، با snapshotهای MVCC، و Git، Mercurial و Fossil هم به immutability تکیه می‌کنند.
 - **محدودیت‌های immutability** (pp. 512–513): datasetهای پرتغییر تاریخچه را عظیم می‌کنند، با هزینه‌ی fragmentation، compaction و GC؛ قانون حریم خصوصی، خطاها و نشت داده **بازنویسی تاریخچه** را لازم می‌کنند؛ مثل **excision** در Datomic و **shunning** در Fossil. حذف واقعی سخت است، چون نسخه‌ها در storage engine، SSD و backupهای immutable می‌مانند؛ **crypto-shredding** کلید را فراموش می‌کند، که mutability را به storage کلید منتقل می‌کند و granularity کلید را از اول تحمیل می‌کند؛ puncturable encryption هنوز رایج نیست. به گفته‌ی کتاب، حذف یعنی «سخت‌تر کردن بازیابی داده».
 
@@ -208,7 +208,7 @@ lang: fa
 
 *Figure 12-8 (p. 520): مفهوم window بر اساس processing time یک افت و یک spike می‌سازد که هرگز رخ نداده‌اند.*
 
-همه‌ی latencyها از صف، خرابی شبکه، رقابت در broker، restart consumer و پردازش دوباره می‌آیند؛ و ترتیب رویدادها را به هم می‌زنند، مثلاً رویداد سرور B پیش از رویداد A می‌رسد (p. 519).
+دلیل‌های latency زیادند: صف، خرابی شبکه، رقابت در broker، restart consumer و پردازش دوباره؛ و همین latency ترتیب رویدادها را به هم می‌زند، مثلاً رویداد سرور B پیش از رویداد A می‌رسد (p. 519).
 
 ##### مفهوم late eventها (pp. 520–521)
 
@@ -224,7 +224,7 @@ lang: fa
 >
 > **Your turn:** جمع روزانه‌ی تراکنش‌ها را بر اساس زمان load در Bronze بسازید یا بر اساس زمان تراکنش در منبع؟ و با ردیفی که دو روز دیر می‌رسد چه کنید؟
 >
-> *Answer:* بر اساس زمان تراکنش، یعنی event time؛ زمان load همان processing time است و بعد از هر latency یا load دوباره افت و spike ساختگی می‌سازد، مثل شکل ۱۲-۸ (pp. 519–520). برای ردیف دیررس، معادل batch «انتشار اصلاحیه» این است که هر بار چند روز اخیر Gold را دوباره بسازید، و تعداد ردیف‌هایی را که از آن پنجره هم دیرتر می‌رسند بشمرید و monitoring کنید (pp. 520–521).
+> *Answer:* بر اساس زمان تراکنش، یعنی event time؛ زمان load همان processing time است و بعد از هر latency یا load دوباره افت و spike ساختگی می‌سازد، مثل شکل ۱۲-۸ (pp. 519–520). برای ردیف late، معادل batch «انتشار اصلاحیه» همان lookback مدل incremental در dbt است که هر بار با `delete_insert` چند روز اخیر Gold را دوباره می‌سازد؛ و تعداد ردیف‌هایی را که از آن پنجره هم دیرتر می‌رسند بشمرید و monitoring کنید (pp. 520–521).
 
 ##### انواع window (p. 522)
 
@@ -247,17 +247,17 @@ lang: fa
 | **مفهوم stream–table**، یا enrichment | رویدادها به‌علاوه‌ی **changelog** یک دیتابیس، یعنی CDC | یک نسخه‌ی محلی از جدول؛ یک **hash join** که CDC تازه نگهش می‌دارد، با windowی تا آغاز زمان | رویدادهای فعالیت که با پروفایل کاربر تکمیل می‌شوند؛ کوئری به یک دیتابیس دور برای هر رویداد کند و پرخطر است |
 | **مفهوم table–table**، یا نگه‌داری materialized view | دو changelog | هر دو جدول | مفهوم home timeline از رویدادهای پست و follow: پست یعنی اضافه به timeline دنبال‌کننده‌ها؛ حذف یعنی برداشتن؛ follow یعنی اضافه کردن پست‌های اخیر؛ unfollow یعنی برداشتن |
 
-مفهوم table–table join این کوئری را نگه می‌دارد: `SELECT follows.follower_id AS timeline_id, array_agg(posts.* ORDER BY posts.timestamp DESC) FROM posts JOIN follows ON follows.followee_id = posts.sender_id GROUP BY follows.follower_id`؛ و change stream آن از **قاعده‌ی ضرب** followerی می‌کند: (u·v)′ = u′v + uv′ (p. 525).
+مفهوم table–table join این کوئری را نگه می‌دارد: `SELECT follows.follower_id AS timeline_id, array_agg(posts.* ORDER BY posts.timestamp DESC) FROM posts JOIN follows ON follows.followee_id = posts.sender_id GROUP BY follows.follower_id`؛ و change stream آن از **قاعده‌ی ضرب** تبعیت می‌کند: (u·v)′ = u′v + uv′ (p. 525).
 
 ##### وابستگی joinها به زمان (pp. 525–526)
 
 سیستم Kafka فقط داخل یک partition ترتیب دارد، پس کدام رویدادهای فعالیت پروفایل قدیم را می‌بینند و کدام جدید را؟ join فروش با نرخ مالیات *در لحظه‌ی فروش* هنگام پردازش دوباره مهم است؛ ترتیب نامعلوم joinها را **غیرقطعی** می‌کند. warehouseها به این **slowly changing dimension** می‌گویند و رکورد join‌شده را نسخه‌دار می‌کنند، یعنی هر نرخ مالیات یک ID دارد که فاکتور به آن ارجاع می‌دهد؛ قطعی است، اما log compaction ندارد؛ یا نرخ را در هر رویداد فروش denormalize کنید.
 
-> **In practice:** ساختن Silver در reference stack رویدادهایی مثل تراکنش را با جدول‌هایی مثل مشتری join می‌کند، و جدول مشتری هر روز با آخرین وضعیت load می‌شود.
+> **In practice:** ساختن Silver در reference stack رویدادهایی مثل تراکنش را با جدول‌هایی مثل مشتری join می‌کند، و Silver برای هر مشتری فقط آخرین نسخه را دارد.
 >
 > **Your turn:** گزارشی شهر مشتری را برای هر تراکنش سال گذشته نشان می‌دهد. مشتری‌ای سه ماه پیش جابه‌جا شده. join با جدول امروز مشتری چه چیزی را غلط نشان می‌دهد، و راه درست چیست؟
 >
-> *Answer:* همه‌ی تراکنش‌های قدیمی او را به شهر تازه نسبت می‌دهد؛ join به زمان وابسته است و نتیجه با هر بار ساختن دوباره عوض می‌شود (pp. 525–526). راه warehouseی slowly changing dimension است: نسخه‌های مشتری را با بازه‌ی اعتبار نگه دارید و هر تراکنش را با نسخه‌ای join کنید که در لحظه‌ی تراکنش معتبر بوده؛ Bronze که نسخه‌ها را append کرده مواد خام این کار را دارد.
+> *Answer:* همه‌ی تراکنش‌های قدیمی او را به شهر تازه نسبت می‌دهد؛ join به زمان وابسته است و نتیجه با هر بار ساختن دوباره عوض می‌شود (pp. 525–526). راه warehouseی slowly changing dimension است: نسخه‌های مشتری را با بازه‌ی اعتبار نگه دارید و هر تراکنش را با نسخه‌ای join کنید که در لحظه‌ی تراکنش معتبر بوده؛ مواد خامش فقط وقتی هست که جدول مشتری در Bronze از همان زمان append-only بوده باشد؛ بیشتر جدول‌ها نسخه‌های قدیم را نگه نمی‌دارند.
 
 #### تحمل fault (pp. 526–529)
 
@@ -267,7 +267,7 @@ lang: fa
 |---|---|---|
 | **مفهوم microbatching**، در Spark Streaming | دسته‌های کوچک حدود یک ثانیه؛ کوچک‌تر یعنی سربار بیشتر، بزرگ‌تر یعنی latency بیشتر؛ یک tumbling window ضمنی بر اساس processing time | مفهوم exactly-once فقط داخل چارچوب |
 | **مفهوم checkpointing**، در Flink | مفهوم barrierها در stream snapshotهای چرخشی state را در storage پایدار راه می‌اندازند؛ از آخرین snapshot شروع کنید و خروجی بعد از آن را دور بریزید | همان: اثرهای جانبی بیرونی، مثل نوشتن در دیتابیس و ایمیل، ممکن است تکرار شوند |
-| **دوباره atomic commit** | خروجی‌ها، تغییرهای state و ackها یا offsetهای ورودی همه یا هیچ، داخل چارچوب؛ Google Cloud Dataflow، VoltDB و Kafka؛ هزینه بین چند پیام سرشکن می‌شود | نه بین سیستم‌های ناهمگون |
+| **بازگشت به atomic commit** | خروجی‌ها، تغییرهای state و ackها یا offsetهای ورودی همه یا هیچ، داخل چارچوب؛ Google Cloud Dataflow، VoltDB و Kafka؛ هزینه بین چند پیام سرشکن می‌شود | نه بین سیستم‌های ناهمگون |
 | **مفهوم idempotence** | مفهوم offset در Kafka را که باعث هر نوشتن بیرونی شده با آن ذخیره کنید و نوشتن‌های دوباره را رد کنید؛ Storm Trident | همان ترتیب replay، پردازش قطعی، نبود نویسنده‌ی هم‌زمان، و **fencing** هنگام failover را لازم دارد |
 
 ##### بازسازی state بعد از خرابی (p. 529)
@@ -278,7 +278,7 @@ lang: fa
 >
 > **Your turn:** با این ترتیب، بعد از یک crash بین نوشتن و ذخیره‌ی cursor چه تضمینی دارید: at-most-once، at-least-once یا exactly-once؟ و چه چیزی آن را effectively-once می‌کند؟
 >
-> *Answer:* مفهوم at-least-once: اجرای بعدی از cursor قبلی شروع می‌کند و همان ردیف‌ها را دوباره می‌نویسد، مثل consumerی که از آخرین offset ثبت‌شده ادامه می‌دهد (pp. 498–499). effectively-once از idempotence می‌آید: Silver تکراری‌ها را با کلید و نسخه حذف می‌کند، یا cursor را در همان تراکنش نوشتن ذخیره کنید، شبیه نگه داشتن offset با هر نوشتن (pp. 527–529).
+> *Answer:* مفهوم at-least-once: اجرای بعدی از cursor قبلی شروع می‌کند و همان ردیف‌ها را دوباره می‌نویسد، مثل consumerی که از آخرین offset ثبت‌شده ادامه می‌دهد (pp. 498–499). effectively-once از idempotence می‌آید: staging view در dbt تکراری‌ها را با کلید و نسخه حذف می‌کند. در مقصدی که تراکنش دارد می‌شود cursor را هم در همان تراکنش نوشتن ذخیره کرد، شبیه نگه داشتن offset با هر نوشتن (pp. 527–529).
 
 ## بده‌بستان‌ها در یک نگاه
 

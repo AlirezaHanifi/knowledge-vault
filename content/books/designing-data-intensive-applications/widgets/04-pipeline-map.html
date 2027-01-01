@@ -86,10 +86,10 @@
           text: "هر اجرا فایل‌های Parquet تازه می‌نویسد و هیچ فایلی را عوض نمی‌کند: فایل تغییرناپذیر، مثل segment، که به object storage می‌خورد." },
         bronze: { tag: "part تازه و merge در پس‌زمینه", level: 4, pages: "صص. ۱۲۰–۱۲۴", slide: "ذخیرهسازی-log-structured",
           text: "هر bulk insert یک part مرتب و immutable می‌سازد و merge در پس‌زمینه partها را یکی می‌کند: یک LSM-tree، با compaction به جای بازنویسی page." },
-        silver: { tag: "بازسازی با INSERT … SELECT", level: 4, pages: "صص. ۱۲۰–۱۲۱", slide: "ذخیرهسازی-log-structured",
-          text: "جدول Silver با نوشتن partهای تازه دوباره ساخته می‌شود؛ نسخه‌ی قبلی تا merge بعدی روی دیسک می‌ماند، مثل مقداری که tombstone آن را پوشانده." },
+        silver: { tag: "delete_insert در dbt", level: 4, pages: "صص. ۱۲۰–۱۲۱", slide: "ذخیرهسازی-log-structured",
+          text: "dbt کلیدهای عوض‌شده را حذف و با partهای تازه دوباره درج می‌کند؛ نسخه‌ی قبلی تا merge بعدی روی دیسک می‌ماند، مثل مقداری که tombstone آن را پوشانده." },
         gold: { tag: "materialized view بازسازی‌شده", level: 4, pages: "صص. ۱۴۳–۱۴۴", slide: "مفهوم-materialized-view-و-data-cube",
-          text: "جدول Gold یک materialized view است که بعد از هر load از Silver دوباره نوشته می‌شود." },
+          text: "جدول Gold یک materialized view است که dbt در هر اجرا از Silver به‌روزش می‌کند." },
         nb: { tag: "DataFrame در حافظه", level: 1, pages: "صص. ۱۳۳–۱۳۴", slide: "نگه-داشتن-همهچیز-در-حافظه",
           text: "داده در حافظه‌ی notebook است و در جا عوض می‌شود؛ سریع است چون لازم نیست برای دیسک encode شود، و با بسته شدن kernel از دست می‌رود." },
         serve: { tag: "index برداری در هر deploy", level: 3, pages: "صص. ۱۴۸–۱۴۹", slide: "مفهوم-vector-embedding",
@@ -145,7 +145,7 @@
           text: "هر merge partها را دوباره می‌نویسد؛ insertهای کوچک و زیاد یعنی mergeهای بیشتر و amplification بالاتر." },
         silver: { tag: "بازسازی کامل", level: 4, pages: "صص. ۱۳۰–۱۳۱", slide: "مقایسهی-b-tree-و-lsm-tree",
           text: "اگر Silver هر بار کامل از Bronze ساخته شود، هر اجرا همه‌ی ردیف‌ها را دوباره می‌نویسد، حتی اگر فقط چند ردیف عوض شده باشند. به‌روزرسانی incremental این را کم می‌کند." },
-        gold: { tag: "بازسازی بعد از هر load", level: 4, pages: "ص. ۱۴۴", slide: "مفهوم-materialized-view-و-data-cube",
+        gold: { tag: "بازسازی در هر اجرای dbt", level: 4, pages: "ص. ۱۴۴", slide: "مفهوم-materialized-view-و-data-cube",
           text: "هر materialized view با تغییر ورودی‌هایش دوباره نوشته می‌شود؛ خواندن ارزان، نوشتن گران." },
         nb: { tag: "نوشتن روی دیسک ندارد", level: 0, pages: "ص. ۱۳۳", slide: "نگه-داشتن-همهچیز-در-حافظه",
           text: "همه‌چیز در حافظه است و چیزی روی دیسک نوشته نمی‌شود، مگر کسی خروجی را ذخیره کند." },
@@ -164,7 +164,7 @@
       answer: 1, explain: "اگر یکی از بیت‌ها صفر باشد کلید قطعاً نیست و فایل یا بلوک رد می‌شود؛ false positive فقط یک خواندن هدر می‌دهد (صص. ۱۲۲–۱۲۳)." },
     { q: "loader را از bulk insert ساعتی به insert چندثانیه‌ای عوض کرده‌اند و merge عقب افتاده. از دید فصل ۴ چه اتفاقی افتاده؟",
       options: ["indexها پاک شده‌اند", "هر insert یک segment کوچک تازه است و compaction از نوشتن عقب مانده", "جدول به row store تبدیل شده", "Bloom filterها خراب شده‌اند"],
-      answer: 1, explain: "segmentهای کوچکِ زیاد یعنی compaction بیشتر و خواندن‌هایی که فایل‌های بیشتری را می‌گردند؛ وقتی نوشتن از compaction جلو بزند، engine باید backpressure اعمال کند (صص. ۱۲۱–۱۲۴ و ۱۳۱)." }
+      answer: 1, explain: "segmentهای کوچکِ زیاد یعنی compaction بیشتر و خواندن‌هایی که فایل‌های بیشتری را می‌گردند؛ وقتی نوشتن از compaction جلو بزند، engine باید backpressure اعمال کند (صص. ۱۲۱–۱۲۴ و ۱۲۹)." }
   ]);
 })();
 </script>

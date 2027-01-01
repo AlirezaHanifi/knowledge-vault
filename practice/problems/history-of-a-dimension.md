@@ -2,6 +2,7 @@
 title: "تاریخچه‌ی dimension"
 lang: fa
 order: 4
+symptoms: "last year's report changed؛ customer segment history lost؛ slowly changing dimension؛ گزارش پارسال عوض شده؛ تاریخچه‌ی مشتری نداریم"
 description: "مشتری segment عوض کرده و گزارش پارسال هم عوض شده است. کدام تاریخ را نگه داریم، از کجا بیاوریمش و چطور به fact وصلش کنیم."
 ---
 
@@ -27,17 +28,17 @@ description: "مشتری segment عوض کرده و گزارش پارسال هم
 
 | راه | گزارش گذشته | هزینه | منبع |
 |---|---|---|---|
-| بازنویسی، یا type 1 | با وضع امروز | تاریخ از دست می‌رود و برگشتن از آن سخت است | [Kimball ۵](../../content/books/the-data-warehouse-toolkit/chapters/05-procurement.md) |
-| ردیف تازه برای هر نسخه، یا type 2 | با وضع همان روز | رشد جدول، join با زمان، شمارش با کلید پایدار | [Kimball ۵](../../content/books/the-data-warehouse-toolkit/chapters/05-procurement.md)، [DEDP ۵](../../content/books/data-engineering-design-patterns/chapters/05-data-value-design-patterns.md) |
-| جدول تاریخچه‌ی جدا، یا type 4 در DEDP | با وضع همان روز، از جدول دوم | دو جدول که باید با هم بخوانند | [DEDP ۵](../../content/books/data-engineering-design-patterns/chapters/05-data-value-design-patterns.md) |
-| هر دو نگاه کنار هم، یا type 6 و 7 | هر کدام که گزارش بخواهد | دو نام برای یک ویژگی و خطر اشتباه گرفتنشان | [Kimball ۵](../../content/books/the-data-warehouse-toolkit/chapters/05-procurement.md) |
-| نگه داشتن رویدادهای تغییر | هر نگاهی که بعداً لازم شود | باید وضع را از رویدادها ساخت | [DDIA ۳](../../content/books/designing-data-intensive-applications/chapters/03-data-models-and-query-languages.md) |
+| بازنویسی، یا type 1 | با وضع امروز | تاریخ از دست می‌رود و برگشتن از آن سخت است | [Kimball ۵](../../content/books/the-data-warehouse-toolkit/chapters/05-procurement.md#نوع-یک-بازنویسی) |
+| ردیف تازه برای هر نسخه، یا type 2 | با وضع همان روز | رشد جدول، join با زمان، شمارش با کلید پایدار | [Kimball ۵](../../content/books/the-data-warehouse-toolkit/chapters/05-procurement.md#نوع-دو-افزودن-ردیف-تازه)، [DEDP ۵](../../content/books/data-engineering-design-patterns/chapters/05-data-value-design-patterns.md#راهحل-pp-116118) |
+| جدول تاریخچه‌ی جدا، یا type 4 در DEDP | با وضع همان روز، از جدول دوم | دو جدول که باید با هم بخوانند | [DEDP ۵](../../content/books/data-engineering-design-patterns/chapters/05-data-value-design-patterns.md#راهحل-pp-116118) |
+| هر دو نگاه کنار هم، یا type 6 و 7 | هر کدام که گزارش بخواهد | دو نام برای یک ویژگی و خطر اشتباه گرفتنشان | [Kimball ۵](../../content/books/the-data-warehouse-toolkit/chapters/05-procurement.md#تکنیکهای-hybrid-برای-slowly-changing-dimension) |
+| نگه داشتن رویدادهای تغییر | هر نگاهی که بعداً لازم شود | باید وضع را از رویدادها ساخت | [DDIA ۳](../../content/books/designing-data-intensive-applications/chapters/03-data-models-and-query-languages.md#الگوی-event-sourcing-و-cqrs) |
 
 ## کتاب‌ها کجا اختلاف دارند
 
 ### نوع ۴ دو معنا دارد
 
-در Kimball، type 4 یعنی جدا کردن ویژگی‌های پرتغییر در یک mini-dimension ([Kimball ۵](../../content/books/the-data-warehouse-toolkit/chapters/05-procurement.md)). در DEDP یعنی وضع فعلی در یک جدول و قبلی‌ها در جدول تاریخچه ([DEDP ۵](../../content/books/data-engineering-design-patterns/chapters/05-data-value-design-patterns.md)). شماره را در مستندات تیم به کار نبرید؛ بنویسید چه ردیفی کجا می‌ماند.
+در Kimball، type 4 یعنی جدا کردن ویژگی‌های پرتغییر در یک mini-dimension ([Kimball ۵](../../content/books/the-data-warehouse-toolkit/chapters/05-procurement.md#نوع-چهار-افزودن-mini-dimension)). در DEDP یعنی وضع فعلی در یک جدول و قبلی‌ها در جدول تاریخچه ([DEDP ۵](../../content/books/data-engineering-design-patterns/chapters/05-data-value-design-patterns.md#راهحل-pp-116118)). شماره را در مستندات تیم به کار نبرید؛ بنویسید چه ردیفی کجا می‌ماند.
 
 ### کلید تازه برای هر نسخه یا join با بازه؟
 
@@ -47,11 +48,11 @@ description: "مشتری segment عوض کرده و گزارش پارسال هم
 
 ### تاریخچه را بسازیم یا نگه داریم؟
 
-روش SCD از دو عکس پشت سر هم می‌فهمد چیزی عوض شده. در event sourcing خود تغییر، با دلیلش، ثبت اصلی است ([DDIA ۳](../../content/books/designing-data-intensive-applications/chapters/03-data-models-and-query-languages.md)). اگر صاحب منبع شما نیستید معمولاً فقط راه اول را دارید؛ ولی بدانید تغییرهایی که میان دو عکس رفته و برگشته‌اند دیده نمی‌شوند.
+روش SCD از دو عکس پشت سر هم می‌فهمد چیزی عوض شده. در event sourcing خود تغییر، با دلیلش، ثبت اصلی است ([DDIA ۳](../../content/books/designing-data-intensive-applications/chapters/03-data-models-and-query-languages.md#الگوی-event-sourcing-و-cqrs)). اگر صاحب منبع شما نیستید معمولاً فقط راه اول را دارید؛ ولی بدانید تغییرهایی که میان دو عکس رفته و برگشته‌اند دیده نمی‌شوند.
 
 ## در پلتفرم مرجع
 
-لایه‌ی Bronze ردیف‌ها را فقط اضافه می‌کند، پس هر نسخه‌ای که loader دیده آن‌جا هست. می‌شود تاریخچه را از همان ساخت:
+بیشتر جدول‌های Bronze با `ReplacingMergeTree` ساخته شده‌اند و بعد از merge فقط آخرین نسخه‌ی هر ردیف را دارند. پس اول تصمیم بگیرید تاریخچه‌ی کدام جدول لازم است و آن را از همان روز append-only کنید؛ نسخه‌ای که merge شده برنمی‌گردد. تاریخچه در ClickHouse از راه snapshotهای dbt هم گران درمی‌آید، چون هر تغییر یک mutation است. با جدول append-only می‌شود بازه‌ها را ساخت:
 
 ```sql
 SELECT customer_id, segment,
@@ -64,14 +65,14 @@ FROM (
          lagInFrame(segment) OVER (PARTITION BY customer_id ORDER BY update_date
            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS prev,
          row_number() OVER (PARTITION BY customer_id ORDER BY update_date) AS rn
-  FROM bronze.customers
+  FROM bronze.customers_history   -- append-only: هر نسخه‌ای که loader دیده
 )
 WHERE rn = 1 OR segment != prev;
 ```
 
 - **ردیف‌هایی که segment در آن‌ها عوض نشده** کنار می‌روند، وگرنه هر تغییر شماره تلفن یک نسخه می‌سازد.
 - **بازه** از سمت چپ بسته و از سمت راست باز است تا هیچ لحظه‌ای به دو نسخه نخورد.
-- **تاریخ پیش از اولین load** وجود ندارد. این را در مستندات جدول بنویسید تا کسی به آن استناد نکند.
+- **تاریخ پیش از append-only شدن جدول** وجود ندارد. این را در مستندات جدول بنویسید تا کسی به آن استناد نکند.
 
 ## چک آخر
 

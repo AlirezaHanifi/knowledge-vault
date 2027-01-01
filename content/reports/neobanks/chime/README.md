@@ -168,7 +168,7 @@ net_income #سود-خالص-gaap
 
 **تعریف:** عضوی که در آخرین ماه تقویمی دوره دست‌کم یک جابه‌جایی پول را خودش شروع کرده باشد: خرید با کارت، شارژ حساب، برداشت از ATM، ارسال یا دریافت با Pay Anyone، یا گرفتن یا بازپرداخت MyPay و Instant Loan (p. 38).
 
-**دام:** تعریف «فعال» فقط به ماه آخر فصل نگاه می‌کند و یک تراکنش کافی است. عضوی که فقط یک بار پول شارژ کرده با عضوی که حقوقش را در Chime می‌گیرد هم‌وزن است. برای عمق، عدد «primary» مهم‌تر است که گزارش فقط می‌گوید «اکثریت» (p. 4).
+**دام:** تعریف «فعال» فقط به ماه آخر فصل نگاه می‌کند و یک تراکنش کافی است. عضوی که فقط یک بار پول شارژ کرده با عضوی که حقوقش را در Chime می‌گیرد هم‌وزن است. برای عمق، عدد «primary» مهم‌تر است که گزارش فقط می‌گوید «اکثریت» (p. 4). برای منطق انتخاب تعریف فعال، [تحلیل engagement در Lean Analytics](../../../books/lean-analytics/chapters/09-model-two-software-as-a-service-saas.md#سنجش-engagement-پیش-از-churn) را ببینید.
 
 ### عضو اصلی و Chime Prime
 
@@ -256,7 +256,7 @@ net_income #سود-خالص-gaap
 
 **تعریف:** LTV = ARPAM × transaction margin ÷ میانگین نرخ ریزش cohort از سال دوم به بعد (p. 38).
 
-**دام:** LTV بدون تنزیل است و ARPAM امروز را برای همه‌ی عمر ثابت فرض می‌کند. با ۱۰٪ ریزش، عمر میانگین ۱۰ سال است. یک دلار سال دهم، امروز یک دلار نیست. از طرف دیگر ARPAM cohortها با سن بالا می‌رود (p. 19)، که LTV را کم‌برآورد می‌کند. دو خطا در دو جهت‌اند.
+**دام:** LTV بدون تنزیل است و ARPAM امروز را برای همه‌ی عمر ثابت فرض می‌کند. با ۱۰٪ ریزش، عمر میانگین ۱۰ سال است. یک دلار سال دهم، امروز یک دلار نیست. از طرف دیگر ARPAM cohortها با سن بالا می‌رود (p. 19)، که LTV را کم‌برآورد می‌کند. دو خطا در دو جهت‌اند. برای دیدن نقش churn در عمر مشتری، [محاسبه‌ی churn در Lean Analytics](../../../books/lean-analytics/chapters/09-model-two-software-as-a-service-saas.md#بررسی-churn-و-محاسبهی-درست-آن) و [هشدار Levchuk درباره‌ی سقف درآمد](../../../articles/paul-levchuk-medium-posts/chapters/57-when-ltv-can-lie-to-you-asymptote-of-death.md) را بخوانید.
 
 ### هزینه‌ی جذب: CAC
 
@@ -266,11 +266,13 @@ net_income #سود-خالص-gaap
 
 ### نسبت LTV به CAC
 
-**دام:** نسبت با تعریف خود شرکت ساخته شده و هر شرکت LTV را جور دیگری می‌سازد. با Revolut قابل مقایسه نیست، چون Revolut این عدد را منتشر نمی‌کند.
+**دام:** نسبت با تعریف خود شرکت ساخته شده و هر شرکت LTV را جور دیگری می‌سازد. با Revolut قابل مقایسه نیست، چون Revolut این عدد را منتشر نمی‌کند. برای منطق خود این metric، [مقایسه‌ی دوره‌ی بازگشت CAC با LTV به CAC](../../../articles/paul-levchuk-medium-posts/chapters/44-cac-payback-period-vs-ltv-cac.md) و [نسبت CAC به CLV در Lean Analytics](../../../books/lean-analytics/chapters/21-am-i-good-enough.md#بررسی-churn-و-اقتصاد-جذب) را ببینید.
 
 ### نرخ retention سود در cohortها
 
 **تعریف:** net dollar transaction profit retention = transaction profit دوره‌ی جاری از عضوهایی که دست‌کم یک سال پیش فعال شده‌اند، تقسیم بر transaction profit همان عضوها در دوره‌ی قبل، با احتساب کسانی که رفته‌اند. هر دوره ۳۶۵ روز گذشته است (p. 14).
+
+برای این‌که چرا میانگین گرفتن از cohortهایی با سن‌های متفاوت گمراه می‌کند، [retention آمیخته](../../../articles/paul-levchuk-medium-posts/chapters/37-blended-retention-vs-cohort-retention.md#نرخ-retention-آمیخته-چیست) را ببینید.
 
 ## چشم‌انداز و Stride
 

@@ -138,7 +138,7 @@ lang: fa
 | مفهوم CAP چیست | چه نیست |
 |---|---|
 | قاعده‌ی سرانگشتی Brewer در سال ۲۰۰۰ که مهندس‌ها را به طراحی shared-nothing هل داد و به راه افتادن NoSQL کمک کرد؛ این بده‌بستان از دهه‌ی ۱۹۷۰ شناخته شده بود | «دو تا از سه تا را انتخاب کن»؛ partition انتخابی نیست؛ بهتر: *وقتی partition هست، یا consistent یا available* |
-| به‌طور رسمی: یک مدل consistency، یعنی linearizability، و یک نوع fault، یعنی network partition، که طبق داده‌های Google **کمتر از ۸٪ حادثه‌ها**ست | برای طراحی مفید است: درباره‌ی latency و node مرده چیزی نمی‌گوید؛ «availability» آن با کاربرد رایج فرق دارد؛ خیلی از سیستم‌ها نه CP‌اند نه AP |
+| به‌طور رسمی: یک مدل consistency، یعنی linearizability، و یک نوع fault، یعنی network partition، که طبق داده‌های Google **کمتر از ۸٪ حادثه‌ها**ست | برای طراحی سیستم ارزش عملی کمی دارد: درباره‌ی latency و node مرده چیزی نمی‌گوید؛ «availability» آن با کاربرد رایج فرق دارد؛ خیلی از سیستم‌ها نه CP‌اند نه AP |
 | مدل **PACELC** آن را تعمیم می‌دهد: اگر Partition، بین A و C؛ وگرنه، Else، بین Latency و Consistency | امروز: نتیجه‌های دقیق‌تر جایش را گرفته‌اند؛ به تعبیر کتاب بهتر است رویش نمانیم |
 
 ##### مفهوم linearizability و latency شبکه (pp. 416–417)
@@ -195,7 +195,7 @@ lang: fa
 | پیاده‌سازی | چطور | بده‌بستان |
 |---|---|---|
 | یک node | افزایش atomic، ذخیره‌ی پایدار و replication با single-leader؛ **timestamp oracle** در TiDB و TiKV، برگرفته از Percolator در Google؛ واگذاری **batch**های ذخیره‌شده، که ممکن است IDهایی جا بیفتند اما هرگز تکراری یا جابه‌جا نمی‌شوند | نمی‌شود shard کرد یا بین regionها پخش کرد؛ همه‌ی درخواست‌ها به یک region می‌روند؛ اما ساده و پرthroughput است |
-| ساعت‌های synchronous با عدم قطعیت، یعنی TrueTime در Spanner | صبر به اندازه‌ی بازه‌ی عدم قطعیت | بدون ارتباط، حتی بین regionها؛ سخت‌افزار ساعت دقیقاً synchronous لازم دارد |
+| ساعت‌های synchronized با عدم قطعیت، یعنی TrueTime در Spanner | صبر به اندازه‌ی بازه‌ی عدم قطعیت | بدون ارتباط، حتی بین regionها؛ سخت‌افزار ساعت دقیقاً synchronized لازم دارد |
 
 ##### اجرای constraint با logical clock (p. 425)
 
@@ -282,9 +282,9 @@ flowchart LR
 
 > **Try it:** [مفهوم consensus: انتخاب leader و replicate کردن log](../widgets/10-consensus.html): یک cluster پنج‌nodeی به سبک Raft با termها، رأی‌ها، commit با اکثریت، crash و partition.
 
-> **In practice:** دو replica مربوط به ClickHouse در reference stack برای هماهنگ کردن replication جدول‌ها به یک coordination service تکیه می‌کنند؛ ClickHouse برای این کار ClickHouse Keeper یا ZooKeeper را به کار می‌برد، که با consensus کار می‌کنند.
+> **In practice:** دو replica مربوط به ClickHouse در reference stack برای هماهنگ کردن replication جدول‌ها به ClickHouse Keeper تکیه می‌کنند، که با consensus کار می‌کند و عضو سومش فقط برای coordination است.
 >
-> **Your turn:** کسی پیشنهاد می‌کند برای صرفه‌جویی، coordination service را به جای سه node روی دو node اجرا کنید، «چون فقط دو replica داریم». چرا بد است؟
+> **Your turn:** کسی پیشنهاد می‌کند برای صرفه‌جویی، عضو سوم coordination service را حذف کنید، «چون فقط دو replica داریم». چرا بد است؟
 >
 > *Answer:* مفهوم consensus اکثریت سخت لازم دارد: اکثریت دو node یعنی هر دو، پس دو node هیچ خرابی‌ای را تحمل نمی‌کنند و از یک node تنها هم شکننده‌ترند؛ سه node یک خرابی را تحمل می‌کنند (p. 437). تعداد nodeهای coordination ربطی به تعداد replicaهای داده ندارد؛ یک سرویس ثابت سه یا پنج‌nodeی consensus را برای کل سیستم «برون‌سپاری» می‌کند (pp. 439–440).
 
@@ -317,7 +317,7 @@ flowchart LR
 | سازوکار ترتیب | ترتیب کامل | سازگار با ترتیب علّی | مفهوم linearizable | تحمل fault بدون یک node تنها |
 |---|---|---|---|---|
 | مفهوم UUID تصادفی | نه، تصادفی | نه | نه | بله |
-| شناسه‌های مبتنی بر timestamp، مثل Snowflake و UUIDv7 | بله | فقط اگر ساعت‌ها خوب synchronous باشند | نه | بله |
+| شناسه‌های مبتنی بر timestamp، مثل Snowflake و UUIDv7 | بله | فقط اگر ساعت‌ها خوب synchronized باشند | نه | بله |
 | مفهوم Lamport clock یا hybrid logical clock | بله | بله | نه | بله |
 | شمارنده‌ی تک‌node، یعنی timestamp oracle | بله | بله | بله | باید خود node شمارنده replicate شود |
 | مفهوم consensus، یعنی log مشترک | بله | بله | بله | بله، با بالا بودن اکثریت |

@@ -200,9 +200,9 @@
              playing: function () { return !!timer; }, element: bar };
   }
 
-  /* ---------- tour: a narrated scenario that plays on its own ---------- */
+  /* ---------- tour: a narrated scenario the reader plays ---------- */
 
-  // A stage page (body.stage-page) opens on a running scenario: each step changes
+  // A stage page (body.stage-page) opens on a scenario's first step: each step changes
   // the model, redraws, and says in one caption what just happened. The reader can
   // pause, step back and forth, restart, or take over with the page's own controls.
   //
@@ -213,7 +213,7 @@
   //   render()        redraws after every change
   //   end             caption shown after the last step (an invitation to tweak)
   // -> { play, pause, restart, goto(i), say(text, kind), free(text), playing() }
-  // Starts playing ~0.7 s after load unless the reader prefers reduced motion.
+  // Opens on step 1 (its state and caption); nothing moves until the reader presses Play or a step control.
   function tour(o) {
     // dirty: the reader changed the state by hand; playing again first replays the scenario to this step.
     var i = 0, timer = null, speed = 1, steps = o.steps, dirty = false;
@@ -293,7 +293,7 @@
       tweak.hidden = !open;
       tweakBtn.setAttribute("aria-expanded", String(open));
       tweakBtn.classList.toggle("primary", open);
-      if (open) { cancelAuto(); pause(); say(o.tweakIntro || t("Your turn: change something below and watch the picture and the numbers.",
+      if (open) { pause(); say(o.tweakIntro || t("Your turn: change something below and watch the picture and the numbers.",
         "نوبت شماست: چیزی را پایین عوض کنید و تصویر و عددها را ببینید."), "free"); }
       if (embedded) reportHeight();
     }
@@ -366,7 +366,6 @@
       timer = setTimeout(function () { if (forward() && timer) schedule(); }, ms);
     }
     function play() {
-      cancelAuto();
       if (timer) return;
       if (i >= steps.length) goto(0);
       else if (dirty) goto(i);
@@ -375,7 +374,7 @@
       if (timer) schedule();
     }
     function pause() {
-      cancelAuto(); clearTimeout(timer); timer = null; hiddenPause = false;
+      clearTimeout(timer); timer = null; hiddenPause = false;
       runFill(0); update();
     }
     playBtn.addEventListener("click", function () { timer ? pause() : play(); });
@@ -408,11 +407,7 @@
     });
     global.addEventListener("message", function (e) { if (e.data && e.data.kvPause) pause(); });
 
-    // Autoplay starts shortly after load, unless the reader has already taken a control.
-    var auto = null;
-    function cancelAuto() { clearTimeout(auto); auto = null; }
-    goto(0);
-    if (o.autoplay !== false && !reducedMotion()) auto = setTimeout(function () { auto = null; play(); }, 700);
+    goto(1);
     return {
       play: play, pause: pause, restart: function () { goto(0); play(); }, goto: goto,
       // The reader took over: stop the scenario and narrate what they did instead.
@@ -706,10 +701,10 @@
   // and reports its height so the lesson can size the iframe.
   var embedded = /(^|#|&)embed\b/.test(location.hash) && global.parent !== global;
   if (embedded) document.documentElement.classList.add("embed");
-  // A stage page (body.stage-page) wide enough for its side-by-side layout asks the
-  // lesson to give it the whole slide instead of growing to its content height.
+  // A stage page (body.stage-page) asks the lesson to give it the whole slide instead of
+  // growing to its content height, so caption and controls stay beside the picture.
   function stageFill() {
-    return document.body && document.body.classList.contains("stage-page") && global.innerWidth >= 640;
+    return document.body && document.body.classList.contains("stage-page");
   }
   // The least height a stage needs: caption, numbers and bar at their own size, and the
   // scene row at least SCENE_MIN tall (less if its content is shorter) and tall enough for
@@ -724,7 +719,11 @@
       if (n && n.offsetHeight) { need += n.offsetHeight; rows++; }
     });
     var tweak = st.querySelector(".stage-tweak");
-    var row = Math.max(Math.min(scene.scrollHeight, SCENE_MIN), tweak && !tweak.hidden ? contentHeight(tweak) : 0);
+    var wide = global.innerWidth >= 640, drawer = tweak && !tweak.hidden ? contentHeight(tweak) : 0;
+    var picture = Math.min(scene.scrollHeight, wide ? SCENE_MIN : 180);
+    // Beside the picture on a wide frame. On a narrow one under it, scrolling past 200px, so the
+    // frame stays short enough to show the narration and the controls at once.
+    var row = wide ? Math.max(picture, drawer) : picture + Math.min(drawer, 200);
     return need + row + rows * gap + 8;
   }
   // The height a box's children need, not its stretched height: scrollHeight never drops below

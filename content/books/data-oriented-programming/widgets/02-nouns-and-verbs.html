@@ -45,7 +45,7 @@
   <div class="stage-screen">
     <header class="stage-head">
       <h1>اسم‌ها و فعل‌ها</h1>
-      <p class="lede">طراحی DOP از داده شروع می‌شود. اول <strong>اسم‌ها و گروه‌های اسمی</strong> نیازمندی‌ها را پیدا می‌کنید تا entityهای داده دربیایند و دسته‌بندی‌شان می‌کنید. بعد <strong>گروه‌های فعلی</strong> را پیدا می‌کنید که در ماژول‌های کد تابع‌های بی‌state می‌شوند.</p>
+      <p class="lede">طراحی DOP از داده شروع می‌شود. اول <strong>اسم‌ها و گروه‌های اسمی</strong> نیازمندی‌ها را پیدا می‌کنید تا entityهای داده دربیایند و دسته‌بندی‌شان می‌کنید. بعد <strong>فعل‌ها</strong> را پیدا می‌کنید که در ماژول‌های کد تابع‌های بی‌state می‌شوند.</p>
       <p class="source-note">تصویری از بخش‌های ۲.۲ و ۲.۳ (صص. ۲۹–۳۶): نیازمندی‌های نانسی، نقشه‌ی ذهنی داده در شکل ۲.۳ (ص. ۳۰) و تابع‌های شکل ۲.۴ (ص. ۳۲). این‌که کدام واژه‌ها گروه حساب شوند انتخاب vault است و دسته‌بندی درست از کتاب می‌آید. پیاده‌سازی از خود vault است.</p>
     </header>
 
@@ -85,7 +85,7 @@
     <h2>به چه چیزی دقت کنید</h2>
     <ul class="notice-list">
       <li><strong>اسم‌ها entity داده می‌شوند</strong> و در دو دسته‌ی بالایی قرار می‌گیرند: catalog با کتاب‌ها، نویسنده‌ها، نسخه‌ها و قرض‌ها، و مدیریت کاربر با کاربران، عضوها و کتابدارها.</li>
-      <li><strong>گروه‌های فعلی تابع می‌شوند</strong>، به‌اضافه‌ی دو تابع که نیازمندی‌ها لازمشان دارند: برگرداندن کتاب و سنجیدن این‌که کاربر کتابدار است یا نه.</li>
+      <li><strong>فعل‌ها تابع می‌شوند</strong>، به‌اضافه‌ی دو تابع که نیازمندی‌ها لازمشان دارند: برگرداندن کتاب و سنجیدن این‌که کاربر کتابدار است یا نه.</li>
       <li><strong>ماژول‌ها از داده درمی‌آیند:</strong> ماژول‌های <code>Catalog</code> و <code>UserManagement</code> همان دو دسته‌ی نقشه‌ی ذهنی‌اند و هر تابع داده‌اش را صریح، به‌عنوان آرگومان اول، می‌گیرد.</li>
     </ul>
 
@@ -168,7 +168,7 @@
     var phys = buttons.some(function (x, i) { return x.seg[1] === "none" && marks[i]; });
     tour.free(w ? k(w) + " نشان اشتباه، با قاب قرمز." + (phys ? " «کتابخانه‌ی فیزیکی» این‌جا فقط یک ویژگی است، یعنی libId یک نسخه‌ی کتاب." : "") : "همه‌ی نشان‌ها درست‌اند.", w ? "bad" : "ok");
   });
-  document.getElementById("show").addEventListener("click", function () { book(["noun", "verb"])(); render(); tour.free("نشان‌گذاری کتاب: اسم‌ها به نقشه‌ی ذهنی رفتند و گروه‌های فعلی به ماژول.", "ok"); });
+  document.getElementById("show").addEventListener("click", function () { book(["noun", "verb"])(); render(); tour.free("نشان‌گذاری کتاب: اسم‌ها به نقشه‌ی ذهنی رفتند و فعل‌ها به ماژول.", "ok"); });
   document.getElementById("rs").addEventListener("click", function () { book([])(); render(); tour.free("همه‌ی نشان‌ها پاک شد.", ""); });
 
   /* ---------- the scenario ---------- */
@@ -181,7 +181,7 @@
     steps: [
       { kind: "", run: book([]), say: "طراحی DOP با داده شروع می‌شود، نه با کلاس. اول نیازمندی‌ها را می‌خوانیم و دنبال اسم‌ها می‌گردیم (ص. ۲۹)." },
       { kind: "", run: book(["noun"]), say: function () { var c = counts(); return "اسم‌ها و گروه‌های اسمی: " + k(c.ents) + " entity داده در دو دسته، catalog با " + k(c.groups[GC].length) + " entity و مدیریت کاربر با " + k(c.groups[GU].length) + " entity (شکل ۲.۳، ص. ۳۰)."; } },
-      { kind: "ok", run: book(["noun", "verb"]), say: function () { return "گروه‌های فعلی: " + k(counts().fns.length) + " تابع، از جمله دو تابعی که نیازمندی‌ها لازمشان دارند: returnBook و isLibrarian (شکل ۲.۴، ص. ۳۲)."; } },
+      { kind: "ok", run: book(["noun", "verb"]), say: function () { return "فعل‌ها: " + k(counts().fns.length) + " تابع، از جمله دو تابعی که نیازمندی‌ها لازمشان دارند: returnBook و isLibrarian (شکل ۲.۴، ص. ۳۲)."; } },
       { kind: "bad", run: function () { book(["noun", "verb"])(); marks[PHYS] = "noun"; checked = true; }, say: "دام: «کتابخانه‌ی فیزیکی» اسم است ولی entity نیست؛ فقط ویژگی libId یک نسخه‌ی کتاب است. هر اسمی entity نمی‌شود." },
       { kind: "ok", run: book(["noun", "verb"]), say: "هر تابع داده‌اش را صریح می‌گیرد، مثل libraryData در login(libraryData, loginInfo). ماژول‌های Catalog و UserManagement هم همان دو دسته‌ی داده‌اند (صص. ۳۳–۳۵)." }
     ]

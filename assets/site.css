@@ -677,3 +677,18 @@ html[lang="fa"] .checkpoint-head { letter-spacing: 0; text-transform: none; }
 .problem-body h2, .problem-body h3 { scroll-margin-top: 72px; }
 .problem-body h3 { margin-top: 1.8rem; }
 @media (max-width: 860px) { .problem-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } .problem-nav { position: static; } }
+
+/* ---------- who else points at this slide (build.lesson_asides) ---------- */
+.elsewhere { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--ink-2); display: grid; gap: 10px; }
+.elsewhere-head { margin: 0 0 4px; font-size: .82rem; font-weight: 700; color: var(--ink-3); }
+.slide-body .elsewhere ul { list-style: none; margin: 0; padding: 0; }
+.slide-body .elsewhere li { margin: .2em 0; }
+
+/* the final quiz: the way back shows once the question is answered */
+.js .qa-item:not(:has(details[open])):not(:has(.verdict:not([hidden]))) .review-back { display: none; }
+
+/* a folded hint in a lab page */
+.fold { margin: 0 0 1em; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 8px 14px; }
+.fold summary { cursor: pointer; font-weight: 600; }
+.fold[open] summary { margin-bottom: 8px; }
+.problem-body table { overflow-wrap: normal; }

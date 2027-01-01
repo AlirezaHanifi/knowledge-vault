@@ -37,6 +37,8 @@ import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import build  # noqa: E402
 SKIP_PARTS = {"node_modules", "vendor", "raw"}  # `raw/` holds a source's saved pages: local-only, gitignored, not vault content
 IGNORED_NAMES = {".DS_Store", ".gitkeep"}
 
@@ -46,7 +48,7 @@ CHAPTER_FM_REQUIRED = ("book", "chapter", "title")
 
 CHAPTER_NAME_RE = re.compile(r"^(\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
 FM_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
-HEADING_RE = re.compile(r"^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
+HEADING_RE = build.HEADING_RE
 LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
 HTML_REF_RE = re.compile(r'''(?:href|src)\s*=\s*["']([^"'#]+?)(?:#[^"']*)?["']''')
 SEP_ROW_RE = re.compile(r"^[\s|:\-]+$")
@@ -100,18 +102,7 @@ def strip_fences(text: str) -> str:
 
 
 def slug_set(text: str) -> set[str]:
-    slugs: set[str] = set()
-    counts: dict[str, int] = {}
-    for line in strip_fences(text).splitlines():
-        m = HEADING_RE.match(line)
-        if not m:
-            continue
-        s = re.sub(r"`[^`]*`", "", m.group(2)).strip().lower()
-        s = re.sub(r"[^\w\- ]", "", s).replace(" ", "-")
-        n = counts.get(s, 0)
-        counts[s] = n + 1
-        slugs.add(s if n == 0 else f"{s}-{n}")
-    return slugs
+    return {anchor for _, _, anchor in build.github_headings(text)}
 
 
 def section_lines(text: str, title: str) -> list[str]:
@@ -392,7 +383,6 @@ def main() -> int:
         check_figures(book)
 
     # Persian books: English technical terms, Persian-first lines (scripts/fa_terms.py).
-    sys.path.insert(0, str(ROOT / "scripts"))
     import fa_terms  # noqa: E402
     for hit in fa_terms.scan(False, set()):
         err(f"{hit} (coined Persian term; see scripts/fa_terms.tsv)")
@@ -425,17 +415,21 @@ def main() -> int:
             err(f"{rel(run)}: the solution does not pass its own checks")
 
     # Financial reports: metric formulas, series checks, charts and cards (scripts/reports.py).
-    import build  # noqa: E402
     r_errors, r_warnings = build.reports_module().check()
     errors.extend(r_errors)
     warnings.extend(r_warnings)
 
     # Generated pages must match their sources.
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import build  # noqa: E402
-    for path, text in build.outputs().items():
+    pages = build.outputs()
+    for path, text in pages.items():
         if not path.exists() or path.read_text(encoding="utf-8") != text:
             err(f"{rel(path)}: generated page is stale — run python3 scripts/build.py")
+
+    # Backlinks (build.backlinks): every work problem is linked back from a lesson slide.
+    asides = "".join(a for text in pages.values() for a in re.findall(r'<aside class="elsewhere">.*?</aside>', text, re.S))
+    for f in sorted((ROOT / "practice" / "problems").glob("*.md")):
+        if f"/practice/problems/{f.stem}.html\"" not in asides:
+            err(f"{rel(f)}: no lesson links back to it (link a chapter note; see backlinks in scripts/build.py)")
 
     # Hygiene: no empty directories.
     for p in sorted(ROOT.rglob("*")):

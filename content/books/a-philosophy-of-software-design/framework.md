@@ -158,18 +158,18 @@ flowchart TD
 
 | موقعیت | اول بخوانید | بعد |
 |---|---|---|
-| deadline نزدیک است و میان‌بر وسوسه می‌کند | [۳](chapters/03-working-code-isnt-enough.md) | [۱۶](chapters/16-modifying-existing-code.md) |
-| تغییر یک ستون یا schema ده فایل را عوض می‌کند | [۲](chapters/02-the-nature-of-complexity.md) | [۵](chapters/05-information-hiding-and-leakage.md) |
-| تابعی فقط آرگومان‌هایش را به تابع دیگر می‌دهد | [۷](chapters/07-different-layer-different-abstraction.md) | [۴](chapters/04-modules-should-be-deep.md) |
-| تابع بلند است و می‌خواهید تکه‌اش کنید | [۹](chapters/09-better-together-or-better-apart.md) | [۴](chapters/04-modules-should-be-deep.md) |
-| try/except و exception در هر لایه پخش شده | [۱۰](chapters/10-define-errors-out-of-existence.md) | [۸](chapters/08-pull-complexity-downwards.md) |
-| طراحی یک ماژول یا API جدید | [۱۱](chapters/11-design-it-twice.md) | [۶](chapters/06-general-purpose-modules-are-deeper.md) |
-| نام متغیر یا جدول مبهم است | [۱۴](chapters/14-choosing-names.md) | [۱۵](chapters/15-write-the-comments-first.md) |
-| reviewer می‌گوید کد واضح نیست | [۱۸](chapters/18-code-should-be-obvious.md) | [۱۳](chapters/13-comments-should-describe-things-that-arent-obvious-from-the-code.md) |
-| هر نفر به سبک خودش می‌نویسد | [۱۷](chapters/17-consistency.md) | [۱۸](chapters/18-code-should-be-obvious.md) |
-| کند بودن را حدس می‌زنید | [۲۰](chapters/20-designing-for-performance.md) | [۴](chapters/04-modules-should-be-deep.md) |
-| بحث بر سر TDD و design pattern | [۱۹](chapters/19-software-trends.md) | [۳](chapters/03-working-code-isnt-enough.md) |
-| معلوم نیست چه چیزی مهم است | [۲۱](chapters/21-decide-what-matters.md) | [۱۱](chapters/11-design-it-twice.md) |
+| deadline نزدیک است و میان‌بر وسوسه می‌کند | [۳](chapters/03-working-code-isnt-enough.md#۳۱-برنامهنویسی-تاکتیکی) | [۱۶](chapters/16-modifying-existing-code.md#۱۶۱-استراتژیک-بمانید) |
+| تغییر یک ستون یا schema ده فایل را عوض می‌کند | [۲](chapters/02-the-nature-of-complexity.md#۲۲-نشانههای-پیچیدگی) | [۵](chapters/05-information-hiding-and-leakage.md#۵۲-نشت-اطلاعات) |
+| تابعی فقط آرگومان‌هایش را به تابع دیگر می‌دهد | [۷](chapters/07-different-layer-different-abstraction.md#۷۱-pass-through-methodها) | [۴](chapters/04-modules-should-be-deep.md#۴۵-ماژولهای-سطحی) |
+| تابع بلند است و می‌خواهید تکه‌اش کنید | [۹](chapters/09-better-together-or-better-apart.md#۹۷-شکستن-و-یکی-کردن-متدها) | [۴](chapters/04-modules-should-be-deep.md#۴۶-classitis) |
+| try/except و exception در هر لایه پخش شده | [۱۰](chapters/10-define-errors-out-of-existence.md#۱۰۱-چرا-exceptionها-پیچیدگی-میآورند) | [۸](chapters/08-pull-complexity-downwards.md) |
+| طراحی یک ماژول یا API جدید | [۱۱](chapters/11-design-it-twice.md) | [۶](chapters/06-general-purpose-modules-are-deeper.md#۶۵-پرسشهایی-که-از-خودتان-بپرسید) |
+| نام متغیر یا جدول مبهم است | [۱۴](chapters/14-choosing-names.md#۱۴۳-نامها-باید-دقیق-باشند) | [۱۵](chapters/15-write-the-comments-first.md#۱۵۳-comment-ابزار-طراحی-است) |
+| reviewer می‌گوید کد واضح نیست | [۱۸](chapters/18-code-should-be-obvious.md#۱۸۲-چه-چیزهایی-کد-را-کموضوحتر-میکنند) | [۱۳](chapters/13-comments-should-describe-things-that-arent-obvious-from-the-code.md) |
+| هر نفر به سبک خودش می‌نویسد | [۱۷](chapters/17-consistency.md#۱۷۲-تضمین-یکدستی) | [۱۸](chapters/18-code-should-be-obvious.md) |
+| کند بودن را حدس می‌زنید | [۲۰](chapters/20-designing-for-performance.md#۲۰۲-پیش-از-تغییر-و-پس-از-آن-اندازه-بگیرید) | [۴](chapters/04-modules-should-be-deep.md) |
+| بحث بر سر TDD و design pattern | [۱۹](chapters/19-software-trends.md#۱۹۴-توسعهی-test-driven) | [۳](chapters/03-working-code-isnt-enough.md) |
+| معلوم نیست چه چیزی مهم است | [۲۱](chapters/21-decide-what-matters.md#۲۱۱-چطور-تصمیم-بگیریم-چه-چیزی-مهم-است) | [۱۱](chapters/11-design-it-twice.md) |
 
 ## دام‌ها
 
@@ -197,20 +197,20 @@ flowchart TD
 
 | بخش stack | اصل | فصل‌ها | یادآوری |
 |---|---|---|---|
-| کد loader و DAG در Python | ۲، ۳ | [۴](chapters/04-modules-should-be-deep.md)، [۵](chapters/05-information-hiding-and-leakage.md)، [۶](chapters/06-general-purpose-modules-are-deeper.md) | تصمیم قالب و schedule و cursor یک جا بماند و DAG فقط interface ساده‌ی loader را ببیند |
-| فایل YAML هر جدول | ۴ | [۸](chapters/08-pull-complexity-downwards.md) | پارامتر config اغلب بهانه‌ی فرار است؛ پیش‌فرض خوب بگذارید |
-| مدل‌های SQL در Silver و Gold | ۵، ۶ | [۱۴](chapters/14-choosing-names.md)، [۱۵](chapters/15-write-the-comments-first.md)، [۱۸](chapters/18-code-should-be-obvious.md) | نام دقیق و comment برای منطق پنهان؛ سه subquery و `flag2` علامت Nonobvious Code است |
-| تست در GitLab CI | ۱، ۲ | [۱۹](chapters/19-software-trends.md)، [۱۶](chapters/16-modifying-existing-code.md) | مجموعه‌ی تست به refactor جرأت می‌دهد؛ با هر تغییر ساختار را بهتر کنید |
-| config در Git و Argo CD | ۱، ۶ | [۱۶](chapters/16-modifying-existing-code.md)، [۱۷](chapters/17-consistency.md) | توضیح تصمیم کنار کد و config باشد و قالب هر config یکدست |
-| بررسی خطا بین لایه‌ها | ۴ | [۱۰](chapters/10-define-errors-out-of-existence.md) | تعریف را طوری بنویسید که حالت خالی خطا نباشد؛ فقط خطای مهم دیده شود |
-| prediction API | ۲، ۳ | [۴](chapters/04-modules-should-be-deep.md)، [۶](chapters/06-general-purpose-modules-are-deeper.md)، [۲۰](chapters/20-designing-for-performance.md) | رایج‌ترین استفاده را ساده کنید، interface را general-purpose نگه دارید و مسیر بحرانی را اندازه بگیرید |
-| code review مرج‌ریکوئست‌ها | ۵، ۶ | [۱۳](chapters/13-comments-should-describe-things-that-arent-obvious-from-the-code.md)، [۲۲](chapters/22-conclusion.md) | فهرست red flagهای کتاب چک‌لیست review باشد |
+| کد loader و DAG در Python | ۲، ۳ | [۴](chapters/04-modules-should-be-deep.md#۴۳-abstractionها)، [۵](chapters/05-information-hiding-and-leakage.md#۵۱-پنهانسازی-اطلاعات)، [۶](chapters/06-general-purpose-modules-are-deeper.md#۶۱-کلاسها-را-تا-اندازهای-general-purpose-کنید) | تصمیم قالب و schedule و cursor یک جا بماند و DAG فقط interface ساده‌ی loader را ببیند |
+| فایل YAML هر جدول | ۴ | [۸](chapters/08-pull-complexity-downwards.md#۸۲-مثال-پارامترهای-config) | پارامتر config اغلب بهانه‌ی فرار است؛ پیش‌فرض خوب بگذارید |
+| مدل‌های SQL در Silver و Gold | ۵، ۶ | [۱۴](chapters/14-choosing-names.md#۱۴۳-نامها-باید-دقیق-باشند)، [۱۵](chapters/15-write-the-comments-first.md#۱۵۳-comment-ابزار-طراحی-است)، [۱۸](chapters/18-code-should-be-obvious.md#۱۸۲-چه-چیزهایی-کد-را-کموضوحتر-میکنند) | نام دقیق و comment برای منطق پنهان؛ سه subquery و `flag2` علامت Nonobvious Code است |
+| تست در GitLab CI | ۱، ۲ | [۱۹](chapters/19-software-trends.md#۱۹۳-unit-test)، [۱۶](chapters/16-modifying-existing-code.md#۱۶۱-استراتژیک-بمانید) | مجموعه‌ی تست به refactor جرأت می‌دهد؛ با هر تغییر ساختار را بهتر کنید |
+| config در Git و Argo CD | ۱، ۶ | [۱۶](chapters/16-modifying-existing-code.md#۱۶۲-نگهداری-commentها-commentها-را-نزدیک-کد-نگه-دارید)، [۱۷](chapters/17-consistency.md#۱۷۲-تضمین-یکدستی) | توضیح تصمیم کنار کد و config باشد و قالب هر config یکدست |
+| بررسی خطا بین لایه‌ها | ۴ | [۱۰](chapters/10-define-errors-out-of-existence.md#۱۰۳-خطاها-را-با-تعریف-از-میان-بردارید) | تعریف را طوری بنویسید که حالت خالی خطا نباشد؛ فقط خطای مهم دیده شود |
+| prediction API | ۲، ۳ | [۴](chapters/04-modules-should-be-deep.md#۴۲-interface-شامل-چه-چیزهایی-است)، [۶](chapters/06-general-purpose-modules-are-deeper.md#۶۱-کلاسها-را-تا-اندازهای-general-purpose-کنید)، [۲۰](chapters/20-designing-for-performance.md#۲۰۳-حول-مسیر-بحرانی-طراحی-کنید) | رایج‌ترین استفاده را ساده کنید، interface را general-purpose نگه دارید و مسیر بحرانی را اندازه بگیرید |
+| code review مرج‌ریکوئست‌ها | ۵، ۶ | [۱۳](chapters/13-comments-should-describe-things-that-arent-obvious-from-the-code.md)، [۲۲](chapters/22-conclusion.md#خلاصهی-red-flagها) | فهرست red flagهای کتاب چک‌لیست review باشد |
 
 > **In practice:** یک MR جدول تازه‌ای به loader اضافه می‌کند. تابعی `load_table` دارد که فقط آرگومان‌هایش را به تابع دیگری می‌دهد، و سه پارامتر config تازه آورده که هیچ‌کس نمی‌داند چه مقداری بدهد.
 >
 > **Your turn:** با این چارچوب، reviewer چه می‌گوید؟
 >
-> *Answer:* آن تابع یک Pass-Through Method است و بهتر است حذف یا merge شود ([۷](chapters/07-different-layer-different-abstraction.md)). هر پارامتر config پیچیدگی را بالا می‌فرستد؛ بپرسید آیا loader خودش مقدار بهتری حساب می‌کند و برای هر پارامتر پیش‌فرض معقول بگذارید ([۸](chapters/08-pull-complexity-downwards.md)). نام‌ها و commentهای interface هم باید بگویند هر پارامتر چه می‌کند ([۱۳](chapters/13-comments-should-describe-things-that-arent-obvious-from-the-code.md)، [۱۴](chapters/14-choosing-names.md)).
+> *Answer:* آن تابع یک Pass-Through Method است و بهتر است حذف یا merge شود ([۷](chapters/07-different-layer-different-abstraction.md#۷۱-pass-through-methodها)). هر پارامتر config پیچیدگی را بالا می‌فرستد؛ بپرسید آیا loader خودش مقدار بهتری حساب می‌کند و برای هر پارامتر پیش‌فرض معقول بگذارید ([۸](chapters/08-pull-complexity-downwards.md#۸۲-مثال-پارامترهای-config)). نام‌ها و commentهای interface هم باید بگویند هر پارامتر چه می‌کند ([۱۳](chapters/13-comments-should-describe-things-that-arent-obvious-from-the-code.md#۱۳۵-مستندسازی-interface)، [۱۴](chapters/14-choosing-names.md#۱۴۳-نامها-باید-دقیق-باشند)).
 
 ## نقشه‌ی فصل‌ها
 

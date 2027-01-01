@@ -22,11 +22,11 @@ A widget is one HTML page in `content/books/<slug>/widgets/NN-slug.html` (NN = t
 7. **Language.** A widget of a Persian book (`lang: fa` chapters) is written in Persian: `<html lang="fa" dir="rtl">` and every visible string Persian, with technical terms in English, as in [`write-chapter/persian.md`](../write-chapter/persian.md). The kit then supplies the font, the player and quiz labels and Persian digits; keep code and record values in `code` or `.mono` so they stay English.
 8. **Accessibility:** native labelled controls, state changes announced through the caption (`aria-live`, supplied by `Kit.tour`), meaning never carried by colour alone (shapes, ✓/✗, labels).
 9. **Embed it** in the chapter note with a `> **Try it:**` line (see `write-chapter`), then `python3 scripts/build.py`.
-10. **Verify** with the `check-site` skill — the widget on its own *and* inside the lesson: watch the tour to the end, open the drawer mid-tour (autoplay must stop and the frame must not keep growing), and read every caption's numbers against the picture.
+10. **Verify** with the `check-site` skill — the widget on its own *and* inside the lesson: watch the tour to the end, open the drawer mid-tour (playback must stop and the frame must not keep growing), and read every caption's numbers against the picture.
 
 ## Done when
 
 - The page states the chapter, pages and simplifications, and that the implementation is the vault's own.
 - It is embedded in at least one lesson and listed on the book hub (automatic once embedded file exists).
-- The tour autoplays (unless reduced motion), its captions match the picture, and the scene fits 1280 × 800 with the drawer closed and open.
-- Clean console; works from `file://`, at 375 px, in dark mode, and with the keyboard (<kbd>Space</kbd>, <kbd>←</kbd>/<kbd>→</kbd>, <kbd>R</kbd>).
+- The widget opens paused on step 1 with its caption shown, the tour plays when the reader presses Play, its captions match the picture, and the scene fits 1280 × 800 with the drawer closed and open.
+- Clean console; works from `file://`, at 375 px with the caption and the step controls in view together, in dark mode, and with the keyboard (<kbd>Space</kbd>, <kbd>←</kbd>/<kbd>→</kbd>, <kbd>R</kbd>).

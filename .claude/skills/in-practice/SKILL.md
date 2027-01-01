@@ -5,13 +5,13 @@ description: Tie a chapter's ideas to the reader's day-to-day data platform — 
 
 # Map a chapter to work
 
-The book explains a mechanism; this skill shows where that mechanism lives in a real data platform and makes the reader use it there. Every callout is written against [`practice/reference-stack.md`](../../../practice/reference-stack.md), a composite "ordinary data-team stack": the data path (relational OLTP sources → dlt loader → Parquet staging → ClickHouse with Bronze/Silver/Gold layers → Metabase, notebooks, a prediction API), the platform around it (Docker images on Kubernetes, Ansible for stateful hosts, GitLab CI → Argo CD GitOps delivery, Prometheus + Grafana + OpenTelemetry, Authentik SSO) and the team that runs it (merge requests, on-call, blameless incident reviews, delivery and data-health metrics).
+The book explains a mechanism; this skill shows where that mechanism lives in a real data platform and makes the reader use it there. Every callout is written against [`practice/reference-stack.md`](../../../practice/reference-stack.md), a composite "ordinary data-team stack": the data path (relational OLTP sources → dlt loader that encrypts personal columns → Parquet staging → ClickHouse with Bronze/Silver/Gold layers built by dbt → Metabase, notebooks, a prediction API), the platform around it (DAGs generated from YAML in Airflow, Docker images on Kubernetes, Ansible for stateful hosts, GitLab CI → Argo CD GitOps delivery, Prometheus + Grafana + an OpenTelemetry Collector, Authentik SSO) and the team that runs it (merge requests, on-call, blameless incident reviews, delivery and data-health metrics).
 
 **Which part of the stack a book maps to:**
 
 | Book kind | Map onto |
 |---|---|
-| Storage, distributed systems, data engineering (DDIA, Database Internals, Think Distributed Systems, Data Engineering Design Patterns) | The data path *and* the platform: ClickHouse internals, loader retries and idempotency, Kubernetes pods that die mid-run, Argo CD rollbacks, Prometheus alerts on lag and freshness. |
+| Storage, distributed systems, data engineering (DDIA, Database Internals, Think Distributed Systems, Data Engineering Design Patterns) | The data path *and* the platform: ClickHouse internals (merges, `FINAL` views, month partitions), loader retries and idempotency, dbt incremental runs and tests, Kubernetes pods that die mid-run, Argo CD rollbacks, Prometheus alerts on lag and freshness. |
 | Programming practice (The Pragmatic Programmer, Data-Oriented Programming) | The code the team writes: loader and DAG code in Python, SQL models, tests in GitLab CI, config in Git, immutable data in transformations. |
 | Management and leadership (The Manager's Path, Engineering Leadership: The Hard Parts) | *How the team works*: merge-request review, on-call and incident reviews, planning under interrupts, metrics from GitLab and Grafana. |
 | Product analytics (Paul Levchuk's posts) | The serving layer: Gold tables, Metabase dashboards, notebooks, the cohort and retention SQL an analyst writes on ClickHouse. |

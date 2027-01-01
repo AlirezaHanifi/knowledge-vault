@@ -41,7 +41,7 @@
   <ul class="notice-list">
     <li><strong>با lens شکل:</strong> داده normalized شروع می‌شود و denormalized تمام می‌شود. هر قدم به جلو سادگی write را با سرعت read عوض می‌کند، و هر جدول denormalized یک derived data است که با تغییر ورودی‌هایش باید rebuild شود.</li>
     <li><strong>با lens اسکیما:</strong> دو سر pipeline، یعنی دیتابیس منبع، جدول‌های Gold و API، schema-on-write هستند و وسطش schema-on-read. لایه‌ی Silver جایی است که شکل قدیم و جدید منبع در SQL با هم آشتی داده می‌شوند.</li>
-    <li><strong>با lens وضعیت یا log:</strong> فقط Bronze تاریخچه نگه می‌دارد. همین Silver و Gold را rebuildپذیر می‌کند، و همین دلیل است که چیزی که loader هیچ‌وقت نمی‌بیند، مثل hard delete، در downstream هم هیچ‌وقت درست نمی‌شود.</li>
+    <li><strong>با lens وضعیت یا log:</strong> ردیف‌های خام فقط در Bronze هست، و تاریخچه‌ی کامل فقط در جدول‌های append-only آن. همین ردیف‌ها Silver و Gold را rebuildپذیر می‌کند، و همین دلیل است که چیزی که loader هیچ‌وقت نمی‌بیند، مثل hard delete، در downstream هم هیچ‌وقت درست نمی‌شود.</li>
     <li><strong>با lens interface:</strong> تحلیلگرها SQL باز را پشت یک proxy با محدودیت می‌گیرند و اپلیکیشن‌ها یک API باریک. فراخواننده هرچه کمتر قابل اعتماد باشد، interface باریک‌تر است.</li>
   </ul>
 
@@ -83,14 +83,14 @@
         source: { tag: "حالت normalized", level: 0, pages: "صص. ۷۲–۷۴", slide: "مفهوم-normalization-denormalization-و-join",
           text: "جدول‌های کوچک زیادی که به هم وصل‌اند. هر واقعیت یک بار ذخیره می‌شود و با ID به آن ارجاع داده می‌شود، و همین write تک‌ردیفی را ارزان و سازگار نگه می‌دارد.",
           tables: [[3, 4], [2, 3], [4, 5], [2, 2], [3, 3]], cap: "پنج جدول باریک که با ID به هم وصل‌اند" },
-        loader: { tag: "کپی بی‌تغییر", level: 0, pages: "ص. ۷۴", slide: "مفهوم-normalization-denormalization-و-join",
+        loader: { tag: "کپی هم‌شکل", level: 0, pages: "ص. ۷۴", slide: "مفهوم-normalization-denormalization-و-join",
           text: "ستون‌های فهرست‌شده‌ی هر جدول را برمی‌دارد و هیچ چیزی از شکل را عوض نمی‌کند. Bronze عمداً normalized می‌ماند تا بعداً بشود هر شکلی را از آن derive کرد.",
           tables: [[3, 4], [2, 3], [4, 5], [2, 2], [3, 3]], cap: "همان پنج جدول، کپی‌شده" },
         bronze: { tag: "کپی normalized", level: 0, pages: "ص. ۷۴", slide: "مفهوم-normalization-denormalization-و-join",
           text: "همان جدول‌ها و ستون‌های منبع. هنوز joinی در کار نیست: همه‌چیزِ downstream از همین کپی خام derive می‌شود.",
           tables: [[3, 4], [2, 3], [4, 5], [2, 2], [3, 3]], cap: "هنوز پنج جدول باریک" },
         silver: { tag: "عمل join روی کلیدهای مشترک", level: 2, pages: "ص. ۷۲", slide: "مفهوم-normalization-denormalization-و-join",
-          text: "منبع‌ها join می‌شوند. IDهای هش‌شده فقط به این دلیل join می‌شوند که اول به یک املای واحد normalize شده‌اند: همان استدلال کتاب برای IDهای استاندارد.",
+          text: "منبع‌ها join می‌شوند. IDهای رمزشده فقط به این دلیل join می‌شوند که اول به یک شکل واحد درآمده‌اند: همان استدلال کتاب برای IDهای استاندارد.",
           tables: [[6, 6], [4, 4]], cap: "جدول‌های کمتر و پهن‌تر" },
         gold: { tag: "طرح star یا یک جدول بزرگ", level: 4, pages: "صص. ۷۷–۷۹", slide: "طرحهای-star-و-snowflake-schemaهای-تحلیلی",
           text: "یک fact table با grain مشخص و چند dimension، یا joinها از قبل حساب‌شده در یک جدول پهن. خواندنش سریع است؛ با تغییر ورودی‌ها باید rebuild شود.",
@@ -130,7 +130,7 @@
         loader: { tag: "فقط ردیف‌های تغییرکرده", level: 2, pages: "ص. ۱۰۳", slide: "الگوی-event-sourcing-و-cqrs",
           text: "یک cursor افزایشی روی update_date نسخه‌های تازه را برمی‌دارد. hard delete چیزی برای برداشتن باقی نمی‌گذارد." },
         bronze: { tag: "نسخه‌های append-only", level: 4, pages: "صص. ۱۰۲–۱۰۳", slide: "الگوی-event-sourcing-و-cqrs",
-          text: "هر نسخه‌ای که loader دیده اضافه می‌شود. به event log نزدیک است، اما log تغییر ردیف است نه رویداد کسب‌وکار، پس «چرا» گم می‌شود." },
+          text: "در جدول append-only هر نسخه‌ای که loader دیده می‌ماند؛ بیشتر جدول‌ها فقط تازه‌ترین را نگه می‌دارند. جدول append-only به event log نزدیک است، اما log تغییر ردیف است نه رویداد کسب‌وکار، پس «چرا» گم می‌شود." },
         silver: { tag: "یک view از جدیدترین نسخه", level: 1, pages: "صص. ۱۰۲–۱۰۳", slide: "الگوی-event-sourcing-و-cqrs",
           text: "وضعیت فعلی که از Bronze derive شده، مثل یک materialized view. باگ را با درست کردن SQL و rebuild درست کنید." },
         gold: { tag: "مدل‌های خواندنِ derived", level: 1, pages: "ص. ۱۰۳", slide: "الگوی-event-sourcing-و-cqrs",

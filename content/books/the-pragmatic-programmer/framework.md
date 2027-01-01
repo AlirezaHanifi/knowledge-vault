@@ -89,7 +89,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A2["دام: دانش تکراری و مؤلفه‌های درهم"] --> B2["اصل: ETC، طراحی خوب mutable است"]
+    A2["دام: دانش تکراری و مؤلفه‌های درهم"] --> B2["اصل: ETC، طراحی خوب آسان‌تر عوض می‌شود"]
     B2 --> C2["ابزار: DRY، orthogonality، decoupling، config بیرونی"]
     C2 --> D2["نتیجه: تغییر محلی و تصمیم برگشت‌پذیر"]
 ```
@@ -143,17 +143,17 @@ flowchart TD
 
 | موقعیت | اول بخوانید | بعد |
 |---|---|---|
-| کار عقب افتاده و باید به مدیر گفت | [۱](chapters/01-a-pragmatic-philosophy.md) | [۲](chapters/02-a-pragmatic-approach.md) |
-| یک تغییر کوچک ده جا را عوض می‌کند | [۲](chapters/02-a-pragmatic-approach.md) | [۵](chapters/05-bend-or-break.md) |
-| نمی‌دانیم معماری جواب می‌دهد یا نه | [۲](chapters/02-a-pragmatic-approach.md) | [۸](chapters/08-before-the-project.md) |
-| باگ عجیب و بازتولیدنشدنی | [۳](chapters/03-the-basic-tools.md) | [۶](chapters/06-concurrency.md) |
-| داده‌ی ورودی بد ساکت عبور می‌کند | [۴](chapters/04-pragmatic-paranoia.md) | [۷](chapters/07-while-you-are-coding.md) |
-| منطق کسب‌وکار در کد hard-code شده | [۵](chapters/05-bend-or-break.md) | [۳](chapters/03-the-basic-tools.md) |
-| شکست‌های تصادفی در jobهای موازی | [۶](chapters/06-concurrency.md) | [۴](chapters/04-pragmatic-paranoia.md) |
-| کد کار می‌کند ولی نمی‌دانیم چرا | [۷](chapters/07-while-you-are-coding.md) | [۳](chapters/03-the-basic-tools.md) |
-| ذی‌نفع دقیقاً نمی‌داند چه می‌خواهد | [۸](chapters/08-before-the-project.md) | [۲](chapters/02-a-pragmatic-approach.md) |
-| release دستی و پرخطر | [۹](chapters/09-pragmatic-projects.md) | [۳](chapters/03-the-basic-tools.md) |
-| سیستم می‌تواند به کاربر آسیب بزند | [۱۰](chapters/10-postface.md) | [۴](chapters/04-pragmatic-paranoia.md) |
+| کار عقب افتاده و باید به مدیر گفت | [۱](chapters/01-a-pragmatic-philosophy.md#موضوع-۲-گربه-کد-منبعم-را-خورد) | [۲](chapters/02-a-pragmatic-approach.md) |
+| یک تغییر کوچک ده جا را عوض می‌کند | [۲](chapters/02-a-pragmatic-approach.md#موضوع-۱۰-ویژگی-orthogonality) | [۵](chapters/05-bend-or-break.md#موضوع-۲۸-ویژگی-decoupling) |
+| نمی‌دانیم معماری جواب می‌دهد یا نه | [۲](chapters/02-a-pragmatic-approach.md#موضوع-۱۲-گلولههای-tracer) | [۸](chapters/08-before-the-project.md) |
+| باگ عجیب و بازتولیدنشدنی | [۳](chapters/03-the-basic-tools.md#موضوع-۲۰-debug-کردن) | [۶](chapters/06-concurrency.md) |
+| داده‌ی ورودی بد ساکت عبور می‌کند | [۴](chapters/04-pragmatic-paranoia.md#موضوع-۲۳-طراحی-با-قرارداد) | [۷](chapters/07-while-you-are-coding.md) |
+| منطق کسب‌وکار در کد hard-code شده | [۵](chapters/05-bend-or-break.md#موضوع-۳۲-تنظیم) | [۳](chapters/03-the-basic-tools.md) |
+| شکست‌های تصادفی در jobهای موازی | [۶](chapters/06-concurrency.md#موضوع-۳۴-shared-state-همان-حالت-نادرست-است) | [۴](chapters/04-pragmatic-paranoia.md) |
+| کد کار می‌کند ولی نمی‌دانیم چرا | [۷](chapters/07-while-you-are-coding.md#موضوع-۳۸-برنامهنویسی-تصادفی) | [۳](chapters/03-the-basic-tools.md) |
+| ذی‌نفع دقیقاً نمی‌داند چه می‌خواهد | [۸](chapters/08-before-the-project.md#موضوع-۴۵-گودال-نیازمندیها) | [۲](chapters/02-a-pragmatic-approach.md) |
+| release دستی و پرخطر | [۹](chapters/09-pragmatic-projects.md#موضوع-۵۱-جعبهی-شروع-pragmatic) | [۳](chapters/03-the-basic-tools.md#موضوع-۱۹-کنترل-نسخه) |
+| سیستم می‌تواند به کاربر آسیب بزند | [۱۰](chapters/10-postface.md) | [۴](chapters/04-pragmatic-paranoia.md#موضوع-۲۵-برنامهنویسی-قاطع) |
 
 ## دام‌ها
 
@@ -177,20 +177,20 @@ flowchart TD
 
 | بخش stack | اصل | فصل‌ها | یادآوری |
 |---|---|---|---|
-| تعریف جدول‌ها در YAML برای loader | ۲ | [۲](chapters/02-a-pragmatic-approach.md)، [۵](chapters/05-bend-or-break.md) | یک تعریف برای هر جدول؛ ستون‌ها و schedule یک جا |
-| Git و GitLab CI برای همه‌چیز | ۵ | [۳](chapters/03-the-basic-tools.md)، [۹](chapters/09-pragmatic-projects.md) | SQL و dashboard و config همه در کنترل نسخه |
-| Argo CD و rollback با revert | ۲، ۵ | [۲](chapters/02-a-pragmatic-approach.md)، [۹](chapters/09-pragmatic-projects.md) | تصمیم deploy برگشت‌پذیر است |
-| بررسی کیفیت بین لایه‌ها | ۴ | [۴](chapters/04-pragmatic-paranoia.md)، [۷](chapters/07-while-you-are-coding.md) | داده‌ی بد زود متوقف شود، نه در dashboard |
+| تعریف جدول‌ها در YAML برای loader | ۲ | [۲](chapters/02-a-pragmatic-approach.md#موضوع-۱۴-زبانهای-دامنه)، [۵](chapters/05-bend-or-break.md#موضوع-۳۲-تنظیم) | یک تعریف برای هر جدول؛ ستون‌ها و schedule یک جا |
+| Git و GitLab CI برای همه‌چیز | ۵ | [۳](chapters/03-the-basic-tools.md#موضوع-۱۹-کنترل-نسخه)، [۹](chapters/09-pragmatic-projects.md#با-کنترل-نسخه-برانید-pp-453454) | SQL و dashboard و config همه در کنترل نسخه |
+| Argo CD و rollback با revert | ۲، ۵ | [۲](chapters/02-a-pragmatic-approach.md#موضوع-۱۱-برگشتپذیری)، [۹](chapters/09-pragmatic-projects.md) | تصمیم deploy برگشت‌پذیر است |
+| بررسی dbt test و source freshness | ۴ | [۴](chapters/04-pragmatic-paranoia.md#موضوع-۲۳-طراحی-با-قرارداد)، [۷](chapters/07-while-you-are-coding.md) | داده‌ی بد مدل‌های بعدی را متوقف کند، نه این که در dashboard دیده شود |
 | jobهای Kubernetes و retry | ۴ | [۶](chapters/06-concurrency.md) | job هر لحظه ممکن است kill شود؛ state مشترک نگه ندارید |
-| مدل تازه یا dbt | ۳ | [۲](chapters/02-a-pragmatic-approach.md)، [۸](chapters/08-before-the-project.md) | اول یک tracer سرتاسری از source تا Gold |
-| incident review بی‌سرزنش | ۱ | [۱](chapters/01-a-pragmatic-philosophy.md)، [۹](chapters/09-pragmatic-projects.md) | گزینه و اقدام پیگیری، نه بهانه |
-| داده‌ی شخصی hash شده | ۱ | [۱۰](chapters/10-postface.md) | آیا از کاربر محافظت کرده‌ام؟ |
+| مدل تازه‌ی dbt | ۳ | [۲](chapters/02-a-pragmatic-approach.md#موضوع-۱۲-گلولههای-tracer)، [۸](chapters/08-before-the-project.md) | اول یک tracer سرتاسری از source تا Gold |
+| incident review بی‌سرزنش | ۱ | [۱](chapters/01-a-pragmatic-philosophy.md#موضوع-۲-گربه-کد-منبعم-را-خورد)، [۹](chapters/09-pragmatic-projects.md) | گزینه و اقدام پیگیری، نه بهانه |
+| داده‌ی شخصی رمزنگاری‌شده | ۱ | [۱۰](chapters/10-postface.md) | آیا از کاربر محافظت کرده‌ام؟ |
 
 > **In practice:** یک ذی‌نفع می‌خواهد گزارش تازه‌ای تا آخر هفته آماده شود و منبع داده‌اش هنوز در loader تعریف نشده است.
 >
 > **Your turn:** با سه اصل این چارچوب، اولین قدم چیست و به ذی‌نفع چه می‌گویید؟
 >
-> *Answer:* به‌جای بهانه گزینه بدهید: نسخه‌ی کوچک‌تری با منبع‌های موجود، یا تحویل کامل با تاریخ دیرتر ([۱](chapters/01-a-pragmatic-philosophy.md)). بعد یک tracer سرتاسری بسازید: یک جدول در YAML تعریف شود، تا Silver برسد و یک dashboard ساده آن را نشان دهد ([۲](chapters/02-a-pragmatic-approach.md)). کل مسیر از Git و CI بگذرد تا هیچ قدمی دستی نماند ([۹](chapters/09-pragmatic-projects.md)).
+> *Answer:* به‌جای بهانه گزینه بدهید: نسخه‌ی کوچک‌تری با منبع‌های موجود، یا تحویل کامل با تاریخ دیرتر ([۱](chapters/01-a-pragmatic-philosophy.md#موضوع-۲-گربه-کد-منبعم-را-خورد)). بعد یک tracer سرتاسری بسازید: یک جدول در YAML تعریف شود، تا Gold برسد و یک dashboard ساده آن را نشان دهد ([۲](chapters/02-a-pragmatic-approach.md#موضوع-۱۲-گلولههای-tracer)). کل مسیر از Git و CI بگذرد تا هیچ قدمی دستی نماند ([۹](chapters/09-pragmatic-projects.md)).
 
 ## نقشه‌ی فصل‌ها
 

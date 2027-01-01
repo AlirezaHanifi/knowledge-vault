@@ -64,7 +64,7 @@ flowchart LR
 
 مهم‌تر این‌که comment پایه‌ی abstraction است. abstraction نمایی ساده از یک موجودیت است که اطلاعات ضروری را نگه می‌دارد و جزئیات بی‌اهمیت را کنار می‌گذارد (p. 96). بدون comment تنها abstraction یک method همان declaration است: نام و نام و نوع argumentها و نتیجه. مثال کتاب method استخراج substring با دو argument به نام start و end است: از declaration معلوم نیست کاراکتر end در نتیجه می‌آید یا نه، و اگر start > end باشد چه می‌شود (p. 97). comment به زبان انسانی کمتر از کد دقیق است ولی قدرت بیان بیشتری دارد و توصیف ساده و شهودی می‌دهد (p. 97).
 
-> **In practice:** یک تابع Python در loader بدون docstring را در نظر بگیرید: `load_orders(start, end)` که بازه‌ی تاریخ را از API منبع می‌خواند.
+> **In practice:** یک تابع Python در loader بدون docstring را در نظر بگیرید: `load_orders(start, end)` که بازه‌ی تاریخ را از دیتابیس منبع می‌خواند.
 >
 > **Your turn:** از امضای تابع چه چیزهایی معلوم نیست که یک DAG صدا زننده باید بداند؟
 >

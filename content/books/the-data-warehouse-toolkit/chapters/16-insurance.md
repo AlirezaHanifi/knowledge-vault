@@ -310,7 +310,7 @@ lang: fa
 
 - **فصل‌های مرتبط:** [فصل ۴](04-inventory.md) سه نوع fact table، [فصل ۵](05-procurement.md) SCD و mini-dimension، [فصل ۶](06-order-management.md) role playing و audit، [فصل ۷](07-accounting.md) consolidated fact، [فصل ۱۰](10-financial-services.md) supertype/subtype، [فصل ۱۴](14-healthcare.md) claim و diagnosis bridge و [فصل ۱۸](18-dimensional-modeling-process-and-tasks.md) شیوه‌ی ساخت و اعتبارسنجی این مدل‌ها را پیوند می‌دهند.
 
-> **In practice:** در reference stack، transactionهای اتمی در Gold و snapshot ماهانه یا accumulating در مدل جدا با grain صریح منتشر می‌شوند. SQL transformation در warehouse و Airflow مسئول roll forward و start/end/flag است؛ reconciliation با source و uniqueness روی grain، gate بین Silver و Gold می‌شوند. Partition ماهانه‌ی ClickHouse و aggregate برای کوئری مکرر استفاده می‌شود، اما metric مالی از منبع و قاعده‌ی تأییدشده می‌آید و با drill across ناسازگار ساخته نمی‌شود.
+> **In practice:** در reference stack، transactionهای اتمی در Gold و snapshot ماهانه یا accumulating در مدل جدا با grain صریح منتشر می‌شوند. مدل‌های dbt که Airflow اجرا می‌کند مسئول roll forward و start/end/flag‌اند؛ uniqueness روی grain یک dbt test است که شکستش ساخت مدل‌های پایین‌دست را متوقف می‌کند و برای جدول‌های مهم، شمارش source و Bronze مقایسه می‌شود. Partition ماهانه‌ی ClickHouse و aggregate برای کوئری مکرر استفاده می‌شود، اما metric مالی از منبع و قاعده‌ی تأییدشده می‌آید و با drill across ناسازگار ساخته نمی‌شود.
 >
 > **Your turn:** تیم برای نمایش وضعیت خسارت در هر روز گذشته، accumulating snapshot را فقط overwrite می‌کند و تاریخ تغییرات status از بین رفته است. کمترین تغییر مدل چیست؟
 >

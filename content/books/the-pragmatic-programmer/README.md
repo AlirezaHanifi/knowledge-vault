@@ -114,7 +114,7 @@ flowchart TB
 | ویژگی decoupling | کد خجالتی که فقط با چیزی حرف می‌زند که مستقیم می‌شناسد: بگو، نپرس؛ از تصادف قطار و داده‌ی سراسری بپرهیزید. | [۵](chapters/05-bend-or-break.md) · [۶](chapters/06-concurrency.md) |
 | تبدیل‌ها | برنامه‌ها را pipelineهایی ببینید که داده را تبدیل می‌کنند، نه objectهایی که حالت نگه می‌دارند. | [۵](chapters/05-bend-or-break.md) |
 | coupling زمانی | coupling در زمان: تحمیل ترتیب یا concurrencyی که مسئله لازمش ندارد. | [۶](chapters/06-concurrency.md) |
-| shared state | داده‌ی mutability که از بیشتر از یک جا در دسترس است؛ نگاه هر خواننده می‌تواند کهنه شود. actorها و blackboardها از آن می‌پرهیزند. | [۵](chapters/05-bend-or-break.md) · [۶](chapters/06-concurrency.md) |
+| shared state | داده‌ی mutable که از بیشتر از یک جا در دسترس است؛ نگاه هر خواننده می‌تواند کهنه شود. actorها و blackboardها از آن می‌پرهیزند. | [۵](chapters/05-bend-or-break.md) · [۶](chapters/06-concurrency.md) |
 | برنامه‌نویسی تصادفی | تکیه کردن به شانس و رفتار بی‌مستند؛ عکس برنامه‌نویسی آگاهانه. | [۷](chapters/07-while-you-are-coding.md) |
 | تست property‌محور | ورودی‌های ساخته‌شده قرارداد و ناوردا را بررسی می‌کنند، پس کامپیوتر فرض‌هایی را می‌سنجد که شما و کدتان شریکش هستید. | [۷](chapters/07-while-you-are-coding.md) · [۹](chapters/09-pragmatic-projects.md) |
 | سیاست همان metadata است | سازوکار عمومی را پیاده کنید و قاعده‌های کسب‌وکار امروز را به‌عنوان داده نگه دارید. | [۵](chapters/05-bend-or-break.md) · [۸](chapters/08-before-the-project.md) |

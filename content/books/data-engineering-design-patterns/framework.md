@@ -104,7 +104,7 @@ flowchart TD
 ```
 
 - **پنجره‌های افزایشی را bounded کنید** ([۲](chapters/02-data-ingestion-design-patterns.md))، و حذف تکراری‌ها هم bounded است ([۳](chapters/03-error-management-design-patterns.md)).
-- **مفهوم watermark برابر بیشینه‌ی زمان رویداد منهای تأخیر مجاز است** ([۳](chapters/03-error-management-design-patterns.md))؛ join بین streamها هم به بافر و GC watermark نیاز دارد ([۵](chapters/05-data-value-design-patterns.md)).
+- **مقدار watermark برابر بیشینه‌ی زمان رویداد منهای تأخیر مجاز است** ([۳](chapters/03-error-management-design-patterns.md))؛ join بین streamها هم به بافر و GC watermark نیاز دارد ([۵](chapters/05-data-value-design-patterns.md)).
 - **نگاه‌به‌عقب پویا به جدول حالت نیاز دارد** ([۳](chapters/03-error-management-design-patterns.md)).
 
 ### اصل ۳: خطا را جدا کن، پنهان نکن
@@ -165,16 +165,16 @@ flowchart TD
 
 | مسئله | اول بخوانید | بعد |
 |---|---|---|
-| منبع حذف فیزیکی دارد | [۲](chapters/02-data-ingestion-design-patterns.md) | [۴](chapters/04-idempotency-design-patterns.md) |
-| رکوردهای خراب job را می‌خوابانند | [۳](chapters/03-error-management-design-patterns.md) | [۱۰](chapters/10-data-observability-design-patterns.md) |
-| retry ردیف تکراری ساخته | [۴](chapters/04-idempotency-design-patterns.md) | [۳](chapters/03-error-management-design-patterns.md) |
-| backfill نتیجه‌ی متفاوت می‌دهد | [۴](chapters/04-idempotency-design-patterns.md) | [۶](chapters/06-data-flow-design-patterns.md) |
-| join با داده‌ی مرجع در زمان اشتباه | [۵](chapters/05-data-value-design-patterns.md) | [۸](chapters/08-data-storage-design-patterns.md) |
-| تیم downstream زود شروع می‌کند | [۶](chapters/06-data-flow-design-patterns.md) | [۲](chapters/02-data-ingestion-design-patterns.md) |
-| درخواست حذف داده‌ی شخصی | [۷](chapters/07-data-security-design-patterns.md) | [۸](chapters/08-data-storage-design-patterns.md) |
-| کوئری داشبورد کند است | [۸](chapters/08-data-storage-design-patterns.md) | [۵](chapters/05-data-value-design-patterns.md) |
-| تغییر schema consumer را شکست | [۹](chapters/09-data-quality-design-patterns.md) | [۱۰](chapters/10-data-observability-design-patterns.md) |
-| داده نرسیده ولی هیچ هشداری نیامده | [۱۰](chapters/10-data-observability-design-patterns.md) | [۹](chapters/09-data-quality-design-patterns.md) |
+| منبع حذف فیزیکی دارد | [۲](chapters/02-data-ingestion-design-patterns.md#الگو-change-data-capture-pp-1620) | [۴](chapters/04-idempotency-design-patterns.md#الگو-merger-pp-8994) |
+| رکوردهای خراب job را می‌خوابانند | [۳](chapters/03-error-management-design-patterns.md#الگو-dead-letter-pp-4046) | [۱۰](chapters/10-data-observability-design-patterns.md) |
+| retry ردیف تکراری ساخته | [۴](chapters/04-idempotency-design-patterns.md#الگو-keyed-idempotency-pp-100105) | [۳](chapters/03-error-management-design-patterns.md#الگو-windowed-deduplicator-pp-4650) |
+| backfill نتیجه‌ی متفاوت می‌دهد | [۴](chapters/04-idempotency-design-patterns.md#الگو-stateful-merger-pp-94100) | [۶](chapters/06-data-flow-design-patterns.md#الگو-single-runner-pp-191193) |
+| join با داده‌ی مرجع در زمان اشتباه | [۵](chapters/05-data-value-design-patterns.md#الگو-dynamic-joiner-pp-121125) | [۸](chapters/08-data-storage-design-patterns.md) |
+| تیم downstream زود شروع می‌کند | [۶](chapters/06-data-flow-design-patterns.md#الگو-isolated-sequencer-pp-170174) | [۲](chapters/02-data-ingestion-design-patterns.md#الگو-readiness-marker-pp-3033) |
+| درخواست حذف داده‌ی شخصی | [۷](chapters/07-data-security-design-patterns.md#حذف-داده) | [۸](chapters/08-data-storage-design-patterns.md) |
+| کوئری داشبورد کند است | [۸](chapters/08-data-storage-design-patterns.md#الگو-dataset-materializer-pp-254257) | [۵](chapters/05-data-value-design-patterns.md) |
+| تغییر schema consumer را شکست | [۹](chapters/09-data-quality-design-patterns.md#الگو-schema-compatibility-enforcer-pp-284290) | [۱۰](chapters/10-data-observability-design-patterns.md) |
+| داده نرسیده ولی هیچ هشداری نیامده | [۱۰](chapters/10-data-observability-design-patterns.md#الگو-flow-interruption-detector-pp-306310) | [۹](chapters/09-data-quality-design-patterns.md) |
 
 ## دام‌ها
 
@@ -197,20 +197,20 @@ flowchart TD
 
 | بخش stack | اصل | فصل‌ها | یادآوری |
 |---|---|---|---|
-| loader با dlt و cursor روی `update_date` | ۲ | [۲](chapters/02-data-ingestion-design-patterns.md) | cursor حذف را نمی‌بیند؛ پنجره را bounded نگه دارید |
-| hash کردن PII پیش از staging | ۵ | [۷](chapters/07-data-security-design-patterns.md) | داده‌ی شخصی را یک‌جا نگه دارید تا حذفش یک ردیف باشد |
-| staging با Parquet و Bronze | ۳ | [۳](chapters/03-error-management-design-patterns.md)، [۸](chapters/08-data-storage-design-patterns.md) | رکورد بد را جدا کنید و فایل‌ها را بر پایه‌ی زمان partition کنید |
-| ساخت Silver و Gold در ClickHouse | ۱ | [۴](chapters/04-idempotency-design-patterns.md)، [۵](chapters/05-data-value-design-patterns.md) | هر partition را با overwrite یا `REPLACE PARTITION` بنویسید |
-| DAGهای Airflow | ۴ | [۶](chapters/06-data-flow-design-patterns.md) | مرز DAG را نقطه‌ی اجرای دوباره بگذارید |
-| تست در GitLab CI | ۶ | [۹](chapters/09-data-quality-design-patterns.md) | schema compatibility را پیش از merge بسنجید |
-| Prometheus و Grafana | ۶ | [۱۰](chapters/10-data-observability-design-patterns.md) | freshness و lag و row count را کنار سلامت سیستم نشان دهید |
-| Authentik و نقش‌ها | ۵ | [۷](chapters/07-data-security-design-patterns.md) | دسترسی لایه‌ها در یک جا |
+| loader با dlt و cursor روی `update_date` | ۲ | [۲](chapters/02-data-ingestion-design-patterns.md#الگو-incremental-loader-pp-1216) | cursor حذف را نمی‌بیند؛ پنجره را bounded نگه دارید |
+| رمز کردن داده‌ی شخصی داخل loader | ۵ | [۷](chapters/07-data-security-design-patterns.md#الگو-encryptor-pp-215219) | مقدار رمزشده هنوز داده‌ی شخصی است و حذف باید به همه‌ی لایه‌ها برسد |
+| staging با Parquet و Bronze | ۳ | [۳](chapters/03-error-management-design-patterns.md#الگو-windowed-deduplicator-pp-4650)، [۸](chapters/08-data-storage-design-patterns.md) | اجرای دوباره‌ی loader ردیف تکراری می‌آورد؛ staging viewهای dbt یک‌بار حذفش می‌کنند |
+| ساخت Silver و Gold در ClickHouse | ۱ | [۴](chapters/04-idempotency-design-patterns.md#الگو-data-overwrite-pp-8688)، [۵](chapters/05-data-value-design-patterns.md) | اجرای روزانه‌ی dbt با کلید جایگزین می‌کند؛ بازسازی یک ماه کامل با `REPLACE PARTITION` |
+| DAGهای Airflow | ۴ | [۶](chapters/06-data-flow-design-patterns.md#الگو-local-sequencer-pp-166170) | مرز DAG را نقطه‌ی اجرای دوباره بگذارید |
+| testهای dbt و بررسی freshness | ۶ | [۹](chapters/09-data-quality-design-patterns.md#الگو-audit-write-audit-publish-pp-274281) | با fail شدن test مدل‌های وابسته ساخته نمی‌شوند؛ data contract قدم بعدی است |
+| Prometheus، Grafana و OpenTelemetry Collector | ۶ | [۱۰](chapters/10-data-observability-design-patterns.md#الگو-lag-detector-pp-314317) | freshness و lag و row count را کنار سلامت سیستم نشان دهید |
+| Authentik و نقش‌ها | ۵ | [۷](chapters/07-data-security-design-patterns.md#الگو-fine-grained-accessor-for-tables-pp-207211) | دسترسی لایه‌ها در یک جا |
 
 > **In practice:** اصل‌های «تکرارپذیری»، «مرز درست» و «سنجیدن اعتماد» در یک اجرای دوباره به هم می‌رسند.
 >
 > **Your turn:** loader دیشب نیمه‌کاره ماند و Airflow آن را retry کرد. صبح جدول Gold عدد درست دارد ولی هیچ هشداری هم نیامده. از کجا مطمئن می‌شوید که درست است؟
 >
-> *Answer:* اول بررسی کنید که نوشتن هر partition idempotent بوده، یعنی retry ردیف تکراری نساخته ([۴](chapters/04-idempotency-design-patterns.md))؛ بعد ببینید DAG از مرز درست دوباره راه افتاده و Gold پیش از آماده بودن Silver اجرا نشده ([۶](chapters/06-data-flow-design-patterns.md))؛ و در آخر شمارش ردیف و lag را با منبع مقایسه کنید، چون سبز بودن job چیزی را ثابت نمی‌کند ([۱۰](chapters/10-data-observability-design-patterns.md)).
+> *Answer:* اول بررسی کنید که اجرا idempotent بوده: retry مربوط به loader ردیف را دوباره به Bronze می‌افزاید و staging view باید آن را حذف کرده باشد ([۴](chapters/04-idempotency-design-patterns.md))؛ بعد ببینید DAG از مرز درست دوباره راه افتاده و Gold پیش از آماده بودن Silver اجرا نشده ([۶](chapters/06-data-flow-design-patterns.md))؛ و در آخر شمارش ردیف و lag را با منبع مقایسه کنید، چون سبز بودن job چیزی را ثابت نمی‌کند ([۱۰](chapters/10-data-observability-design-patterns.md#الگو-lag-detector-pp-314317)).
 
 ## نقشه‌ی فصل‌ها
 

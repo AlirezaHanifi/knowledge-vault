@@ -146,15 +146,15 @@ flowchart TD
 
 | موقعیت | اول بخوانید | بعد |
 |---|---|---|
-| مدل در notebook آموزش می‌بیند و دستی deploy می‌شود | [۲](chapters/02-what-is-mlops.md) | [۵](chapters/05-orchestrating-ml-pipelines.md) |
-| نسخه‌ی تازه‌ی سرویس rollout شد ولی کامل نشد | [۳](chapters/03-building-applications-on-kubernetes.md) | [۱۰](chapters/10-model-inference-and-serving.md) |
-| نمی‌دانیم مدل production با کدام داده آموزش دیده | [۴](chapters/04-designing-reliable-ml-systems.md) | [۹](chapters/09-model-training-and-validation-part-2.md) |
-| دقت آموزش خیلی بالاتر از production است | [۴](chapters/04-designing-reliable-ml-systems.md) | [۱](chapters/01-getting-started-with-mlops-and-ml-engineering.md) |
+| مدل در notebook آموزش می‌بیند و دستی deploy می‌شود | [۲](chapters/02-what-is-mlops.md#۲۵-سطحهای-بلوغ-mlops) | [۵](chapters/05-orchestrating-ml-pipelines.md#۵۱-ابزار-kubeflow-pipelines-برای-ارکستراسیون-task) |
+| نسخه‌ی تازه‌ی سرویس rollout شد ولی کامل نشد | [۳](chapters/03-building-applications-on-kubernetes.md#۳۳۳-objectهای-kubernetes-pp-5362) | [۱۰](chapters/10-model-inference-and-serving.md) |
+| نمی‌دانیم مدل production با کدام داده آموزش دیده | [۴](chapters/04-designing-reliable-ml-systems.md#۴۱۲-ردیابی-با-mlflow-pp-102111) | [۹](chapters/09-model-training-and-validation-part-2.md#۹۳۴-ردیابی-آزمایش-با-mlflow-pp-284290) |
+| دقت آموزش خیلی بالاتر از production است | [۴](chapters/04-designing-reliable-ml-systems.md#۴۲۲-بازیابی-featureها-pp-118120) | [۱](chapters/01-getting-started-with-mlops-and-ml-engineering.md) |
 | یک گام pipeline با `OOMKilled` می‌افتد | [۷](chapters/07-data-analysis-and-preparation.md) | [۹](chapters/09-model-training-and-validation-part-2.md) |
-| هشدار drift مدام می‌آید ولی چیزی عوض نشده | [۶](chapters/06-productionizing-ml-models.md) | [۱۱](chapters/11-monitoring-and-explainability.md) |
-| سرویس بالاست ولی کسی نمی‌داند پیش‌بینی‌ها خوب‌اند | [۱۱](chapters/11-monitoring-and-explainability.md) | [۱۰](chapters/10-model-inference-and-serving.md) |
-| یک chatbot روی سندهای داخلی لازم است | [۱۲](chapters/12-designing-llm-powered-systems.md) | [۱۳](chapters/13-production-llm-system-design.md) |
-| قبض LLM هر ماه بالاتر می‌رود | [۱۳](chapters/13-production-llm-system-design.md) | [۱۲](chapters/12-designing-llm-powered-systems.md) |
+| هشدار drift مدام می‌آید ولی چیزی عوض نشده | [۶](chapters/06-productionizing-ml-models.md#۶۲۳-تشخیص-data-drift-برای-مدلی-که-api-است-pp-175180) | [۱۱](chapters/11-monitoring-and-explainability.md#۱۱۲-تشخیص-data-drift) |
+| سرویس بالاست ولی کسی نمی‌داند پیش‌بینی‌ها خوب‌اند | [۱۱](chapters/11-monitoring-and-explainability.md#۱۱۱۲-متریکهای-سفارشی-pp-331334) | [۱۰](chapters/10-model-inference-and-serving.md) |
+| یک chatbot روی سندهای داخلی لازم است | [۱۲](chapters/12-designing-llm-powered-systems.md#۱۲۲-ساختن-dakkabot-برای-datakrypt-یک-معماری-rag-ساده) | [۱۳](chapters/13-production-llm-system-design.md#۱۳۲-آزمودن-برنامههای-llm) |
+| قبض LLM هر ماه بالاتر می‌رود | [۱۳](chapters/13-production-llm-system-design.md#۱۳۴۱-فهم-اقتصاد-llm-pp-442444) | [۱۲](chapters/12-designing-llm-powered-systems.md#۱۲۴-observability-برای-برنامههای-llm) |
 
 ## دام‌ها
 
@@ -178,19 +178,19 @@ flowchart TD
 
 | بخش stack | اصل | فصل‌ها | یادآوری |
 |---|---|---|---|
-| GitLab CI و Argo CD | ۲ | [۳](chapters/03-building-applications-on-kubernetes.md) | rollback یعنی revert در Git، نه `kubectl rollout undo` |
-| MLflow و registry | ۱، ۲ | [۴](chapters/04-designing-reliable-ml-systems.md)، [۹](chapters/09-model-training-and-validation-part-2.md) | مسیر و schema داده را هم در run ثبت کنید؛ ارتقا با alias |
-| Silver با `update_date` | ۲ | [۴](chapters/04-designing-reliable-ml-systems.md) | مواد خام point-in-time join همین تاریخچه است |
+| GitLab CI و Argo CD | ۲ | [۳](chapters/03-building-applications-on-kubernetes.md#۳۴۲-ابزار-argo-cd-pp-8688) | rollback یعنی revert در Git، نه `kubectl rollout undo` |
+| MLflow و registry | ۱، ۲ | [۴](chapters/04-designing-reliable-ml-systems.md#۴۱۲-ردیابی-با-mlflow-pp-102111)، [۹](chapters/09-model-training-and-validation-part-2.md#۹۳۵-model-registry-با-mlflow-pp-290292) | مسیر و schema داده را هم در run ثبت کنید؛ ارتقا با alias |
+| Bronze از نوع append-only | ۲ | [۴](chapters/04-designing-reliable-ml-systems.md#۴۲۲-بازیابی-featureها-pp-118120) | فقط جدولی که همه‌ی نسخه‌ها را نگه داشته مواد خام point-in-time join دارد |
 | DAGهای Airflow | ۱، ۳ | [۵](chapters/05-orchestrating-ml-pipelines.md)، [۷](chapters/07-data-analysis-and-preparation.md) | هر task یک مسئولیت، داده با مسیر، check داده زود |
-| prediction API روی Kubernetes | ۴ | [۶](chapters/06-productionizing-ml-models.md)، [۱۰](chapters/10-model-inference-and-serving.md) | readiness probe تا مدل load نشده ترافیک نگیرد |
-| Prometheus و Grafana و OTel | ۴ | [۱۱](chapters/11-monitoring-and-explainability.md) | کنار CPU و latency، یک متریک سفارشی کسب‌وکار؛ `absent()` برای حذف |
-| هر سرویس LLM | ۵ | [۱۲](chapters/12-designing-llm-powered-systems.md)، [۱۳](chapters/13-production-llm-system-design.md) | trace برای هر پرسش، بودجه‌ی token، هشدار هزینه پیش از سقف |
+| prediction API روی Kubernetes | ۴ | [۶](chapters/06-productionizing-ml-models.md)، [۱۰](chapters/10-model-inference-and-serving.md#۱۰۴۱-بار-کردن-مدل-با-runner-در-bentoml-pp-306315) | readiness probe تا مدل load نشده ترافیک نگیرد |
+| Prometheus و Grafana و OTel | ۴ | [۱۱](chapters/11-monitoring-and-explainability.md#۱۱۱۲-متریکهای-سفارشی-pp-331334) | کنار CPU و latency، یک متریک سفارشی کسب‌وکار؛ `absent()` برای حذف |
+| هر سرویس LLM | ۵ | [۱۲](chapters/12-designing-llm-powered-systems.md#۱۲۴-observability-برای-برنامههای-llm)، [۱۳](chapters/13-production-llm-system-design.md#۱۳۴-راهبردهای-بهینهسازی-هزینه) | trace برای هر پرسش، بودجه‌ی token، هشدار هزینه پیش از سقف |
 
 > **In practice:** اصل‌های «فرایند تغییر را پایدار کن» و «production یعنی دیدن» در retraining یک مدل به هم می‌رسند.
 >
-> **Your turn:** مدل دسته‌بندی تراکنش هر ماه با یک DAG در Airflow retrain و در MLflow ثبت می‌شود و prediction API همیشه آخرین نسخه را می‌خواند. یک ماه داده‌ی Silver ناقص بود و مدل تازه بدتر شد، ولی کسی تا گزارش کاربرها نفهمید. چه چیزی کم بود؟
+> **Your turn:** مدل دسته‌بندی تراکنش هر ماه با یک DAG در Airflow retrain و در MLflow ثبت می‌شود و prediction API هنگام هر start آخرین نسخه را بار می‌کند. یک ماه داده‌ی Silver ناقص بود و مدل تازه بدتر شد، ولی کسی تا گزارش کاربرها نفهمید. چه چیزی کم بود؟
 >
-> *Answer:* سه چیز. یک check داده پیش از آموزش که فرض «داده کامل است» را بسنجد ([۷](chapters/07-data-analysis-and-preparation.md)). یک گام ارزیابی که مدل تازه را فقط وقتی به alias production ببرد که از نسخه‌ی قبلی بدتر نباشد، تا rollback یعنی عوض کردن alias ([۹](chapters/09-model-training-and-validation-part-2.md)). و مانیتورینگ و هشدار روی خود پیش‌بینی‌ها، نه فقط روی سلامت سرویس ([۶](chapters/06-productionizing-ml-models.md)، [۱۱](chapters/11-monitoring-and-explainability.md)).
+> *Answer:* سه چیز. یک check داده پیش از آموزش که فرض «داده کامل است» را بسنجد ([۷](chapters/07-data-analysis-and-preparation.md)). یک گام ارزیابی که مدل تازه را فقط وقتی به alias production ببرد که از نسخه‌ی قبلی بدتر نباشد، تا rollback یعنی عوض کردن alias و restart کردن API ([۹](chapters/09-model-training-and-validation-part-2.md)). و مانیتورینگ و هشدار روی خود پیش‌بینی‌ها، نه فقط روی سلامت سرویس ([۶](chapters/06-productionizing-ml-models.md)، [۱۱](chapters/11-monitoring-and-explainability.md)).
 
 ## نقشه‌ی فصل‌ها
 

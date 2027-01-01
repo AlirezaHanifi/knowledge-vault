@@ -48,7 +48,7 @@
   <div class="stage-screen">
     <header class="stage-head">
       <h1>commit و undo</h1>
-      <p class="lede">هر mutation در DOP دو فاز دارد. <strong>محاسبه</strong> تابعی سرراست است که version بعدی را برمی‌گرداند یا خطا می‌دهد. <strong>commit</strong> بین همه‌ی mutationها مشترک است: version بعدی را اعتبارسنجی می‌کند و state سیستم را جلو می‌برد. نگه داشتن ارجاع به version قبلی undo را ساده می‌کند.</p>
+      <p class="lede">هر mutation در DOP دو فاز دارد. <strong>محاسبه</strong> تابعی pure است که version بعدی را برمی‌گرداند یا خطا می‌دهد. <strong>commit</strong> بین همه‌ی mutationها مشترک است: version بعدی را اعتبارسنجی می‌کند و state سیستم را جلو می‌برد. نگه داشتن ارجاع به version قبلی undo را ساده می‌کند.</p>
       <p class="source-note">تصویری از بخش‌های ۴.۵ تا ۴.۷ (listingهای ۴.۷ تا ۴.۱۰، صص. ۸۳–۸۹): کلاس‌های <code>System</code> و <code>SystemState</code>، اعتبارسنجی کل سیستم هنگام commit و undo با <code>previousSystemData</code>. نام عضوها، مثال قرض نامعتبر و حالت پشته از vault است؛ کتاب در ص. ۸۸ به پشته اشاره می‌کند. پیاده‌سازی از خود vault است.</p>
     </header>
 

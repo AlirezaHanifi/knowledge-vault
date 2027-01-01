@@ -377,6 +377,84 @@
   /* A line with any Persian letter reads right to left, even when it opens with a Latin term. */
   function dirOf(s) { return /[\u0600-\u06ff]/.test(s) ? "rtl" : "ltr"; }
 
+  /* Ranking. A first pass needs every word; when it finds nothing, a second one (symptoms typed as a sentence)
+     drops stop words and needs half of the rest. */
+  var STOP = ("a an the is are was were be been am do does did how why what when where which who can could should would " +
+              "i me my we our you your it its this that these those there in on of to for from with by at as and or " +
+              "not no after before " +
+              "و در به از که را با این آن یک است هست شد شده میشود شود برای تا یا هم چرا چطور چگونه من ما").split(" ");
+  /* Latin words lose a plural, -ed or -ing; the stem is a prefix, so it still matches the other forms. */
+  function stem(w) {
+    if (!/^[a-z]+$/.test(w)) return w;
+    var s = w.replace(/(ing|ed)$/, "");
+    if (s !== w && s.length >= 3) return /([bdgmnprt])\1$/.test(s) ? s.slice(0, -1) : s;
+    return w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
+  }
+  function looseWords(q) {
+    var words = q.split(/[\s\-_.,:;?!؟،؛«»()"'\/]+/).filter(function (w) { return w && STOP.indexOf(w) < 0; }).map(stem);
+    return words.filter(function (w, i) { return words.indexOf(w) === i; });
+  }
+  /* indexOf; with `start`, a Latin word must begin there ("row" is not in "arrow") */
+  function find(s, t, start) {
+    var i = s.indexOf(t);
+    while (start && i > 0 && /[a-z0-9]/.test(s.charAt(i - 1))) i = s.indexOf(t, i + 1);
+    return i;
+  }
+  /* title, then symptoms (never shown), then context, then text */
+  function score(it, toks, start) {
+    var total = 0;
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i], at = find(it.nt, t, start);
+      if (at === 0) total += 8;
+      else if (at > 0) total += /[\s\-(«/·]/.test(it.nt.charAt(at - 1)) ? 6 : 4;
+      else if (find(it.nk, t, start) >= 0) total += 3.5;
+      else if (find(it.nc, t, start) >= 0) total += 1.5;
+      else if (find(it.nx, t, start) >= 0) total += 1;
+      else return 0;
+    }
+    if (it.nt === toks.join(" ")) total += 10;
+    return total + (KIND_BONUS[it.kind] || 0) * (total >= toks.length * 4 ? 1 : 0) - it.nt.length / 400;
+  }
+  /* Report pages and their figures come after lessons, concepts and problems unless the query names a
+     company, or a metric by its title (all of it, or its Latin acronym). */
+  function namer(items, q) {
+    var padded = " " + q + " ";
+    var companies = items.filter(function (it) { return it.kind === "report" && /^content\/reports\/[^/]+\/[^/]+\/index\.html$/.test(it.url); })
+      .map(function (it) { return it.nt; }).filter(function (c) { return padded.indexOf(" " + c + " ") >= 0; });
+    var acronyms = q.split(/\s+/).every(function (w) { return /^[a-z0-9]{2,}$/.test(w); });
+    return function (it) {
+      if (it.kind !== "metric" && it.kind !== "report") return true;
+      if (companies.some(function (c) { return (" " + it.nt + " " + it.nc + " ").indexOf(" " + c + " ") >= 0; })) return true;
+      if (it.nt.split(/\s*[(،:]/)[0] === q) return true;
+      var title = " " + it.nt.replace(/[^a-z0-9]+/g, " ") + " ";
+      return it.kind === "metric" && acronyms && q.split(/\s+/).every(function (w) { return title.indexOf(" " + w + " ") >= 0; });
+    };
+  }
+  /* -> { hits: items in order, close: true for the second pass, words: what to mark in an excerpt } */
+  function rank(items, q) {
+    var toks = q.split(/\s+/), named = namer(items, q), hits = [], close = false;
+    items.forEach(function (it) {
+      var sc = score(it, toks);
+      if (sc > 0) hits.push([named(it) ? 1 : 0, 0, sc, it]);
+    });
+    if (!hits.length) {
+      toks = looseWords(q);
+      var need = Math.min(toks.length, Math.max(2, Math.ceil(toks.length / 2)));
+      close = true;
+      items.forEach(function (it) {
+        var n = 0, sum = 0;
+        toks.forEach(function (w) { var sc = score(it, [w], true); if (sc > 0) { n++; sum += sc; } });
+        if (n && n >= need) hits.push([named(it) ? 1 : 0, n, sum, it]);
+      });
+    }
+    hits.sort(function (a, b) { return b[0] - a[0] || b[1] - a[1] || b[2] - a[2]; });
+    return { hits: hits.map(function (h) { return h[3]; }), close: close, words: toks };
+  }
+  function entry(r) {
+    return { kind: r[0], title: r[1], ctx: r[2], url: r[3], text: r[4],
+             nt: norm(r[1]), nc: norm(r[2]), nx: norm(r[4]), nk: norm(r[5] || "") };
+  }
+
   function search() {
     var openers = document.querySelectorAll("[data-search-open]");
     var rootEl = document.querySelector("[data-search-root]");
@@ -386,10 +464,10 @@
     var kinds = fa ? FA_KINDS : EN_KINDS;
     var L = fa ? { ph: "دنبال چه می‌گردید؟ مثلاً compaction، تراکنش، ARPAC", none: "چیزی پیدا نشد.", hint: "درس‌ها، مفهوم‌ها، شبیه‌سازی‌ها، آزمایش‌ها و متریک‌های گزارش‌ها",
                    count: function (n, all) { return (all > n ? "بهترین " + digits(n) + " از " : "") + digits(all) + " نتیجه"; },
-                   loading: "در حال بار کردن فهرست…", failed: "فهرست جست‌وجو بار نشد؛ scripts/build.py را اجرا کنید.", keys: "↑ ↓ جابه‌جایی · Enter باز کردن · Esc بستن", label: "جست‌وجو در vault", close: "بستن" }
+                   loading: "در حال بار کردن فهرست…", failed: "فهرست جست‌وجو بار نشد؛ scripts/build.py را اجرا کنید.", keys: "↑ ↓ جابه‌جایی · Enter باز کردن · Esc بستن", close_: "نتیجه‌ی نزدیک", label: "جست‌وجو در vault", close: "بستن" }
                  : { ph: "Search lessons, concepts, simulations, metrics", none: "No results.", hint: "Lessons, concepts, simulations, experiments and report metrics",
                    count: function (n, all) { return (all > n ? "Top " + n + " of " : "") + all + " results"; },
-                   loading: "Loading the index…", failed: "The search index did not load; run scripts/build.py.", keys: "↑ ↓ move · Enter open · Esc close", label: "Search the vault", close: "Close" };
+                   loading: "Loading the index…", failed: "The search index did not load; run scripts/build.py.", keys: "↑ ↓ move · Enter open · Esc close", close_: "Close matches", label: "Search the vault", close: "Close" };
     function digits(n) { return fa ? String(n).replace(/[0-9]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }) : String(n); }
 
     var dlg = document.createElement("dialog");
@@ -419,22 +497,7 @@
       document.head.appendChild(s);
     }
     function prepare() {
-      items = (window.KV_SEARCH || []).map(function (r) {
-        return { kind: r[0], title: r[1], ctx: r[2], url: r[3], text: r[4], nt: norm(r[1]), nc: norm(r[2]), nx: norm(r[4]) };
-      });
-    }
-    function score(it, toks) {
-      var total = 0;
-      for (var i = 0; i < toks.length; i++) {
-        var t = toks[i], at = it.nt.indexOf(t);
-        if (at === 0) total += 8;
-        else if (at > 0) total += /[\s\-(«/·]/.test(it.nt.charAt(at - 1)) ? 6 : 4;
-        else if (it.nc.indexOf(t) >= 0) total += 1.5;
-        else if (it.nx.indexOf(t) >= 0) total += 1;
-        else return 0;
-      }
-      if (it.nt === toks.join(" ")) total += 10;
-      return total + (KIND_BONUS[it.kind] || 0) * (total >= toks.length * 4 ? 1 : 0) - it.nt.length / 400;
+      items = (window.KV_SEARCH || []).map(entry);
     }
     /* The part of a result's text to show: around the first searched word found only in the text, else its opening. */
     function excerpt(it, toks) {
@@ -458,14 +521,9 @@
       list.innerHTML = ""; active = -1; shown = [];
       input.removeAttribute("aria-activedescendant");
       if (!q) { status.textContent = L.hint; return; }
-      var toks = q.split(/\s+/), hits = [];
-      for (var i = 0; i < items.length; i++) {
-        var sc = score(items[i], toks);
-        if (sc > 0) hits.push([sc, items[i]]);
-      }
-      hits.sort(function (a, b) { return b[0] - a[0]; });
-      shown = hits.slice(0, 60).map(function (h) { return h[1]; });
-      status.textContent = hits.length ? L.count(shown.length, hits.length) : L.none;
+      var found = rank(items, q), hits = found.hits, toks = found.words;
+      shown = hits.slice(0, 60);
+      status.textContent = hits.length ? (found.close ? L.close_ + " · " : "") + L.count(shown.length, hits.length) : L.none;
       var frag = document.createDocumentFragment();
       shown.forEach(function (it, k) {
         var li = document.createElement("li");

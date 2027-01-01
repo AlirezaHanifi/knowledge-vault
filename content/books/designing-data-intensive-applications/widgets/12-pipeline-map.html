@@ -39,9 +39,9 @@
   <section class="stage-more">
     <h2>به چه چیزی دقت کنید</h2>
   <ul class="notice-list">
-    <li><strong>با lens log:</strong> جدول Bronze نقش log را بازی می‌کند و Silver نقش log compaction را؛ کاستی اصلی نبود CDC در ورودی است.</li>
+    <li><strong>با lens log:</strong> جدول‌های append-only در Bronze نقش log را بازی می‌کنند و Silver نقش log compaction را؛ کاستی اصلی نبود CDC در ورودی است.</li>
     <li><strong>با lens زمان:</strong> هر جا گروه‌بندی بر اساس زمان load باشد، همان افت و spikeهای processing time را می‌سازد؛ event time را از منبع نگه دارید.</li>
-    <li><strong>با lens exactly-once:</strong> loader فقط at-least-once است؛ effectively-once را dedup در Silver می‌سازد، و اثرهای بیرونی، مثل هشدار، باید جدا dedup شوند.</li>
+    <li><strong>با lens exactly-once:</strong> loader فقط at-least-once است؛ effectively-once را dedup در staging view می‌سازد، و اثرهای بیرونی، مثل هشدار، باید جدا dedup شوند.</li>
   </ul>
 
     <h2>فهمتان را بسنجید</h2>
@@ -84,14 +84,14 @@
           text: "جدول‌های منبع فقط آخرین وضعیت را دارند؛ log داخلی دیتابیس هست، اما بدون CDC در دسترس pipeline نیست." },
         loader: { tag: "مفهوم cursor در برابر CDC", level: 3, pages: "صص. ۵۰۳–۵۰۴", slide: "مفهوم-change-data-capture",
           text: "مفهوم cursor روی update_date حذف‌ها و تغییرهای میانی بین دو اجرا را نمی‌بیند؛ CDC هر تغییر را به ترتیب دیتابیس می‌دهد." },
-        bronze: { tag: "مثل یک log", level: 0, pages: "صص. ۴۹۵–۵۰۰", slide: "مفهوم-message-broker-مبتنی-بر-log",
-          text: "جدول Bronze فقط append می‌شود و نگه داشته می‌شود؛ مثل یک log، هر consumer تازه می‌تواند از هر نقطه دوباره بخواند." },
+        bronze: { tag: "گاهی مثل log", level: 2, pages: "صص. ۴۹۵–۵۰۰", slide: "مفهوم-message-broker-مبتنی-بر-log",
+          text: "جدول append-only در Bronze مثل log دوباره خوانده می‌شود؛ بیشتر جدول‌ها بعد از merge فقط آخرین نسخه‌ی هر ردیف را دارند." },
         silver: { tag: "مثل log compaction", level: 1, pages: "صص. ۵۰۵–۵۰۶", slide: "مفهوم-change-data-capture",
           text: "نگه داشتن آخرین نسخه‌ی هر کلید از Bronze همان log compaction است: وضعیت فعلی از روی log." },
         gold: { tag: "مفهوم materialized view", level: 1, pages: "صص. ۵۱۰–۵۱۱", slide: "مفهوم-state-stream-و-immutability",
           text: "هر جدول Gold یک view مشتق‌شده از همان log است؛ view تازه را می‌شود کنار قبلی ساخت به جای migration پرخطر." },
         nb: { tag: "خواندن از Silver", level: 2, pages: "ص. ۵۱۰", slide: "مفهوم-state-stream-و-immutability",
-          text: "تحلیل‌گر معمولاً وضعیت فعلی را در Silver می‌بیند؛ برای تاریخچه‌ی تغییرها باید به Bronze برگردد." },
+          text: "تحلیل‌گر معمولاً وضعیت فعلی را در Silver می‌بیند؛ تاریخچه‌ی تغییرها فقط در جدول‌های append-only در Bronze مانده است." },
         serve: { tag: "فقط آخرین وضعیت", level: 2, pages: "ص. ۵۰۹", slide: "مفهوم-state-stream-و-immutability",
           text: "داشبوردها انتگرال stream را نشان می‌دهند، یعنی وضعیت؛ رویدادهای پشت آن در لایه‌های پایین مانده‌اند." }
       }
@@ -123,11 +123,11 @@
         loader: { tag: "مفهوم at-least-once", level: 4, pages: "صص. ۴۹۸–۴۹۹", slide: "مفهوم-message-broker-مبتنی-بر-log",
           text: "نوشتن و بعد ذخیره‌ی cursor یعنی crash بین این دو همان ردیف‌ها را دوباره می‌آورد؛ مثل consumerی که از آخرین offset ثبت‌شده ادامه می‌دهد." },
         bronze: { tag: "تکراری‌ها", level: 3, pages: "ص. ۵۲۷", slide: "تحمل-fault",
-          text: "با append، تکراری‌ها در Bronze می‌مانند؛ Bronze خودش effectively-once نیست." },
+          text: "با append، تکراری‌ها دست‌کم تا merge در Bronze می‌مانند؛ Bronze خودش effectively-once نیست." },
         silver: { tag: "مفهوم idempotence", level: 1, pages: "صص. ۵۲۸–۵۲۹", slide: "تحمل-fault",
           text: "حذف تکراری با کلید و نسخه اثر پردازش دوباره را خنثی می‌کند؛ همان idempotence که exactly-once را effectively-once می‌کند." },
-        gold: { tag: "بازسازی کامل", level: 1, pages: "صص. ۵۲۶–۵۲۷", slide: "تحمل-fault",
-          text: "ساختن دوباره از Silver خروجی قبلی را جایگزین می‌کند؛ مثل batch، خروجی نیمه‌کاره دور ریخته می‌شود." },
+        gold: { tag: "بازسازی با کلید", level: 1, pages: "صص. ۵۲۶–۵۲۷", slide: "تحمل-fault",
+          text: "اجرای دوباره‌ی delete_insert همان کلیدها را از نو می‌نویسد، پس اجرای نیمه‌کاره با اجرای دوباره درست می‌شود." },
         nb: { tag: "سلول‌های تکراری", level: 2, pages: "ص. ۵۲۷", slide: "تحمل-fault",
           text: "اجرای دوباره‌ی سلولی که در جدول می‌نویسد، اگر idempotent نباشد، تکراری می‌سازد." },
         serve: { tag: "اثر جانبی بیرونی", level: 3, pages: "ص. ۵۲۷", slide: "تحمل-fault",
@@ -145,7 +145,7 @@
       answer: 1, explain: "مثل شکل ۱۲-۸: window بر اساس processing time افت و spike ساختگی می‌سازد؛ با event time بشمرید (صص. ۵۱۹–۵۲۰)." },
     { q: "مفهوم loader اول در Bronze می‌نویسد و بعد cursor را ذخیره می‌کند. چه تضمینی دارید؟",
       options: ["مفهوم at-most-once", "مفهوم at-least-once", "مفهوم exactly-once", "هیچ"],
-      answer: 1, explain: "مفهوم crash بین نوشتن و ذخیره‌ی cursor یعنی تکرار؛ dedup در Silver آن را effectively-once می‌کند (صص. ۴۹۸–۴۹۹ و ۵۲۸–۵۲۹)." }
+      answer: 1, explain: "مفهوم crash بین نوشتن و ذخیره‌ی cursor یعنی تکرار؛ dedup در staging view آن را effectively-once می‌کند (صص. ۴۹۸–۴۹۹ و ۵۲۸–۵۲۹)." }
   ]);
 })();
 </script>

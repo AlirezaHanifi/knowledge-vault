@@ -40,7 +40,7 @@
     <header class="stage-head">
       <h1>حذفی که هیچ‌وقت نمی‌رسد</h1>
       <p class="lede">یک incremental loader ردیف‌هایی را که <code>update_date</code>شان از cursor جلوتر رفته به لایه‌ی خام Bronze اضافه می‌کند و Silver جدیدترین نسخه‌ی هر ردیف است. update از این مسیر رد می‌شود، اما ردیف hard delete شده دیگر تکان نمی‌خورد و loader رفتنش را نمی‌بیند.</p>
-      <p class="source-note">برای «الگوی event sourcing و CQRS» در صص. ۱۰۱–۱۰۵: یک log و viewهایی که از آن derive می‌شوند. جدول درخواست وام، ساعت و سه حالت loader مدل خود vault از یک pipeline معمول ELT است.</p>
+      <p class="source-note">برای «الگوی event sourcing و CQRS» در صص. ۱۰۱–۱۰۵: یک log و viewهایی که از آن derive می‌شوند. جدول درخواست وام، ساعت و سه حالت loader مدل خود vault از یک pipeline معمول ELT است که در آن Bronze این جدول append-only است.</p>
     </header>
 
     <div class="sim-stage">

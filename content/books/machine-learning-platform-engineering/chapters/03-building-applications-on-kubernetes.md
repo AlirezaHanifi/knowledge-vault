@@ -218,7 +218,7 @@ flowchart LR
 >
 > **Your turn:** کسی شب برای رفع فوری یک مشکل، `replicas` سرویس API پیش‌بینی را با `kubectl scale` از ۲ به ۵ برده. صبح دوباره ۲ است. چه شد و راه درست چه بود؟
 >
-> *Answer:* Argo CD با auto-sync تغییر دستی را با Git ناسازگار دید و به حالت Git برگرداند (pp. 86–88). راه درست، تغییر در repo deploy با یک merge request است، یا اگر scale خودکار می‌خواهید، HorizontalPodAutoscaler در همان manifestها.
+> *Answer:* Argo CD با auto-sync و self-heal تغییر دستی را با Git ناسازگار دید و به حالت Git برگرداند (pp. 86–88). راه درست، تغییر در repo deploy با یک merge request است، یا اگر scale خودکار می‌خواهید، HorizontalPodAutoscaler در همان manifestها.
 
 ### ۳.۵ ابزارهای Prometheus و Grafana
 

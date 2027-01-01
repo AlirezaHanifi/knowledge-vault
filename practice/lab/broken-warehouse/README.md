@@ -99,4 +99,4 @@ python3 practice/lab/broken-warehouse/run.py --solution
 ## پیوندها
 
 - **مسئله‌های کاری:** [اجرای دوباره و backfill](../../problems/rerun-and-backfill.md)، [داده‌ای که late می‌رسد](../../problems/late-data.md)، [ردیفی که در منبع حذف شده](../../problems/rows-deleted-at-source.md) و [تاریخچه‌ی dimension](../../problems/history-of-a-dimension.md).
-- **فصل‌ها:** [DEDP ۴: ویژگی idempotency](../../../content/books/data-engineering-design-patterns/chapters/04-idempotency-design-patterns.md) و [Kimball ۵: تدارکات و SCD](../../../content/books/the-data-warehouse-toolkit/chapters/05-procurement.md).
+- **فصل‌ها:** [DEDP ۴: ویژگی idempotency](../../../content/books/data-engineering-design-patterns/chapters/04-idempotency-design-patterns.md#بازنویسی) و [Kimball ۵: تدارکات و SCD](../../../content/books/the-data-warehouse-toolkit/chapters/05-procurement.md#مبانی-slowly-changing-dimension).

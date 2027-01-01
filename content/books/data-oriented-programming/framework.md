@@ -131,16 +131,16 @@ flowchart TD
 
 | مسئله | اول بخوانید | بعد |
 |---|---|---|
-| کلاس‌ها سلسله‌مراتب شکننده ساخته‌اند | [۱](chapters/01-complexity-of-object-oriented-programming.md) | [۲](chapters/02-separation-between-code-and-data.md) |
-| هر نوع رکورد کلاس خودش را دارد | [۳](chapters/03-basic-data-manipulation.md) | [۱۰](chapters/10-database-operations.md) |
-| دو نوشتن concurrent هم را خراب می‌کنند | [۵](chapters/05-basic-concurrency-control.md) | [۸](chapters/08-advanced-concurrency-control.md) |
-| کپی داده برای immutable بودن کند است | [۹](chapters/09-persistent-data-structures.md) | [۴](chapters/04-state-management.md) |
-| تست‌ها پر از mock‌اند | [۶](chapters/06-unit-tests.md) | [۱۵](chapters/15-debugging.md) |
-| داده‌ی ورودی گاهی خراب است | [۷](chapters/07-basic-data-validation.md) | [۱۲](chapters/12-advanced-data-validation.md) |
-| پاسخ API بیرونی تنک و ناپایدار است | [۱۱](chapters/11-web-services.md) | [۷](chapters/07-basic-data-validation.md) |
-| رفتار بر پایه‌ی type با switch | [۱۳](chapters/13-polymorphism.md) | [۲](chapters/02-separation-between-code-and-data.md) |
-| منطق کسب‌وکار پر از جزئیات دست‌کاری داده | [۱۴](chapters/14-advanced-data-manipulation.md) | [۳](chapters/03-basic-data-manipulation.md) |
-| باگ production بازتولید نمی‌شود | [۱۵](chapters/15-debugging.md) | [۴](chapters/04-state-management.md) |
+| کلاس‌ها سلسله‌مراتب شکننده ساخته‌اند | [۱](chapters/01-complexity-of-object-oriented-programming.md#۱۲۴-سلسلهمراتب-پیچیدهی-کلاس) | [۲](chapters/02-separation-between-code-and-data.md#۲۵-سیستمهای-dop-انعطافپذیرند) |
+| هر نوع رکورد کلاس خودش را دارد | [۳](chapters/03-basic-data-manipulation.md#۳۲-نمایاندن-رکوردها-بهشکل-map) | [۱۰](chapters/10-database-operations.md#۱۰۱-آوردن-داده-از-پایگاه-داده) |
+| دو نوشتن concurrent هم را خراب می‌کنند | [۵](chapters/05-basic-concurrency-control.md#۵۱-optimistic-concurrency-control) | [۸](chapters/08-advanced-concurrency-control.md#۸۴-مدیریت-state-با-atom) |
+| کپی داده برای immutable بودن کند است | [۹](chapters/09-persistent-data-structures.md#۹۲-کارآمدی-ساختارهای-دادهی-persistent) | [۴](chapters/04-state-management.md#۴۲-شریک-شدن-ساختاری) |
+| تست‌ها پر از mock‌اند | [۶](chapters/06-unit-tests.md#۶۱-سادگی-موردهای-دادهگرای-تست) | [۱۵](chapters/15-debugging.md#۱۵۴-تستهای-unit) |
+| داده‌ی ورودی گاهی خراب است | [۷](chapters/07-basic-data-validation.md#۷۱-اعتبارسنجی-داده-در-dop) | [۱۲](chapters/12-advanced-data-validation.md#۱۲۳-اعتبارسنجی-پیشرفتهی-داده) |
+| پاسخ API بیرونی تنک و ناپایدار است | [۱۱](chapters/11-web-services.md#۱۱۲-ساختن-درون-مانند-بیرون) | [۷](chapters/07-basic-data-validation.md#۷۳-نرمی-و-سختی-طرح) |
+| رفتار بر پایه‌ی type با switch | [۱۳](chapters/13-polymorphism.md#۱۳۳-multimethodها-با-توزیع-چندگانه) | [۲](chapters/02-separation-between-code-and-data.md#۲۵-سیستمهای-dop-انعطافپذیرند) |
+| منطق کسب‌وکار پر از جزئیات دست‌کاری داده | [۱۴](chapters/14-advanced-data-manipulation.md#۱۴۳-به-کار-بردن-بهترین-ابزار-برای-کار) | [۳](chapters/03-basic-data-manipulation.md#۳۳-دستکاری-داده-با-تابعهای-عمومی) |
+| باگ production بازتولید نمی‌شود | [۱۵](chapters/15-debugging.md#۱۵۳-بازتولیدپذیری-با-هر-دادهای) | [۴](chapters/04-state-management.md#۴۷-برگرداندن-stateهای-پیشین) |
 
 ## دام‌ها
 
@@ -163,19 +163,19 @@ flowchart TD
 
 | بخش stack | اصل | فصل‌ها | یادآوری |
 |---|---|---|---|
-| config loader و DAGها به‌شکل داده | ۱، ۲ | [۲](chapters/02-separation-between-code-and-data.md)، [۳](chapters/03-basic-data-manipulation.md) | منبع‌ها را در YAML یا JSON تعریف کنید و یک تابع عمومی آن‌ها را اجرا کند |
-| Bronze append-only | ۳ | [۴](chapters/04-state-management.md)، [۹](chapters/09-persistent-data-structures.md) | لایه‌ی خام immutable است؛ هر اصلاح یک version تازه است |
-| `EXCHANGE TABLES` در ClickHouse | ۳ | [۴](chapters/04-state-management.md)، [۸](chapters/08-advanced-concurrency-control.md) | جدول تازه را کنار بسازید و ارجاع را اتمی عوض کنید |
-| Argo CD و GitOps | ۳ | [۵](chapters/05-basic-concurrency-control.md) | حالت مطلوب در Git و reconciliation به‌سمت آن |
-| اعتبارسنجی در loader و API | ۴ | [۷](chapters/07-basic-data-validation.md)، [۱۲](chapters/12-advanced-data-validation.md) | طرح در مرز ورود و مرز API، نه در هر تابع |
-| تست در GitLab CI | ۱، ۲ | [۶](chapters/06-unit-tests.md) | تابع داده‌به‌داده با fixture ساده تست می‌شود |
-| خطای pipeline | ۳ | [۱۵](chapters/15-debugging.md) | ورودی شکست‌خورده را ذخیره کنید تا در notebook قابل‌بازتولید باشد |
+| تعریف هر جدول در YAML و DAG ساخته از آن | ۱، ۲ | [۲](chapters/02-separation-between-code-and-data.md#۲۲-entityهای-داده)، [۳](chapters/03-basic-data-manipulation.md#۳۲-نمایاندن-رکوردها-بهشکل-map) | هر جدول داده است و کد فقط loader و generator |
+| Bronze append-only | ۳ | [۴](chapters/04-state-management.md#۴۱-چند-version-از-دادهی-سیستم)، [۹](chapters/09-persistent-data-structures.md) | لایه‌ی خام immutable است؛ هر اصلاح یک version تازه است |
+| `REPLACE PARTITION` در ClickHouse | ۳ | [۴](chapters/04-state-management.md#۴۱-چند-version-از-دادهی-سیستم)، [۸](chapters/08-advanced-concurrency-control.md) | ماه تازه را در staging table بسازید و در یک قدم جایگزین کنید |
+| Argo CD و GitOps | ۳ | [۵](chapters/05-basic-concurrency-control.md#۵۲-reconciliation-میان-mutationهای-concurrent) | حالت مطلوب در Git و reconciliation به‌سمت آن |
+| اعتبارسنجی در loader و API | ۴ | [۷](chapters/07-basic-data-validation.md#۷۱-اعتبارسنجی-داده-در-dop)، [۱۲](chapters/12-advanced-data-validation.md#۱۲۱-اعتبارسنجی-آرگومان-تابع) | طرح در مرز ورود و مرز API، و dbt test میان لایه‌ها، نه در هر تابع |
+| تست در GitLab CI | ۱، ۲ | [۶](chapters/06-unit-tests.md#۶۲-تستهای-unit-برای-کد-دستکاری-داده) | تابع داده‌به‌داده با fixture ساده تست می‌شود |
+| خطای pipeline | ۳ | [۱۵](chapters/15-debugging.md#۱۵۳-بازتولیدپذیری-با-هر-دادهای) | ورودی شکست‌خورده را ذخیره کنید تا در notebook قابل‌بازتولید باشد |
 
 > **In practice:** اصل‌های immutable بودن و طرح جدا از نمایش در یک تغییر schema به هم می‌رسند.
 >
 > **Your turn:** منبعی یک فیلد تازه اضافه کرده و یک فیلد قدیمی را nullable کرده است. loader چه کند و جدول Silver چطور بی‌وقفه عوض شود؟
 >
-> *Answer:* loader در مرز ورود با طرح نرم بررسی کند: فیلد ناشناخته را بپذیرد و فیلد اجباری گم‌شده را رد کند، طبق «در گرفتن نرم» ([۷](chapters/07-basic-data-validation.md)). Silver تازه را کنار جدول قدیم بسازید و با یک جابه‌جایی اتمی ارجاع را عوض کنید، مثل یک version تازه از داده‌ی immutable ([۴](chapters/04-state-management.md)، [۸](chapters/08-advanced-concurrency-control.md)).
+> *Answer:* فیلد تازه تا در YAML جدول نیاید load نمی‌شود و نبودن فیلد لازم باید خطا بدهد ([۷](chapters/07-basic-data-validation.md#۷۱-اعتبارسنجی-داده-در-dop)). ستون Silver را اضافه کنید، هر ماه را در staging table بسازید، بسنجید و با `REPLACE PARTITION` جایگزین کنید؛ خواننده ماه نیمه‌خالی نمی‌بیند، مثل رفتن به version تازه ([۴](chapters/04-state-management.md#۴۱-چند-version-از-دادهی-سیستم)، [۸](chapters/08-advanced-concurrency-control.md)).
 
 ## نقشه‌ی فصل‌ها
 

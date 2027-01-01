@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>فایل‌های کوچک و compaction</title>
-<meta name="description" content="نود روز micro-batch ده‌دقیقه‌ای را در یک جدول بریزید، رشد سرریز فایل در job روزانه‌ی batch را ببینید، و زمان‌بندی‌های compaction و دوره‌های نگه‌داری vacuum را مقایسه کنید. تصویری از فصل ۲ کتاب Data Engineering Design Patterns.">
+<meta name="description" content="نود روز micro-batch ده‌دقیقه‌ای را در یک جدول بریزید، رشد سربار فایل در job روزانه‌ی batch را ببینید، و زمان‌بندی‌های compaction و دوره‌های نگه‌داری vacuum را مقایسه کنید. تصویری از فصل ۲ کتاب Data Engineering Design Patterns.">
 <link rel="stylesheet" href="../../../../assets/kit.css">
 <style>
   /* Two charts and the share bar; the charts' viewBox is close to their shown size so text stays ≥ 12px. */
@@ -38,7 +38,7 @@
     <header class="stage-head">
       <h1>فایل‌های کوچک و compaction</h1>
       <p class="lede">هر micro-batch یک فایل کوچک تازه می‌سازد و هر خواننده برای هر فایل هزینه‌ای ثابت می‌پردازد. سناریو نود روز را بی compaction، با compaction روزانه و هفتگی، و با vacuum یا بدون آن نشان می‌دهد.</p>
-      <p class="source-note">برای «الگو: Compactor» (صص. ۲۷–۳۰). در صحنه‌ی کتاب jobهای batch بعد از سه ماه <strong>۷۰٪</strong> وقتشان را صرف فهرست کردن فایل‌ها می‌کنند. مدل هزینه مال خود vault است: ۱۴۴ فایل ۲ مگابایتی در روز، ۵۰ میلی‌ثانیه سرریز برای هر فایل، ۱۰ میلی‌ثانیه برای هر مگابایت و فایل‌های compact‌شده‌ی ۱۲۸ مگابایتی؛ job روزانه‌ی batch کل جدول را می‌خواند. پیاده‌سازی مال خود vault است.</p>
+      <p class="source-note">برای «الگو: Compactor» (صص. ۲۷–۳۰). در صحنه‌ی کتاب jobهای batch بعد از سه ماه <strong>۷۰٪</strong> وقتشان را صرف فهرست کردن فایل‌ها می‌کنند. مدل هزینه مال خود vault است: ۱۴۴ فایل ۲ مگابایتی در روز، ۵۰ میلی‌ثانیه سربار برای هر فایل، ۱۰ میلی‌ثانیه برای هر مگابایت و فایل‌های compact‌شده‌ی ۱۲۸ مگابایتی؛ job روزانه‌ی batch کل جدول را می‌خواند. پیاده‌سازی مال خود vault است.</p>
     </header>
 
     <div class="sim-stage">
@@ -70,7 +70,7 @@
   <section class="stage-more">
     <h2>به چه چیزی دقت کنید</h2>
     <ul class="notice-list">
-      <li><strong>بی compaction، سرریز فایل غالب می‌شود.</strong> سهم سرخ job batch حدود ۷۰٪ می‌ماند، و job با تلنبار شدن فایل‌ها مدام کندتر می‌شود.</li>
+      <li><strong>بی compaction، سربار فایل غالب می‌شود.</strong> سهم سرخ job batch حدود ۷۰٪ می‌ماند، و job با تلنبار شدن فایل‌ها مدام کندتر می‌شود.</li>
       <li><strong>عملیات compaction کم‌تکرار ارزان است ولی جا خالی می‌گذارد.</strong> با compaction هفتگی، خواننده‌ها بین اجراها تا یک هفته با فایل‌های کوچک روبه‌رو می‌شوند. compaction روزانه این را به همان روز محدود می‌کند.</li>
       <li><strong>عملیات compaction به‌تنهایی ذخیره‌سازی را آزاد نمی‌کند.</strong> اجرای vacuum را خاموش کنید و فایل‌های جابه‌جا‌شده می‌مانند. با vacuum روشن، دیگر نمی‌توانید نسخه‌های قدیمی‌تر از دوره‌ی نگه‌داری را برگردانید.</li>
     </ul>

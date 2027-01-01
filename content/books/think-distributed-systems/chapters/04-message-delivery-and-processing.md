@@ -100,7 +100,7 @@ sequenceDiagram
 >
 > **Your turn:** دو گزینه دارید: retry نکنید یا retry کنید. هر کدام چه خطری دارد؟
 >
-> *Answer:* retry نکردن ممکن است داده را گم کند (at-most-once) و retry ممکن است داده را تکراری کند (at-least-once). فرستنده هیچ‌وقت نمی‌تواند تفاوت «پیام نرسید» و «پاسخ نرسید» را بداند؛ پس retry کنید و تکرار را در گیرنده، با deduplication بلوک یا dedup در Silver، بی‌اثر کنید (pp. 58–60).
+> *Answer:* retry نکردن ممکن است داده را گم کند (at-most-once) و retry ممکن است داده را تکراری کند (at-least-once). فرستنده هیچ‌وقت نمی‌تواند تفاوت «پیام نرسید» و «پاسخ نرسید» را بداند؛ پس retry کنید و تکرار را در گیرنده، با deduplication بلوک یا dedup در staging view مدل dbt، بی‌اثر کنید (pp. 58–60).
 
 ### ۴.۳ سکوت و پرحرفی
 
@@ -150,7 +150,7 @@ sequenceDiagram
 >
 > **Your turn:** task که Gold یک روز را می‌سازد با `INSERT INTO … SELECT` نوشته شده. اگر کسی آن را clear کند چه می‌شود و چطور idempotentش می‌کنید؟
 >
-> *Answer:* ردیف‌های آن روز دو برابر می‌شوند. partitionها ماهانه‌اند، پس کل آن ماه را در یک جدول staging از نو بسازید و با `REPLACE PARTITION` جایگزین کنید؛ اگر staging فقط همان روز را داشته باشد، بقیه‌ی ماه از دست می‌رود. راه دیگر Gold با `ReplacingMergeTree` و کلید طبیعی است، که تکراری‌ها را تازه هنگام merge حذف می‌کند. exactly-once فقط «at-least-once به‌علاوه‌ی پردازش idempotent» است (pp. 62–63).
+> *Answer:* ردیف‌های آن روز دو برابر می‌شوند. آن را model incremental در dbt با `delete_insert` کنید: اول کلیدهایی را که می‌نویسد حذف و بعد درج می‌کند، پس اجرای دوباره‌ی همان `run_date` همان نتیجه را می‌دهد. برای بازسازی بزرگ، کل ماه را در یک جدول staging بسازید و با `REPLACE PARTITION` جایگزین کنید؛ staging فقط با همان روز، بقیه‌ی ماه را از بین می‌برد. exactly-once فقط «at-least-once به‌علاوه‌ی پردازش idempotent» است (pp. 62–63).
 
 ### ۴.۶ مطالعه‌ی موردی: شارژ کردن کارت اعتباری
 
@@ -182,7 +182,7 @@ sequenceDiagram
 
 - **مسئله‌ی دو ژنرال** بیان کلاسیک همین عدم قطعیت است: هیچ شمار متناهی از پیام روی کانالی پر‌اتلاف نمی‌گذارد دو طرف *مطمئن* باشند توافق کرده‌اند. اصل عدم قطعیت کتاب همان ایده برای یک زوج درخواست و پاسخ است.
 - **بیرون از تراکنش.** فهرست ۴.۳ فرض می‌کند اثر جانبی و جدول کلید یک تراکنش را شریک‌اند. وقتی اثر جانبی فراخوانی به سرویسی دیگر است، مثل Stripe، به‌جایش باید کلید منتشر شود. از همین‌جاست که APIهای کلید idempotency وجود دارند، و [فصل ۱۳ کتاب DDIA](../../designing-data-intensive-applications/chapters/13-a-philosophy-of-streaming-systems.md) برای شناسه‌های درخواست سر‌تا‌سری استدلال می‌کند. شبیه‌سازی شناسه‌ی درخواستش نشان می‌دهد بی آن پول دو بار جابه‌جا می‌شود.
-- **«مفهوم exactly-once» در Kafka** یک producer idempotent، یعنی شماره‌های ترتیب برای هر producer و پارتیشن، را با تراکنش روی offsetهای consumer و خروجی ترکیب می‌کند. این معنای پردازش exactly-once *داخل Kafka* است؛ و اثرهای جانبی بیرون Kafka باز هم به idempotence نیاز دارند. با الگوهای idempotency در [فصل ۴ کتاب Data Engineering Design Patterns](../../data-engineering-design-patterns/chapters/04-idempotency-design-patterns.md) مقایسه کنید.
+- **عبارت «exactly-once» در Kafka** یک producer idempotent، یعنی شماره‌های ترتیب برای هر producer و پارتیشن، را با تراکنش روی offsetهای consumer و خروجی ترکیب می‌کند. این معنای پردازش exactly-once *داخل Kafka* است؛ و اثرهای جانبی بیرون Kafka باز هم به idempotence نیاز دارند. با الگوهای idempotency در [فصل ۴ کتاب Data Engineering Design Patterns](../../data-engineering-design-patterns/chapters/04-idempotency-design-patterns.md) مقایسه کنید.
 
 ## پیوندها
 

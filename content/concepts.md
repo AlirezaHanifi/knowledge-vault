@@ -5,6 +5,7 @@
 ## Idempotence
 
 کتاب‌ها: DDIA «Idempotence»؛ DEDP «ویژگی idempotency»؛ TDS «ویژگی idempotence»
+نشانه‌ها: duplicate rows after retry ؛ ردیف تکراری بعد از retry ؛ double charge ؛ دوباره اجرا کردم و عدد دو برابر شد ؛ is it safe to rerun ؛ ایمیل گزارش دو بار رفت
 
 هر سه یک خاصیت را می‌گویند ولی واحدشان فرق دارد. در TDS واحد یک عملیات یا پیام است و تکرارش با کلید تشخیص داده می‌شود. در DDIA واحد کل مسیر است: از request ID که کاربر می‌سازد تا نوشتن نهایی. در DEDP واحد یک اجرای کامل job است و راه رسیدن به آن بازنویسی خروجی است، نه تشخیص پیام تکراری.
 
@@ -15,6 +16,7 @@
 ## Schema evolution
 
 کتاب‌ها: DDIA «Schema evolution»؛ DEDP «تکامل schema»
+نشانه‌ها: pipeline broke after column rename ؛ ستون تازه در منبع pipeline را شکست ؛ old consumers can't read new events ؛ تغییر type ستون ؛ breaking change downstream ؛ تیم منبع بی‌خبر ستون را حذف کرد
 
 کتاب DDIA مسئله را در سطح encoding می‌بیند: کد قدیم و جدید هم‌زمان کار می‌کنند و باید داده‌ی هم را بخوانند. کتاب DEDP آن را قرار میان producer و consumer می‌بیند و قاعده‌ی سازگاری را کنار دوره‌ی مهلت می‌گذارد. اولی می‌پرسد «خواندنش ممکن است؟» و دومی می‌پرسد «چه کسی خبر دارد و تا کی فرصت دارد؟».
 
@@ -24,9 +26,10 @@
 
 ## Slowly changing dimension
 
-کتاب‌ها: Kimball Toolkit «Slowly changing dimension»؛ DEDP «بُعد کندتغییر»
+کتاب‌ها: Kimball Toolkit «Slowly changing dimension»؛ DEDP «بُعد کندتغییر»؛ MLPE «feature store»
+نشانه‌ها: last year's report changed ؛ گزارش پارسال عوض شده ؛ customer segment history lost ؛ feature leakage in training data ؛ join با نسخه‌ی امروز مشتری ؛ مدل در آموزش عالی و در production ضعیف است
 
-کتاب Kimball یک خانواده از تکنیک‌ها می‌دهد و انتخاب میان آن‌ها را پرسشی کسب‌وکاری می‌داند: گزارش باید تاریخ را با وضع آن روز نشان بدهد یا با وضع امروز؟ کتاب DEDP بیشتر به خود pipeline نگاه می‌کند: factها چطور با نسخه‌ای join شوند که در زمان خودشان معتبر بوده، حتی وقتی late می‌رسند یا job دوباره اجرا می‌شود.
+کتاب Kimball یک خانواده از تکنیک‌ها می‌دهد و انتخاب میان آن‌ها را پرسشی کسب‌وکاری می‌داند: گزارش باید تاریخ را با وضع آن روز نشان بدهد یا با وضع امروز؟ کتاب DEDP بیشتر به خود pipeline نگاه می‌کند: factها چطور با نسخه‌ای join شوند که در زمان خودشان معتبر بوده، حتی وقتی late می‌رسند یا job دوباره اجرا می‌شود. کتاب MLPE همین شرط زمانی را برای آموزش مدل می‌خواهد و نامش را point-in-time join می‌گذارد: هر ردیف آموزش فقط آخرین مقدار feature پیش از زمان رویداد خودش را می‌گیرد، وگرنه داده‌ی آینده به مدل نشت می‌کند.
 
 **پرسش:** جدول مشتری تاریخچه‌ی کامل segment را دارد. backfill پارسال با شرط `is_current = true` به آن join می‌شود. چه چیزی غلط درمی‌آید؟
 
@@ -35,6 +38,7 @@
 ## Change data capture
 
 کتاب‌ها: DDIA «Change data capture»؛ Kimball Toolkit «CDC»
+نشانه‌ها: deleted rows still counted ؛ ردیف حذف‌شده هنوز شمرده می‌شود ؛ updates missing with updated_at cursor ؛ فقط تغییرهای منبع را بخوانیم ؛ full reload is too slow ؛ warehouse از منبع عقب است
 
 کتاب DDIA نام CDC را برای streamی از همه‌ی نوشتن‌های commit‌شده به کار می‌برد که به ترتیب می‌رسد و حذف را هم دارد. کتاب Kimball همین نام را گسترده‌تر می‌گیرد: هر راهی برای پیدا کردن تغییرها از load قبلی، حتی مقایسه‌ی یک ستون زمان. پس jobی که با `update_date` کار می‌کند با تعریف Kimball نوعی CDC است و با تعریف DDIA نیست.
 
@@ -45,6 +49,7 @@
 ## Atomic commit
 
 کتاب‌ها: DDIA «Two-phase commit»؛ DBI «commitment اتمی»؛ TDS «تعهد اتمی»
+نشانه‌ها: half written across two databases ؛ یک سیستم نوشت و دیگری نه ؛ dual write inconsistency ؛ همه یا هیچ بین دو سرویس ؛ coordinator crashed and locks are held ؛ تراکنش in doubt مانده
 
 کتاب TDS اول خود مسئله را تعریف می‌کند: همه commit یا همه abort. کتاب DDIA یک راه‌حلش را شرح می‌دهد و نشان می‌دهد بار آن بر دوش coordinator است. کتاب DBI راه‌حل‌ها را کنار هم می‌گذارد، از 2PC تا commitی که روی consensus بنا شده. پس 2PC نام مسئله نیست؛ یکی از جواب‌هاست.
 
@@ -55,6 +60,7 @@
 ## تقسیم داده: partitioning و sharding
 
 کتاب‌ها: DDIA «Sharding»؛ DEDP «پارتیشن‌بندی»؛ TDS «پارتیشن‌بندی در برابر replication»
+نشانه‌ها: too many partitions ؛ query کل جدول را scan می‌کند ؛ hot shard ؛ یک node خیلی شلوغ‌تر از بقیه است ؛ delete old data is slow ؛ حذف داده‌ی قدیمی طول می‌کشد
 
 در DDIA و TDS هدف از تقسیم، پخش داده و بار روی چند node است. در DEDP هدف این است که خواندن، بازنویسی و حذف فقط به بخش لازم دست بزند، حتی اگر همه‌ی partitionها روی یک ماشین باشند. به همین دلیل کلید خوب هم فرق می‌کند: اولی بار را یکنواخت پخش می‌کند و دومی با شیوه‌ی خواندن و حذف داده جور است.
 
@@ -65,6 +71,7 @@
 ## نقش leader در replication
 
 کتاب‌ها: DDIA «Leader-based replication»؛ DBI «leader و split brain»
+نشانه‌ها: stale read from replica ؛ داده‌ی تازه روی replica نیست ؛ two primaries after failover ؛ بعد از failover نوشتن‌ها گم شد ؛ replication lag ؛ دو node هم‌زمان می‌نویسند
 
 کتاب DDIA از مسیر داده شروع می‌کند: leader ترتیب نوشتن‌ها را تعیین می‌کند و followerها همان ترتیب را تکرار می‌کنند. کتاب DBI از خود نقش شروع می‌کند: leader چطور انتخاب می‌شود و اگر دو node هم‌زمان خود را leader بدانند چه می‌شود. اولی می‌گوید leader چه کاری می‌کند و دومی می‌گوید از کجا بدانیم فقط یکی هست.
 
@@ -75,6 +82,7 @@
 ## سطح isolation و serializability
 
 کتاب‌ها: DDIA «سطح‌های isolation»؛ DBI «isolation و concurrency control»؛ TDS «ویژگی serializability»
+نشانه‌ها: lost update ؛ دو تراکنش هم‌زمان عدد را خراب کردند ؛ report sees half of a load ؛ موجودی منفی شد با این‌که چک کردیم ؛ phantom rows ؛ query وسط load عدد دیگری داد
 
 کتاب TDS معیار درستی را می‌دهد: نتیجه باید با یک ترتیب پشت سر هم یکی باشد. کتاب DDIA می‌گوید دیتابیس‌ها معمولاً کمتر از این را می‌دهند و هر سطح را با خطایی می‌شناساند که اجازه می‌دهد. کتاب DBI می‌گوید هر سطح با چه سازوکاری ساخته می‌شود: قفل، اعتبارسنجی یا چند نسخه.
 
@@ -85,6 +93,7 @@
 ## Consistency model
 
 کتاب‌ها: DDIA «Linearizability»؛ DBI «consistency modelها»؛ TDS «consistency model»
+نشانه‌ها: read your own write ؛ کاربر ذخیره کرد و تغییرش را نمی‌بیند ؛ eventual consistency ؛ دو replica دو جواب می‌دهند ؛ عدد بعد از refresh عقب برگشت ؛ is this read stale
 
 کتاب TDS مدل را صافی‌ای روی تاریخچه‌ها می‌بیند: هر چه مدل قوی‌تر، تاریخچه‌های مجاز کمتر. کتاب DBI طیف مدل‌ها را بین replicaها مرتب می‌کند. کتاب DDIA روی قوی‌ترین سر طیف برای یک شیء می‌ایستد و می‌پرسد کجا واقعاً لازم است و هزینه‌اش چیست.
 
@@ -95,6 +104,7 @@
 ## ترتیب بدون ساعت
 
 کتاب‌ها: DDIA «Logical clock»؛ TDS «رابطه‌ی happened-before»
+نشانه‌ها: events out of order ؛ ترتیب eventها قاطی شده ؛ clock skew between servers ؛ timestamp دو سرور با هم نمی‌خواند ؛ which update happened last ؛ update قدیمی روی جدید نشست
 
 کتاب TDS رابطه را تعریف می‌کند: کدام رویداد می‌توانسته بر دیگری اثر بگذارد. کتاب DDIA ابزاری را شرح می‌دهد که عددی سازگار با آن رابطه می‌سازد. فرق مهم این است که رابطه جزئی است و بعضی رویدادها هیچ ترتیبی ندارند، ولی عدد همیشه یکی را جلوتر نشان می‌دهد.
 
@@ -105,6 +115,7 @@
 ## زمان رویداد و late data
 
 کتاب‌ها: DDIA «Event time و window»؛ DEDP «late data»؛ DEDP «watermark»
+نشانه‌ها: yesterday's total keeps changing ؛ فروش دیروز صبح بعد بیشتر شد ؛ events arrive hours late ؛ موبایل offline داده را دیر فرستاد ؛ daily report missing rows ؛ window را کی ببندیم
 
 کتاب DDIA فرق زمان رخ دادن و زمان پردازش را نشان می‌دهد و این‌که هیچ‌وقت مطمئن نیستیم یک window کامل شده. کتاب DEDP همین عدم اطمینان را به تصمیم تبدیل می‌کند: watermark را کجا بگذاریم و با رویدادی که بعدش رسید چه کنیم.
 
@@ -115,6 +126,7 @@
 ## شکست جزئی
 
 کتاب‌ها: DDIA «Partial failure»؛ DBI «failure detector»؛ TDS «تحمل شکست»
+نشانه‌ها: request timed out, did it happen ؛ timeout خوردیم و نمی‌دانیم انجام شد یا نه ؛ node looks dead but is not ؛ سرویس کند را مرده حساب کردیم ؛ retry storm ؛ health check flapping
 
 کتاب DDIA مشکل را می‌گوید: نرسیدن پاسخ معلوم نمی‌کند چه چیزی خراب شده. کتاب DBI ابزار حدس زدن را می‌دهد و نشان می‌دهد هر failure detector میان سرعت و دقت یکی را فدا می‌کند. کتاب TDS می‌پرسد بعد از آن حدس، سیستم باید کدام قول را نگه دارد: پیش رفتن، غلط نکردن، یا هر دو.
 
@@ -125,6 +137,7 @@
 ## ترتیب‌های اجرا: race condition و state مشترک
 
 کتاب‌ها: TDS «شرایط مسابقه»؛ DDIA «Write skew»؛ PP «shared state»
+نشانه‌ها: works alone fails in parallel ؛ گاهی خراب می‌شود و تکرار نمی‌شود ؛ two DAG runs wrote the same table ؛ دو job روی یک staging نوشتند ؛ flaky test ؛ check then act
 
 کتاب TDS تعریف کلی را می‌دهد: چند ترتیب اجرا ممکن است و بعضی‌شان غلط‌اند. کتاب DDIA یکی از پنهان‌ترین نمونه‌ها را شرح می‌دهد، جایی که دو تراکنش حتی یک ردیف مشترک نمی‌نویسند. کتاب PP سراغ ریشه می‌رود و توصیه می‌کند تا می‌شود state مشترک نداشته باشیم.
 
@@ -135,6 +148,7 @@
 ## Immutability
 
 کتاب‌ها: DOP «داده‌ی تغییرناپذیر، اصل ۳»؛ DOP «ساختارهای داده‌ی persistent»؛ DBI «buffer کردن و immutability و ترتیب»
+نشانه‌ها: someone mutated the object ؛ داده وسط کار عوض شد ؛ disk full of old versions ؛ too many parts in ClickHouse ؛ compaction عقب افتاده ؛ می‌خواهم نسخه‌ی قبلی را ببینم
 
 کتاب DOP درباره‌ی حافظه‌ی یک برنامه حرف می‌زند: وقتی داده سر جایش عوض نمی‌شود، چند thread می‌توانند بی‌قفل آن را بخوانند. کتاب DBI درباره‌ی فایل روی دیسک حرف می‌زند: فایلی که عوض نمی‌شود نوشتن را ساده می‌کند، ولی نسخه‌های کهنه می‌مانند. در هر دو، هزینه یکی است: کسی باید نسخه‌های قدیم را جمع کند.
 
@@ -145,6 +159,7 @@
 ## برخورد با خطا
 
 کتاب‌ها: APOSD «تعریف خطا از میان برداشتن»؛ PP «زود crash کن»؛ DEDP «ذخیره‌سازی dead-letter»
+نشانه‌ها: one bad record fails the whole batch ؛ یک ردیف خراب کل load را انداخت ؛ try except everywhere ؛ job سبز است ولی داده ندارد ؛ swallowed exception ؛ retry کنیم یا fail شویم
 
 این سه توصیه در ظاهر با هم نمی‌خوانند. کتاب APOSD می‌خواهد عملیات طوری تعریف شود که خطا اصلاً پیش نیاید. کتاب PP می‌خواهد برنامه‌ای که به حالت ناممکن رسیده همان‌جا بایستد. کتاب DEDP می‌خواهد یک رکورد خراب بقیه را معطل نکند و کنار گذاشته شود. فرقشان در این است که خطا از چه جنسی است: حالتی عادی، باگ، یا داده‌ی بد.
 
@@ -155,6 +170,7 @@
 ## اعتبارسنجی در مرز
 
 کتاب‌ها: DOP «اعتبارسنجی بر مرزها»؛ Kimball Toolkit «Quality screen»؛ PP «طراحی با قرارداد»
+نشانه‌ها: garbage in garbage out ؛ داده‌ی خراب به dashboard رسید ؛ invalid JSON from source ؛ null در ستونی که نباید ؛ totals don't match source ؛ کجا داده را check کنیم
 
 کتاب DOP داده را همان‌جا که وارد سیستم می‌شود با schema می‌سنجد و نتیجه رد یا قبول است. کتاب Kimball نتیجه‌ی سوم هم دارد: رکورد وارد می‌شود ولی برچسب می‌خورد و خود خطا جدولی برای تحلیل می‌شود. کتاب PP می‌پرسد مسئول کیست: پیش‌شرط با فراخواننده است و پس‌شرط با خود routine.
 
@@ -164,9 +180,12 @@
 
 ## پنهان‌سازی اطلاعات و decoupling
 
-کتاب‌ها: APOSD «پنهان‌سازی اطلاعات و نشت اطلاعات»؛ PP «ویژگی orthogonality»؛ PP «ویژگی decoupling»
+کتاب‌ها: APOSD «پنهان‌سازی اطلاعات و نشت اطلاعات»؛ PP «ویژگی orthogonality»؛ PP «ویژگی decoupling»؛ DOP «جدا کردن کد از داده، اصل ۱»
+نشانه‌ها: one change touches many files ؛ یک تغییر کوچک ده جا را عوض کرد ؛ copy pasted parsing logic ؛ every DAG builds the file path itself ؛ همه‌ی کد به شکل dict وابسته است ؛ می‌ترسم این تابع را عوض کنم
 
 کتاب PP از بیرون نگاه می‌کند: اگر این بخش عوض شود چند جای دیگر باید عوض شود؟ کتاب APOSD از درون نگاه می‌کند: کدام تصمیم طراحی فقط در همین ماژول می‌ماند؟ خطرشان هم فرق دارد. اگر فقط به decoupling فکر کنید شاید کد را به تکه‌های ریز بشکنید، و APOSD همان را ماژول سطحی می‌داند.
+
+کتاب DOP این‌جا واقعاً مخالف است. کد را در تابع‌های بی‌state می‌گذارد و داده را باز و بیرون از آن‌ها، و پنهان کردن داده پشت متدها را کنار می‌گذارد. پس سود DOP در جدا فهمیدن کد و داده است و بهایش این‌که شکل داده تصمیمی می‌شود که تابع‌های زیادی می‌دانند؛ از نگاه APOSD همین می‌تواند نشت اطلاعات باشد.
 
 **پرسش:** سه DAG هر کدام قالب نام فایل‌های staging را خودشان می‌سازند و هیچ‌کدام دیگری را صدا نمی‌زند. پس decouple هستند؟
 
@@ -175,6 +194,7 @@
 ## بدهی فنی و کار نگه‌دارنده
 
 کتاب‌ها: APOSD «برنامه‌نویسی تاکتیکی و استراتژیک»؛ PP «پنجره‌ی شکسته»؛ TMP «کار نگه‌دارنده»
+نشانه‌ها: no time to refactor ؛ فرصت تمیزکاری نداریم ؛ every feature takes longer ؛ هر تغییر کندتر از قبلی است ؛ quick fix stayed forever ؛ on-call همه‌ی وقت تیم را می‌گیرد
 
 کتاب APOSD تصمیم را در لحظه‌ی کد زدن می‌بیند و حدود ۱۰ تا ۲۰ درصد وقت را برای طراحی بهتر کنار می‌گذارد. کتاب PP اثر روانی را می‌بیند: خرابی کوچکی که کسی درستش نکند، بقیه را هم بی‌دقت می‌کند. کتاب TMP همین را به برنامه‌ی تیم می‌برد و حدود ۲۰ درصد زمان را از پیش برایش رزرو می‌کند. دو عدد شبیه‌اند ولی یکی عادت هر نفر است و دیگری سهمی از برنامه.
 
@@ -185,6 +205,7 @@
 ## متریک خوب
 
 کتاب‌ها: Lean Analytics «metric خوب»؛ ELHP «قانون Goodhart»؛ Levchuk «دام درخت متریک»
+نشانه‌ها: vanity metric ؛ عدد بالا می‌رود ولی چیزی بهتر نمی‌شود ؛ team games the KPI ؛ metric tree root cause ؛ چرا درآمد افت کرد ؛ کدام عدد را هدف بگذاریم
 
 کتاب Lean Analytics می‌گوید متریک باید به تصمیم وصل باشد و رفتار را عوض کند. کتاب ELHP هشدار می‌دهد که همین عوض شدن رفتار می‌تواند خود متریک را از کار بیندازد. نوشته‌های Levchuk یک قدم عقب‌تر می‌روند: این‌که دو عدد در یک درخت ضرب می‌شوند، نشان نمی‌دهد با تغییر یکی دیگری واقعاً تکان می‌خورد.
 
@@ -194,9 +215,12 @@
 
 ## اقتصاد هر مشتری
 
-کتاب‌ها: Lean Analytics «CLV و CAC و payback»؛ Levchuk «CAC payback و LTV به CAC»؛ ELHP «اقتصاد واحد»
+کتاب‌ها: Lean Analytics «CLV و CAC و payback»؛ Levchuk «CAC payback و LTV به CAC»؛ Levchuk «Asymptote of Death»؛ ELHP «اقتصاد واحد»
+نشانه‌ها: CAC payback ؛ پول تبلیغات کی برمی‌گردد ؛ is this channel profitable ؛ LTV looks too good ؛ هزینه‌ی جذب هر مشتری ؛ cost per user of our platform
 
 کتاب Lean Analytics این سه عدد را ابزار تصمیم رشد می‌داند. نوشته‌های Levchuk دو پرسش را از هم جدا می‌کنند: پول چقدر زود برمی‌گردد و سرمایه چقدر کارآمد است. کتاب ELHP همین عددها را به زبان مهندسی می‌آورد، تا هزینه‌ی زیرساخت و زمان تیم هم در همان محاسبه دیده شود.
+
+زیر همه‌ی این عددها یک فرض درباره‌ی churn هست. در Lean Analytics عمر مشتری از وارون churn به دست می‌آید و CLV از همان عمر ساخته می‌شود. Levchuk نشان می‌دهد تقسیم ساده‌ی CAC بر درآمد ماهانه فرض می‌کند هیچ‌کس نمی‌رود؛ با churn ثابت درآمد هر مشتری سقف دارد و اگر سقف زیر CAC باشد payback هرگز رخ نمی‌دهد.
 
 **پرسش:** کانال A در ۳ ماه پولش را پس می‌دهد و LTV به CAC آن ۲ است. کانال B در ۱۴ ماه پس می‌دهد و نسبتش ۶ است. کدام بهتر است؟
 
@@ -205,6 +229,7 @@
 ## Churn
 
 کتاب‌ها: Lean Analytics «churn»؛ Levchuk «Direct و Inactive churn»؛ Levchuk «سه سطل churn»
+نشانه‌ها: users stop coming back ؛ مشتری‌ها می‌روند ؛ how to define an inactive user ؛ کی بگوییم کاربر رفته ؛ cancellation rate ؛ کاربر فعال کم می‌شود
 
 کتاب Lean Analytics روی مخرج و نوع churn دقت می‌کند: چه کسی، در چه بازه‌ای، کاربر یا درآمد؟ نوشته‌های Levchuk می‌پرسند رفتن از چه جنسی است و آیا هنوز می‌شود با اطمینان گفت کسی رفته. اولی عدد را قابل مقایسه می‌کند و دومی آن را به اقدام وصل می‌کند.
 
@@ -215,6 +240,7 @@
 ## Cohort
 
 کتاب‌ها: Lean Analytics «cohort و segment»؛ Levchuk «سه مرحله‌ی cohort»؛ Levchuk «رنگ‌بندی آماری cohort»
+نشانه‌ها: average looks fine but new users are worse ؛ میانگین کل خوب است و کاربران تازه نه ؛ did the release help ؛ جدول cohort چه می‌گوید ؛ mix shift ؛ کاربران این ماه با ماه قبل فرق دارند
 
 کتاب Lean Analytics نشان می‌دهد چرا باید cohort دید: میانگین کل، بهتر شدن محصول را از عوض شدن ترکیب کاربران جدا نمی‌کند. نوشته‌های Levchuk فرض می‌کنند cohort دارید و می‌پرسند چطور بخوانیدش: هر بخش منحنی به چه حساس است و کدام خانه‌ی جدول فقط نویز است.
 
@@ -225,6 +251,7 @@
 ## Retention
 
 کتاب‌ها: Lean Analytics «activation و retention»؛ Levchuk «retention محلی و سراسری»؛ Levchuk «retention دوره به دوره»؛ Levchuk «retention آمیخته»
+نشانه‌ها: DAU is flat despite signups ؛ کاربر ثبت‌نام می‌کند و برنمی‌گردد ؛ D1 D7 D30 ؛ retention عدد کل با cohort نمی‌خواند ؛ first week drop off ؛ کدام feature کاربر را نگه می‌دارد
 
 کتاب Lean Analytics جای retention را در ترتیب کار روشن می‌کند: پیش از خرج کردن برای جذب باید کاربران برگردند. نوشته‌های Levchuk نشان می‌دهند یک عدد retention بدون تعریف معنا ندارد: برگشتن به کجا، نسبت به کدام دوره، و با چه ترکیبی از سن کاربران؟
 
@@ -235,6 +262,7 @@
 ## B-tree
 
 کتاب‌ها: DDIA «B-tree»؛ DBI «B-Tree»
+نشانه‌ها: slow point lookup ؛ index بزرگ شده و insert کند است ؛ random UUID primary key ؛ page split ؛ index bloat ؛ چرا query با index هنوز کند است
 
 کتاب DDIA آن را گزینه‌ای در برابر LSM-tree می‌بیند و می‌پرسد برای بار کاری شما کدام بهتر است. کتاب DBI وارد خود ساختار می‌شود: page چطور شکسته می‌شود، چطور قفل می‌خورد و بعد از crash چطور برمی‌گردد. اولی برای انتخاب است و دومی برای فهمیدن رفتاری که در production می‌بینید.
 
@@ -245,6 +273,7 @@
 ## LSM-tree
 
 کتاب‌ها: DDIA «LSM-tree»؛ DBI «LSM-Tree»
+نشانه‌ها: write amplification ؛ compaction can't keep up ؛ too many parts ؛ خواندن کند شده بعد از نوشتن زیاد ؛ حذف کردیم ولی فضای دیسک آزاد نشد ؛ tombstones
 
 هر دو یک ساختار را شرح می‌دهند. کتاب DDIA بیشتر روی نتیجه می‌ایستد: نوشتن ترتیبی، فشرده‌سازی خوب و خطر عقب افتادن compaction. کتاب DBI آن را بده‌بستانی سه‌طرفه میان خواندن، نوشتن و فضا می‌بیند که با سیاست compaction تنظیم می‌شود.
 
@@ -255,6 +284,7 @@
 ## Consensus
 
 کتاب‌ها: DDIA «Consensus»؛ DBI «consensus»
+نشانه‌ها: who is the leader now ؛ کدام node تصمیم می‌گیرد ؛ Keeper lost majority ؛ جدول read only شد چون Keeper در دسترس نیست ؛ split brain ؛ چند node برای Keeper لازم است
 
 کتاب DDIA آن را از بیرون تعریف می‌کند: توافقی برگشت‌ناپذیر، روی یک مقدار یا یک log. بعد نشان می‌دهد چه مسئله‌های دیگری همین مسئله‌اند. کتاب DBI الگوریتم‌ها را یکی‌یکی باز می‌کند و فرق Paxos، Raft و ZAB را نشان می‌دهد. برای تصمیم «consensus لازم داریم؟» نگاه اول بس است؛ برای تنظیم یا عیب‌یابی Keeper نگاه دوم لازم می‌شود.
 
@@ -265,6 +295,7 @@
 ## Quorum
 
 کتاب‌ها: DDIA «Quorum»؛ DBI «quorum»؛ TDS «quorum»
+نشانه‌ها: how many replicas must ack ؛ چند replica باید بنویسد ؛ one node down and writes fail ؛ insert_quorum ؛ read after write on replicas ؛ تعداد زوج node
 
 کتاب TDS آن را اکثریت ساده می‌گیرد و از آن به 2f + 1 می‌رسد. کتاب DBI شکل کلی را نشان می‌دهد: مهم هم‌پوشانی دو گروه است، نه اکثریت بودن هر کدام. کتاب DDIA هشدار می‌دهد که هم‌پوشانی به‌تنهایی خواندن تازه را تضمین نمی‌کند، چون نوشتن‌های concurrent و نوشتن‌های نیمه‌کاره هنوز هستند.
 
@@ -275,6 +306,7 @@
 ## Shuffle
 
 کتاب‌ها: DDIA «Shuffle»؛ DEDP «shuffle»
+نشانه‌ها: Spark stage stuck on one task ؛ join بزرگ کند است ؛ data skew ؛ یک task از بقیه خیلی طولانی‌تر است ؛ spill to disk ؛ group by runs out of memory
 
 کتاب DDIA آن را الگوریتمی می‌بیند که join و گروه‌بندی توزیع‌شده را ممکن می‌کند. کتاب DEDP آن را هزینه‌ای می‌بیند که باید با چیدن درست داده کمش کرد. هر دو درست‌اند: shuffle همان بهایی است که برای کنار هم آوردن کلیدهای یکسان می‌دهید.
 

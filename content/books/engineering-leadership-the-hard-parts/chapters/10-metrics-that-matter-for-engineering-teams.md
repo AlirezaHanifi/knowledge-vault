@@ -248,7 +248,7 @@ lang: fa
    - [x] مجموع story point در هر sprint
    - [ ] تعداد deployment در هر روز
 
-   *Answer:* مفهوم story point در هر sprint (p. 212).
+   *Answer:* مجموع story point در هر sprint جزو DORA نیست (p. 212).
 
 4. **مقدار velocity به چه درد می‌خورد؟**
 
