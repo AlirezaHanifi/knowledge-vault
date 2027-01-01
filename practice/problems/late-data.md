@@ -87,5 +87,6 @@ WHERE loaded_at >= now() - INTERVAL 30 DAY;
 
 - **شبیه‌سازی:** [watermark و late data](../../content/books/data-engineering-design-patterns/widgets/03-watermark.html).
 - **آزمایش:** [warehouse خراب](../lab/broken-warehouse/README.md) یک batch late هم دارد.
+- **پرونده:** [پرداخت‌های دیروز کم بود و خودش درست شد](../cases/yesterday-was-short.md).
 - **مفهوم:** تفاوت نگاه کتاب‌ها در [صفحه‌ی مفهوم‌ها](../../concepts.html#زمان-رویداد-و-late-data).
 - **مسئله‌های نزدیک:** [اجرای دوباره و backfill](rerun-and-backfill.md) و [تاریخچه‌ی dimension](history-of-a-dimension.md).

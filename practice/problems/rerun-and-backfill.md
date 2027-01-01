@@ -103,5 +103,6 @@ WHERE payment_day >= '2026-11-01' AND payment_day < '2026-12-01';
 ## تمرین و ادامه
 
 - **آزمایش:** [warehouse خراب](../lab/broken-warehouse/README.md) همین وضعیت را با کد می‌سازد تا خودتان تعمیرش کنید.
+- **پرونده:** [عدد داشبورد با هر refresh عوض می‌شود](../cases/number-jumps-on-refresh.md) و [جمع دسامبر در Gold بالاتر از منبع است](../cases/gold-above-source.md).
 - **مفهوم:** تفاوت نگاه کتاب‌ها به idempotence در [صفحه‌ی مفهوم‌ها](../../concepts.html#idempotence).
 - **مسئله‌های نزدیک:** [داده‌ی late](late-data.md) و [تاریخچه‌ی dimension](history-of-a-dimension.md).
