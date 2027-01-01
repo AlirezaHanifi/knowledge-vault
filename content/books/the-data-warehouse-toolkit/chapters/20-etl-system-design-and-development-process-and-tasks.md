@@ -19,10 +19,10 @@ lang: fa
 
 - **سه پیش‌نیاز پیش از طراحی لازم است**: logical design، معماری high-level و source-to-target mapping همه‌ی data elementها باید آماده باشد (p. 497).
 - **برنامه از کل به table می‌رسد**: نمودار منبع و مقصد، انتخاب ETL tool و default strategyها پیش از تبدیل تفصیلی هر table تصمیم‌های مشترک را ثابت می‌کنند (pp. 498–503).
-- **یادآوری:** **Load تاریخی و افزایشی یک کار نیستند**: بازسازی type 2 و حجم عظیم، مسئله‌ی نخست است؛ تشخیص change و handling خودکار خطا، مسئله‌ی دوم (pp. 503–518).
-- **یادآوری:** **Dimension پیش از key lookup در fact کامل می‌شود**: در load تاریخی، referential integrity را می‌توان دستی بررسی کرد؛ در incremental باید سیاست خطا خودکار باشد (pp. 510–517).
-- **یادآوری:** **Parallel بودن به‌خودی‌خود سریع‌تر نیست**: jobهای مستقل باید منابع network و I/O و memory را نیز در نظر بگیرند، نه فقط dependency منطقی را (p. 518).
-- **یادآوری:** **Latency کمتر معمولاً اطمینان کمتر می‌آورد**: داده‌ی intra-day provisional و instantaneous ممکن است fragment تراکنش و حتی repudiation داشته باشد و correction شبانه بخواهد (pp. 520–524).
+- **دو کار load تاریخی و افزایشی یکی نیستند**: بازسازی type 2 و حجم عظیم، مسئله‌ی نخست است؛ تشخیص change و handling خودکار خطا، مسئله‌ی دوم (pp. 503–518).
+- **جدول dimension پیش از key lookup در fact کامل می‌شود**: در load تاریخی، referential integrity را می‌توان دستی بررسی کرد؛ در incremental باید سیاست خطا خودکار باشد (pp. 510–517).
+- **اجرای parallel به‌خودی‌خود سریع‌تر نیست**: jobهای مستقل باید منابع network و I/O و memory را نیز در نظر بگیرند، نه فقط dependency منطقی را (p. 518).
+- **تأخیر کمتر معمولاً اطمینان کمتر می‌آورد**: داده‌ی intra-day provisional و instantaneous ممکن است fragment تراکنش و حتی repudiation داشته باشد و correction شبانه بخواهد (pp. 520–524).
 
 ## فهرست بخش‌ها
 
@@ -106,11 +106,11 @@ lang: fa
 
 *Figure 20-2 (p. 501): unbucketize سیزده ماه، چند مرحله‌ی sort و lookup و سپس bulk load را با dependency نشان می‌دهد.*
 
-در مثال مصرف برق، فایل EBCDIC با ۸۰ ستون و bucket سیزده‌ماهه بدون transformation روی mainframe می‌آید تا بار آن کم بماند. Unbucketize ماه هر usage را مشخص و ردیف پیش از subscribe date را متوقف می‌کند و تقریباً سیزده برابر ردیف می‌سازد. Sort و lookupهای customer و meter و geography و date در staging انجام و خروجی bulk load می‌شود. همه‌ی dimensionها پیش از lookup در fact باید load شوند و dependency گاهی میان خود dimensionها نیز هست (p. 501).
+مثال کتاب مصرف برق است. یک فایل EBCDIC با ۸۰ ستون و خانه‌های سیزده‌ماهه، بدون هیچ تبدیلی از mainframe می‌آید تا بار آن کم بماند. بعد هر ماه از خانه‌ی خودش بیرون می‌آید و ردیف جدا می‌شود؛ تعداد ردیف تقریباً سیزده برابر می‌شود و ردیف‌های پیش از تاریخ اشتراک کنار می‌روند. مرتب‌سازی و پیدا کردن کلید مشتری، کنتور، منطقه و تاریخ در staging انجام و خروجی bulk load می‌شود. همه‌ی dimensionها باید پیش از این کار load شده باشند و گاهی میان خود آن‌ها هم وابستگی هست (p. 501).
 
 #### سند specification سیستم ETL
 
-در این بخش، Mapping و profiling و physical design و default strategyها در بخش نخست سند جمع می‌شوند. برای historic و incremental هر table، کتاب specification تفصیلی می‌خواهد که این موارد را روشن کند (pp. 502–503):
+نتیجه‌ی mapping و profiling و طراحی فیزیکی و default strategyها در بخش نخست سند جمع می‌شوند. برای historic و incremental هر table، کتاب specification تفصیلی می‌خواهد که این موارد را روشن کند (pp. 502–503):
 
 - طراحی table، حجم تاریخی و افزایشی، دوره‌ی load، partition و late arriving data.
 - رفتار هر attribute در SCD، خصوصیت و پنجره‌ی دسترسی source و mapping تفصیلی.
@@ -120,7 +120,7 @@ lang: fa
 
 نگهداری این سند سنگین است. کتاب واقع‌بینانه می‌گوید حتی نمودار یک‌صفحه‌ای، مدل و mapping و توضیح حدود پنج‌صفحه‌ای، شروع بهتری از بسیاری از تیم‌ها می‌سازد؛ این تسهیل، مجوز حذف dependency و recovery نیست (p. 503).
 
-برای بررسی عمیق source پرمشغله، static snapshot یا sandbox کامل فشار query را از operational system برمی‌دارد. Subset فقط هنگام حجم بسیار زیاد پیشنهاد می‌شود و sandbox بعداً می‌تواند ماده‌ی آموزش شود (p. 503).
+اگر منبع زیر بار است و باید عمیق بررسی‌اش کنید، یک snapshot ثابت یا sandbox کامل بگیرید تا کوئری‌هایتان به سیستم operational فشار نیاورد. نمونه‌ی ناقص را فقط وقتی بگیرید که حجم خیلی زیاد است. این sandbox بعداً برای آموزش هم به درد می‌خورد (p. 503).
 
 ### توسعه‌ی پردازش load تاریخی یک‌باره
 
@@ -128,35 +128,35 @@ lang: fa
 
 #### مرحله‌ی ۵: dimensionهای تاریخی
 
-در dimension فقط type 1، وضعیت جاری هر attribute از source گرفته می‌شود. بااین‌حال تبدیل data type، جایگزینی NULL در dimension با default، ادغام چند source، dedup نام و address، decode کد operational و ساخت surrogate key همچنان لازم است. Default برای code ناشناس باید پیش‌بینی شود تا lookup خالی معنای ردیف را از بین نبرد (p. 504).
+در dimensionی که فقط نوع ۱ دارد، مقدار جاری هر ویژگی از منبع می‌آید. با این حال کار کم نیست: تبدیل نوع داده، جایگزینی NULL با مقدار پیش‌فرض، یکی کردن چند منبع، حذف تکراری نام و نشانی، تبدیل کد به متن و ساختن surrogate. برای کدی که نمی‌شناسید از پیش یک مقدار پیش‌فرض بگذارید تا جست‌وجوی بی‌نتیجه معنای ردیف را از بین نبرد (p. 504).
 
-رابطه‌ی many-to-one را می‌توان با group روی سمت many و count distinct سمت one آزمود. Snowflake در staging گاهی constraint مفید برای hierarchy است، ولی ورود داده‌ی خراب به load جای pre-verification را نمی‌گیرد. وقتی source از پیش normalized است، تکرار همان ساختار در staging معمولاً لازم نیست (p. 505).
+برای آزمودن یک رابطه‌ی many-to-one، روی سمت many گروه بزنید و مقدارهای یکتای سمت one را بشمارید. snowflake در staging گاهی یک constraint مفید برای سلسله‌مراتب است، ولی شکست خوردن load با داده‌ی خراب جای بررسی پیش از load را نمی‌گیرد. اگر منبع از قبل normalized است، معمولاً لازم نیست همان ساختار را در staging تکرار کنید (p. 505).
 
-پس از حصول یک ردیف برای هر member واقعی، key map در staging، production key را به surrogate integer متصل می‌کند و بعداً fact از همین map استفاده می‌کند. Sequence ابزار مناسب تخصیص است. Bulk load حتی برای table کوچک الگوی مناسب است؛ logging غیرضروری و index می‌تواند کندساز باشد و restart point باید جای recoverability از دست‌رفته را بگیرد. Transformation درون loader با احتیاط و آزمون performance به‌کار می‌رود، چون ممکن است fast path را به پردازش ردیف‌به‌ردیف برگرداند (pp. 506–507).
+وقتی برای هر عضو واقعی یک ردیف داشتید، یک key map در staging کلید منبع را به surrogate عددی وصل می‌کند و بعداً fact هم از همین نقشه استفاده می‌کند. sequence ابزار مناسبی برای دادن شماره است. bulk load حتی برای جدول کوچک عادت خوبی است؛ logging غیرضروری و index آن را کند می‌کنند، و چون با خاموش کردن log امکان بازیابی کم می‌شود، باید یک نقطه‌ی شروع دوباره داشته باشید. تبدیل داده داخل خود loader را با احتیاط و پس از سنجش سرعت به کار ببرید، چون ممکن است load سریع را به پردازش ردیف‌به‌ردیف برگرداند (pp. 506–507).
 
 برای type 2، history باید تا گذشته بازسازی شود، نه فقط از روز راه‌اندازی warehouse؛ این کار دشوار و گاهی ناممکن است. پردازش ترتیبی با cursor یا زبان procedural از SQL ساده مناسب‌تر است. در پایان end date هر نسخه طوری تنظیم می‌شود که gap نباشد: با grain روز، روز پیش از effective date نسخه‌ی بعد؛ با timestamp دقیق، دقیقاً برابر شروع نسخه‌ی بعد (pp. 507–508).
 
-در این بخش، Date dimension معمولاً یک ردیف در روز، از قدیمی‌ترین fact تا افق لازم ساخته می‌شود. Dimension ساختگی دیگر مانند scenario با Actual و Budget نیز ممکن است دستی ساخته شود و representative در data governance باید آن را تأیید کند (p. 508).
+جدول date معمولاً یک ردیف در روز، از قدیمی‌ترین fact تا افق لازم ساخته می‌شود. Dimension ساختگی دیگر مانند scenario با Actual و Budget نیز ممکن است دستی ساخته شود و representative در data governance باید آن را تأیید کند (p. 508).
 
 #### مرحله‌ی ۶: factهای تاریخی
 
 حجم load تاریخی گاهی هزاران برابر load روزانه است، ولی target هنوز production نیست و چند روز زمان ممکن است قابل‌قبول باشد. Extract باید رکورد بی‌ارزش operational را کنار بگذارد و row count و sum و subtotal برای audit جمع کند. این عددها به report operational و نتیجه‌ی load warehouse گره می‌خورند و tie-back اعتبار می‌سازد. اگر business rule یا timing تفاوت ایجاد کند، اختلاف باید توضیح داده شود، نه اینکه به تطابق ظاهری رسانده شود (pp. 508–509).
 
-در این بخش، Transformation در fact معمولاً کمتر از dimension است. مقدار sentinel مانند `−1` که در source معنای NULL دارد برای measure عددی به NULL واقعی تبدیل می‌شود؛ این رفتار در sum و average درست است. برعکس، foreign key به dimension باید `NOT NULL` باشد و NULL در dimension با default متنی کنترل می‌شود. رکوردهای total سالانه یا geography بالاتر از grain اعلام‌شده نباید در fact روزانه مخلوط شوند و باید حذف یا به aggregate مناسب بروند (p. 509).
+تبدیل در fact معمولاً کمتر از dimension است. مقدار sentinel مانند `−1` که در source معنای NULL دارد برای measure عددی به NULL واقعی تبدیل می‌شود؛ این رفتار در sum و average درست است. برعکس، foreign key به dimension باید `NOT NULL` باشد و NULL در dimension با default متنی کنترل می‌شود. رکوردهای total سالانه یا geography بالاتر از grain اعلام‌شده نباید در fact روزانه مخلوط شوند و باید حذف یا به aggregate مناسب بروند (p. 509).
 
-در این بخش، Derived fact مانند net profit باید همیشه درست محاسبه شود. اگر همه از view یا OLAP عبور کنند، محاسبه در access time ممکن است؛ اگر physical table مستقیم دیده یا روی مقدار filter و index شود، ذخیره‌ی پیش‌محاسبه‌شده مناسب‌تر است. واحدهای چندگانه نیز همین بده‌بستان را دارند (p. 510).
+اندازه‌های محاسبه‌شده مانند net profit باید همیشه درست محاسبه شود. اگر همه از view یا OLAP عبور کنند، محاسبه در access time ممکن است؛ اگر physical table مستقیم دیده یا روی مقدار filter و index شود، ذخیره‌ی پیش‌محاسبه‌شده مناسب‌تر است. واحدهای چندگانه نیز همین بده‌بستان را دارند (p. 510).
 
-در این بخش، Surrogate key pipeline آخرین عملیات پیش از load است؛ بقیه‌ی cleansing و transformation تمام شده و فقط natural key با surrogate تعویض می‌شود. در load تاریخی می‌توان برای RI توقف و تحقیق کرد. برای type 2، transaction date باید با `BETWEEN` در start و end ردیف مؤثر در زمان رویداد lookup شود. Join بزرگ relational می‌تواند lookupها را موازی کند، ولی در حجم بسیار بالا، جداسازی type 1 از type 2 یا lookup در ETL tool مناسب‌تر است (pp. 510–511).
+جایگزینی surrogate key آخرین کار پیش از load است؛ همه‌ی پاک‌سازی و تبدیل‌ها تمام شده و فقط کلید طبیعی عوض می‌شود. در load تاریخی، اگر کلیدی پیدا نشد می‌توانید بایستید و علت را پیدا کنید. برای نوع ۲، تاریخ تراکنش را با `BETWEEN` میان شروع و پایان ردیفی بگذارید که آن روز معتبر بوده است. یک join بزرگ در دیتابیس می‌تواند همه‌ی این جست‌وجوها را موازی کند؛ ولی در حجم خیلی زیاد بهتر است نوع ۱ و نوع ۲ را جدا کنید یا کار را به ابزار ETL بسپارید (pp. 510–511).
 
-در این بخش، Audit key نزدیک پایان pipeline، version اصلی ETL و version قاعده‌ی allocation و شاخص quality را به fact متصل می‌کند. برای load سریع، batch size متناسب engine و row و memory آزموده می‌شود. Partitioning و load موازی partitionها، غیرفعال‌سازی موقت index و constraint با بازسازی و فعال‌سازی مجدد، چرخه‌ی کنترل‌شده‌ی performance است (pp. 511–512).
+کلید audit نزدیک پایان کار اضافه می‌شود و نسخه‌ی اصلی ETL، نسخه‌ی قاعده‌ی تخصیص و شاخص کیفیت را به fact وصل می‌کند. برای load سریع، اندازه‌ی batch را با توجه به موتور دیتابیس، اندازه‌ی ردیف و حافظه بیازمایید. راه‌های دیگر تند کردن این‌ها هستند: partition کردن و load موازی partitionها، و خاموش کردن موقت index و constraint که بعد باید دوباره ساخته و روشن شوند (pp. 511–512).
 
 ### توسعه‌ی پردازش ETL افزایشی
 
-چالش نخست یافتن insert و update و delete است. پس از آن، business rule بسیار شبیه historic است، اما update و delete گران‌تر از insertاند و automation کامل ضروری می‌شود (p. 512).
+اولین مشکل load افزایشی این است که بفهمید چه چیزی درج، ویرایش یا حذف شده است. بقیه‌ی قاعده‌ها خیلی شبیه load تاریخی‌اند، ولی ویرایش و حذف گران‌تر از درج‌اند و کار باید کاملاً خودکار باشد (p. 512).
 
 #### مرحله‌ی ۷: dimension افزایشی
 
-در این بخش، Snapshot کامل dimension ساده‌ترین extract است و transformation تغییر را می‌یابد؛ در dimension بزرگ، خواندن فقط changed row ارزشمندتر است. Natural key operational یک attribute عادی است، نه surrogate primary key. Lookup ناموفق روی natural key یعنی member جدید؛ start date زمان ظاهرشدن و end date پیش‌فرض بسیار دور، نه NULL، برای current row ثبت می‌شود (p. 513).
+ساده‌ترین extract این است که هر بار کل dimension را بگیرید و تغییر را در مرحله‌ی تبدیل پیدا کنید؛ برای dimension بزرگ بهتر است فقط ردیف‌های عوض‌شده خوانده شوند. کلید منبع یک ویژگی معمولی است، نه کلید اصلی جدول. اگر آن را پیدا نکردید، عضو تازه‌ای دارید. برای ردیف جاری، تاریخ شروع را زمان پیدا شدنش و تاریخ پایان را یک تاریخ بسیار دور بگذارید، نه NULL (p. 513).
 
 مقایسه‌ی column-by-column در dimension بزرگ کند است. Hash جداگانه‌ی attributeهای type 1 و type 2، دو مقدار کوتاه برای تشخیص سریع تغییر می‌سازد، مشروط بر محاسبه‌ی کاملاً یکسان در stored row و ورودی. Syntax مانند `EXCEPT` نیز ممکن است کمک کند. حذف member در source معمولاً مجوز delete در warehouse نیست، زیرا fact تاریخی هنوز به آن وصل است (pp. 513–514).
 
@@ -164,7 +164,7 @@ lang: fa
 
 *Figure 20-5 (p. 515): ردیف جدید insert می‌شود، ردیف بدون تغییر تمام می‌شود و type 2 نسخه‌ی جاری را بسته و ردیف تازه با surrogate جدید می‌سازد.*
 
-در این بخش، Type 1 معمولاً در همه‌ی نسخه‌های همان entity بازنویسی می‌شود. Type 2 ردیف current قبلی را با end date و flag بسته و نسخه‌ی تازه با key و start date جدید اضافه می‌کند. Type 3 تغییر schema می‌خواهد و معمولاً تغییر یک‌باره‌ی model است، نه فرایند خودکار هر load (pp. 514–515).
+نوع ۱ معمولاً در همه‌ی نسخه‌های همان entity بازنویسی می‌شود. Type 2 ردیف current قبلی را با end date و flag بسته و نسخه‌ی تازه با key و start date جدید اضافه می‌کند. Type 3 تغییر schema می‌خواهد و معمولاً تغییر یک‌باره‌ی model است، نه فرایند خودکار هر load (pp. 514–515).
 
 #### مرحله‌ی ۸: fact افزایشی
 
@@ -172,19 +172,19 @@ lang: fa
 
 خطای RI در pipeline روش خودکار می‌خواهد. توقف معمولاً مفید نیست؛ دورریز فقط وقتی مجاز است که ردیف واقعاً بیرون requirement باشد؛ suspense ردیف را برای تحلیل نگه می‌دارد ولی در financial system کامل‌بودن را تهدید می‌کند. راه ترجیحی کتاب ساخت dummy dimension با همان unknown natural key و surrogate تازه و تکمیل بعدی آن با type 1 است. نگاشت همه‌ی keyهای ناشناس به یک Unknown مشترک توصیه نمی‌شود، چون entityهای متفاوت را در هم می‌آمیزد (p. 516).
 
-در این بخش، Lookup افزایشی معمولاً current version dimension را می‌بیند. Late fact اما باید به نسخه‌ای وصل شود که در زمان وقوع fact معتبر بوده؛ بنابراین effective-date lookup دوباره لازم می‌شود. در dimension تماماً type 1 این مشکل زمانی وجود ندارد (p. 517).
+جست‌وجوی کلید در load افزایشی معمولاً current version dimension را می‌بیند. Late fact اما باید به نسخه‌ای وصل شود که در زمان وقوع fact معتبر بوده؛ بنابراین effective-date lookup دوباره لازم می‌شود. در dimension تماماً type 1 این مشکل زمانی وجود ندارد (p. 517).
 
-در این بخش، Fast load برای target خالی یا بدون index شرایط سخت دارد؛ در incremental معمولی insert ساده بهتر از rebuild کامل است. Fact بزرگ partition می‌شود و partition خالی جدید fast load می‌گیرد. Partition روزانه در history بلند باید به هفتگی یا ماهانه consolidate شود. Periodic snapshot ماه جاری را می‌توان با partition ماهانه دوباره load کرد؛ accumulating snapshot با update مکرر گران است، هرچند معمولاً کوچک‌تر از دو fact دیگر است (pp. 517–518).
+روش fast load شرط سختی دارد: جدول مقصد باید خالی یا بدون index باشد. پس در load افزایشی معمولی، درج ساده بهتر از ساختن دوباره‌ی کل جدول است. fact بزرگ را partition کنید و داده‌ی تازه را با fast load در یک partition خالی بریزید. اگر partition روزانه است، با زیاد شدن تاریخ باید آن‌ها را هفتگی یا ماهانه یکی کنید. برای periodic snapshot می‌توانید partition ماه جاری را هر بار از نو load کنید. accumulating snapshot به‌خاطر به‌روزرسانی مداوم گران است، هرچند معمولاً از دو نوع دیگر کوچک‌تر است (pp. 517–518).
 
-کوتاه‌کردن window با load مکرر، preprocessing در طول روز و parallelism ممکن است. موازی‌سازی باید job مستقل بسازد و resource contention را بسنجد؛ اجرای هم‌زمان همه‌ی RI check ممکن است به‌سبب رقابت network و I/O و memory حتی از اجرای ترتیبی کندتر شود. Load در partition یا table آفلاین و swap سریع، availability را با downtime کم بهتر می‌کند (pp. 518–519).
+برای کوتاه کردن زمان load سه راه دارید: load پرتکرارتر، آماده کردن داده در طول روز، و اجرای موازی. کارهای موازی باید از هم مستقل باشند و باید ببینید سر چه منبعی رقابت می‌کنند؛ اجرای هم‌زمان همه‌ی بررسی‌های RI ممکن است به‌خاطر شبکه و I/O و حافظه حتی از اجرای پشت‌سرهم کندتر شود. اگر در یک جدول یا partition آفلاین load کنید و بعد سریع جابه‌جایش کنید، کاربر قطعی کمتری می‌بیند (pp. 518–519).
 
 #### مرحله‌ی ۹: loadهای aggregate و OLAP
 
-در این بخش، Aggregate از نظر منطقی نتیجه‌ی query بزرگ ذخیره‌شده است، ولی load window ممکن است aggregate مجدد از atomic fact بزرگ را نپذیرد. ماه جاری باید با روز تازه update یا rebuild شود. Type 1 روی attribute مورد استفاده‌ی aggregate، fact را از گروه قدیم خارج و به گروه جدید می‌برد. شرط اصلی sync بودن است: query روی detail و aggregate نباید دو پاسخ متفاوت بدهد (p. 519).
+جدول aggregate از نظر منطقی نتیجه‌ی query بزرگ ذخیره‌شده است، ولی load window ممکن است aggregate مجدد از atomic fact بزرگ را نپذیرد. ماه جاری باید با روز تازه update یا rebuild شود. Type 1 روی attribute مورد استفاده‌ی aggregate، fact را از گروه قدیم خارج و به گروه جدید می‌برد. شرط اصلی sync بودن است: query روی detail و aggregate نباید دو پاسخ متفاوت بدهد (p. 519).
 
 #### مرحله‌ی ۱۰: بهره‌برداری و automation
 
-عملیات ایده‌آل lights-out است. Scheduler زمان و dependency و readiness فایل یا event را کنترل می‌کند؛ script نیز می‌تواند job را از command line صدا بزند. Exception قابل‌پیش‌بینی مانند early arriving fact یا NULL غیرمنتظره باید از ابتدا handling داشته باشد (pp. 519–520).
+حالت ایده‌آل این است که هیچ‌کس بالای سر کار نباشد. زمان‌بند ساعت، وابستگی و آماده بودن فایل یا رویداد را کنترل می‌کند و اسکریپت هم می‌تواند job را از command line اجرا کند. برای استثناهای قابل‌پیش‌بینی، مثل factی که زودتر از dimension رسیده یا NULL غیرمنتظره، از همان اول راه‌حل بگذارید (pp. 519–520).
 
 برای خطای غیرمنتظره مانند داده‌ی خراب یا قطع برق، recovery در طراحی لحاظ می‌شود. کتاب surrogate key یک‌ستونی و متوالی برای fact پیشنهاد می‌کند تا load نیمه‌کاره از نقطه‌ی قابل‌اتکا resume یا با محدوده‌ی key مشخص back out شود. این key operational نیست؛ ابزار مرزبندی یک batch قابل‌بازیابی است (p. 520).
 
@@ -204,25 +204,25 @@ lang: fa
 
 *Figure 20-6 (p. 521): هرچه تحویل سریع‌تر می‌شود، reconciliation و business rule screening و کامل‌بودن مجموعه‌ی تراکنش محدودتر می‌شود.*
 
-در این بخش، Instantaneous وضعیت source را هم‌زمان نشان می‌دهد و معمولاً EII روی source است؛ query پیچیده باید محدود شود و cache در pipeline وجود ندارد. Intra-day چندبار به‌روز می‌شود ولی truth مطلق لحظه‌ای را تضمین نمی‌کند و با microbatch از CDC و extract عبور می‌کند. Daily منتظر reconciliation و فایل پایدار پایان روز می‌ماند و simplest extract را دارد (pp. 521–522).
+داده‌ی instantaneous وضعیت source را هم‌زمان نشان می‌دهد و معمولاً EII روی source است؛ query پیچیده باید محدود شود و cache در pipeline وجود ندارد. Intra-day چندبار به‌روز می‌شود ولی truth مطلق لحظه‌ای را تضمین نمی‌کند و با microbatch از CDC و extract عبور می‌کند. Daily منتظر reconciliation و فایل پایدار پایان روز می‌ماند و simplest extract را دارد (pp. 521–522).
 
 #### بده‌بستان‌های معماری
 
-جایگزینی batch با message queue یا transaction log، داده‌ی خام و ناقص احتمالی و foreign key حل‌نشده می‌آورد. ممکن است transaction بعدی تصویر را تغییر دهد و flow موازی batch هر ۲۴ ساعت برای correction یا replacement لازم شود. بازتولید business rule پیچیده‌ی source در ETL نیز خطر انحراف دارد (pp. 522–523).
+اگر به‌جای batch از message queue یا transaction log بخوانید، داده‌ی خام می‌رسد که شاید ناقص باشد و کلیدهایش هنوز پیدا نشده باشند. تراکنش بعدی ممکن است تصویر را عوض کند، پس شاید لازم باشد یک batch موازی هر ۲۴ ساعت داده را اصلاح یا جایگزین کند. ساختن دوباره‌ی قاعده‌های پیچیده‌ی منبع در ETL هم خطر دارد، چون دو نسخه کم‌کم از هم فاصله می‌گیرند (pp. 522–523).
 
-با کاهش زمان، column screen و decode ساده باقی می‌مانند، اما structure و business rule screen که چند field و record و table می‌خواهند ممکن است حذف شوند. نتیجه باید provisional برچسب بخورد و مسیر batch نتیجه‌ی checked را periodically جایگزین کند. Fact زودرس ممکن است با dimension قدیمی یا generic همراه شود و پنجره‌ای موقت از ناسازگاری context بسازد (p. 523).
+هرچه زمان کمتر شود، بررسی‌های کمتری جا می‌شوند. بررسی ستون و تبدیل ساده‌ی کد می‌ماند، ولی structure screen و business rule screen که چند فیلد و رکورد و جدول می‌خواهند شاید حذف شوند. پس نتیجه را موقت برچسب بزنید و بگذارید مسیر batch مرتب نسخه‌ی بررسی‌شده را جایش بگذارد. fact زودرسیده هم ممکن است مدتی به dimension قدیمی یا عمومی وصل باشد (p. 523).
 
 حذف staging در EII مستقیم، backup و recovery و archive و compliance را به پرسش می‌کشاند. باید روشن شود آیا تیم DW/BI هنوز مسئول آن‌هاست یا مسئولیت به operational source منتقل شده است؛ سرعت، تعهد governance را خودبه‌خود منتفی نمی‌کند (p. 524).
 
 #### Real-time partition
 
-در این بخش، Partition داغ، سری زمانی static warehouse را تا لحظه‌ی جاری امتداد می‌دهد. باید activity پس از آخرین update را داشته باشد، grain و content همان fact را حفظ کند، بسیار سبک‌index یا بدون index برای load پیوسته باشد و برای query سریع ترجیحاً در memory پین شود. این الگو برای transaction و periodic snapshot کاربرد دارد؛ کتاب نیازی برای accumulating snapshot ندیده است (pp. 524–525).
+یک partition داغ، سری زمانی static warehouse را تا لحظه‌ی جاری امتداد می‌دهد. باید activity پس از آخرین update را داشته باشد، grain و content همان fact را حفظ کند، بسیار سبک‌index یا بدون index برای load پیوسته باشد و برای query سریع ترجیحاً در memory پین شود. این الگو برای transaction و periodic snapshot کاربرد دارد؛ کتاب نیازی برای accumulating snapshot ندیده است (pp. 524–525).
 
 در مثال transaction، ۱۰ میلیون ردیف ۴۰بایتی روزانه حدود ۴۰۰ مگابایت می‌سازد؛ slice روز جاری برخلاف history بزرگ و indexed می‌تواند ۴۰۰ مگابایتی و در memory باشد. در مثال periodic بانکی، ۱۵ میلیون حساب و ۳۶ ماه، ۵۴۰ میلیون ردیف history می‌سازد و partition داغ فقط ماه در حال شکل‌گیری را نگه می‌دارد. پایان ماه، آن partition می‌تواند با static fact ادغام و دوباره خالی شود (p. 525).
 
 ### جمع‌بندی
 
-بزرگ‌ترین تفکیک طراحی، initial historic load در برابر ongoing incremental load است. ETL باید سال‌ها و با تغییر افراد maintainable و scalable بماند؛ به همین دلیل کتاب با وجود هزینه و learning curve، commercial ETL tool را عموماً بر کتابخانه‌ی script ترجیح می‌دهد. در real-time نیز user باید مشارکت آگاهانه در بده‌بستان latency و quality داشته باشد (p. 526).
+بزرگ‌ترین مرز در طراحی، میان load تاریخی اول و load افزایشی روزانه است. ETL باید سال‌ها و با آدم‌های مختلف قابل‌نگهداری و مقیاس‌پذیر بماند؛ برای همین کتاب با وجود هزینه و زمان یادگیری، معمولاً ابزار تجاری را به مجموعه‌ای از اسکریپت ترجیح می‌دهد. در real-time هم کاربر باید بداند با کم کردن تأخیر چه کیفیتی را از دست می‌دهد و خودش در این انتخاب شریک باشد (p. 526).
 
 ## بده‌بستان‌ها در یک نگاه
 
@@ -260,12 +260,12 @@ lang: fa
 
    *Answer:* Member تازه و type 2 change باید key آماده داشته باشند تا fact به key مؤثر و موجود وصل شود و referential integrity حفظ شود (pp. 501 و 510).
 
-2. پرسش: **End date در بازسازی type 2 چگونه تعیین می‌شود؟**
-   - [ ] همیشه NULL
-   - [x] بدون gap؛ روز قبل از شروع نسخه‌ی بعد برای grain روز یا دقیقاً شروع بعدی برای timestamp دقیق
-   - [ ] همیشه آخر سال جاری
+2. **ستون end date در بازسازی type 2 چگونه تعیین می‌شود؟**
+   - [ ] برابر تاریخ اجرای ETLی که تغییر را دیده
+   - [x] درست پیش از شروع نسخه‌ی بعد، بدون gap
+   - [ ] برابر آخرین روز ماهی که نسخه در آن عوض شده
 
-   *Answer:* بازه‌های مؤثر باید پیوسته باشند و قاعده به grain زمانی date بستگی دارد (pp. 507–508).
+   *Answer:* بدون gap؛ روز قبل از شروع نسخه‌ی بعد برای grain روز یا دقیقاً شروع بعدی برای timestamp دقیق. بازه‌های مؤثر باید پیوسته باشند و قاعده به grain زمانی date بستگی دارد (pp. 507–508).
 
 3. **چرا نگاشت همه‌ی unknown natural keyها به یک Unknown مشترک توصیه نمی‌شود؟**
 
@@ -282,3 +282,7 @@ lang: fa
 6. **چهار ویژگی real-time partition کدام‌اند؟**
 
    *Answer:* شامل activity پس از آخرین static load، هم‌grain با fact اصلی، بسیار سبک‌index برای load پیوسته و ترجیحاً پین‌شده در memory برای query سریع (p. 524).
+
+7. **مدیر داشبورد دقیقه‌ای می‌خواهد، ولی همان عدد شب عوض می‌شود. ایراد از ETL است؟**
+
+   *Answer:* لزوماً نه. داده‌ی درون روز موقتی است و شاید تکه‌ای از یک تراکنش یا چیزی باشد که بعد پس گرفته می‌شود (pp. 520–524). روی داشبورد بنویسید «موقتی» و عدد نهایی را از load شبانه بگیرید.

@@ -98,9 +98,9 @@ flowchart TD
     C2 --> D2["نتیجه: تحلیل سراسری بدون join مستقیم fact به fact"]
 ```
 
-- **یادآوری:** **Bus matrix ساخت افزایشی را هماهنگ می‌کند**؛ ردیف process و ستون dimension، محل اشتراک و اولویت را پیش از ساخت نشان می‌دهد ([۲](chapters/02-kimball-dimensional-modeling-techniques-overview.md)، [۱۶](chapters/16-insurance.md)).
-- **یادآوری:** **Dimension conform‌شده حداقل نام و معنای attribute مشترک دارد** و می‌تواند تدریجی گسترش یابد؛ این چسب integration در CRM و Big Data یکسان است ([۸](chapters/08-customer-relationship-management.md)، [۲۱](chapters/21-big-data-analytics.md)).
-- **یادآوری:** **Drill across نتیجه‌ی queryهای جدا را با heading مشترک کنار هم می‌گذارد**؛ اتصال مستقیم factها می‌تواند grain و count را خراب کند ([۴](chapters/04-inventory.md)، [۱۵](chapters/15-electronic-commerce.md)).
+- **ماتریس bus ساخت افزایشی را هماهنگ می‌کند**؛ ردیف process و ستون dimension، محل اشتراک و اولویت را پیش از ساخت نشان می‌دهد ([۲](chapters/02-kimball-dimensional-modeling-techniques-overview.md)، [۱۶](chapters/16-insurance.md)).
+- **هر dimension conform‌شده حداقل نام و معنای attribute مشترک دارد** و می‌تواند تدریجی گسترش یابد؛ این چسب integration در CRM و Big Data یکسان است ([۸](chapters/08-customer-relationship-management.md)، [۲۱](chapters/21-big-data-analytics.md)).
+- **کوئری drill across نتیجه‌ی کوئری‌های جدا را با heading مشترک کنار هم می‌گذارد**؛ اتصال مستقیم factها می‌تواند grain و count را خراب کند ([۴](chapters/04-inventory.md)، [۱۵](chapters/15-electronic-commerce.md)).
 
 ### اصل ۳: تاریخ و رابطه را صریح مدل کن
 
@@ -112,8 +112,8 @@ flowchart TD
 ```
 
 - **نوع SCD بر اساس معنای تغییر انتخاب می‌شود**؛ type 1 اصلاح و نگاه جاری و type 2 حفظ نسخه‌ی تاریخی است و ترکیب‌های بعدی نیاز خاص را حل می‌کنند ([۵](chapters/05-procurement.md)، [۱۹](chapters/19-etl-subsystems-and-techniques.md)).
-- **یادآوری:** **Durable key هویت را از نسخه جدا می‌کند**؛ surrogate key هر نسخه می‌تواند تازه باشد در حالی که durable key ثابت، member را در طول تاریخ پیگیری می‌کند ([۳](chapters/03-retail-sales.md)، [۵](chapters/05-procurement.md)).
-- **یادآوری:** **Bridge رابطه‌ی چندمقداری یا hierarchy متغیر را بدون تکثیر fact مدل می‌کند**؛ وزن‌دهی و double count باید آگاهانه مدیریت شود ([۷](chapters/07-accounting.md)، [۹](chapters/09-human-resources-management.md)، [۱۴](chapters/14-healthcare.md)).
+- **کلید durable هویت را از نسخه جدا می‌کند**؛ surrogate key هر نسخه می‌تواند تازه باشد در حالی که durable key ثابت، member را در طول تاریخ پیگیری می‌کند ([۳](chapters/03-retail-sales.md)، [۵](chapters/05-procurement.md)).
+- **جدول bridge رابطه‌ی چندمقداری یا hierarchy متغیر را مدل می‌کند**؛ وزن‌دهی و double count باید آگاهانه مدیریت شود ([۷](chapters/07-accounting.md)، [۹](chapters/09-human-resources-management.md)، [۱۴](chapters/14-healthcare.md)).
 
 ### اصل ۴: معنا باید از ETL و کیفیت جان بگیرد
 
@@ -124,9 +124,9 @@ flowchart TD
     C4 --> D4["نتیجه: load کامل و قابل‌ردیابی و قابل‌تکرار"]
 ```
 
-- **یادآوری:** **Dimension پیش از lookup در fact آماده می‌شود** و natural key با surrogate مؤثر در زمان رویداد تعویض می‌شود؛ current key برای late fact تاریخ را مخدوش می‌کند ([۱۹](chapters/19-etl-subsystems-and-techniques.md)، [۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md)).
-- **یادآوری:** **Quality screen باید رویداد قابل‌تحلیل بسازد** و سیاست halt یا suspend یا tag صریح باشد؛ فقط موفق‌بودن job کامل‌بودن داده را نشان نمی‌دهد ([۱۹](chapters/19-etl-subsystems-and-techniques.md)).
-- **یادآوری:** **Load افزایشی باید خودکار و قابل‌بازیابی باشد**؛ raw staging و checkpoint و version control و dependency، خطای قابل‌پیش‌بینی و غافلگیرکننده را به فرایند عملیاتی تبدیل می‌کنند ([۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md)).
+- **جدول dimension پیش از lookup در fact آماده می‌شود** و natural key با surrogate مؤثر در زمان رویداد تعویض می‌شود؛ current key برای late fact تاریخ را مخدوش می‌کند ([۱۹](chapters/19-etl-subsystems-and-techniques.md)، [۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md)).
+- **هر quality screen باید رویداد قابل‌تحلیل بسازد** و سیاست halt یا suspend یا tag صریح باشد؛ فقط موفق‌بودن job کامل‌بودن داده را نشان نمی‌دهد ([۱۹](chapters/19-etl-subsystems-and-techniques.md)).
+- **اجرای load افزایشی باید خودکار و قابل‌بازیابی باشد**؛ raw staging و checkpoint و version control و dependency، خطای قابل‌پیش‌بینی و غافلگیرکننده را به فرایند عملیاتی تبدیل می‌کنند ([۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md)).
 
 ### اصل ۵: Latency و abstraction را با هزینه‌ی معنا بسنج
 
@@ -137,9 +137,9 @@ flowchart TD
     C5 --> D5["نتیجه: هر cache وضعیت و اعتبار و مالکیت مشخص دارد"]
 ```
 
-- **یادآوری:** **Daily و intra-day و instantaneous سه محصول متفاوت‌اند**؛ کاهش latency می‌تواند business rule screen و reconciliation را حذف کند و نتیجه را provisional یا حتی قابل‌ابطال کند ([۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md)).
-- **یادآوری:** **Data highway از raw تا history پنج cache با quality متفاوت دارد** و backflow، key و summary غنی را به cache زودتر برمی‌گرداند ([۲۱](chapters/21-big-data-analytics.md)).
-- **یادآوری:** **Structure در زمان analysis و virtualization برای exploration مفیدند**، ولی schema پایدار پس از validation می‌تواند materialize شود و governance در prototype نیز عقب نمی‌افتد ([۲۱](chapters/21-big-data-analytics.md)).
+- **سه نوع تازگی daily و intra-day و instantaneous سه محصول متفاوت‌اند**؛ کاهش latency می‌تواند business rule screen و reconciliation را حذف کند و نتیجه را provisional یا حتی قابل‌ابطال کند ([۲۰](chapters/20-etl-system-design-and-development-process-and-tasks.md)).
+- **مسیر data highway از raw تا history پنج cache با quality متفاوت دارد** و backflow، key و summary غنی را به cache زودتر برمی‌گرداند ([۲۱](chapters/21-big-data-analytics.md)).
+- **تعیین structure در زمان analysis و virtualization برای exploration مفیدند**، ولی schema پایدار پس از validation می‌تواند materialize شود و governance در prototype نیز عقب نمی‌افتد ([۲۱](chapters/21-big-data-analytics.md)).
 
 ## از مسئله به فصل
 

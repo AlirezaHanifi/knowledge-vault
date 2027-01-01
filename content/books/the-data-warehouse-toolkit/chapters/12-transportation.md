@@ -17,12 +17,12 @@ lang: fa
 
 ## نکته‌های کلیدی
 
-- **یادآوری:** **Grain سفر چندسطحی است**: leg و segment و trip و itinerary پاسخ متفاوت و metric متفاوت دارند و نباید در یک ردیف مخلوط شوند (pp. 312–314).
-- **یادآوری:** **Segment نقطه‌ی شروع revenue است**: یک ردیف برای هر boarding pass در segment، چون پایین‌ترین سطح دارای revenue معنادار مسافر است (pp. 313–315).
-- **یادآوری:** **Trip origin و destination در ETL ساخته می‌شوند**: قاعده‌ی stopover بیشتر از چهار ساعت به جای استنباط مکرر در BI روی segment اعمال می‌شود (pp. 315–316).
-- **یادآوری:** **Profile مسافر mini-dimension دارد**: tier و home airport و club و lifetime mileage در زمان پرواز ثبت می‌شوند، بدون نوع ۲ روی صدها میلیون مسافر (pp. 314–315).
+- **سطح grain سفر چندلایه است**: leg و segment و trip و itinerary پاسخ متفاوت و metric متفاوت دارند و نباید در یک ردیف مخلوط شوند (pp. 312–314).
+- **سطح segment نقطه‌ی شروع revenue است**: یک ردیف برای هر boarding pass در segment، چون پایین‌ترین سطح دارای revenue معنادار مسافر است (pp. 313–315).
+- **مبدأ و مقصد trip در ETL ساخته می‌شوند**: قاعده‌ی stopover بیشتر از چهار ساعت به جای استنباط مکرر در BI روی segment اعمال می‌شود (pp. 315–316).
+- **ویژگی‌های مسافر mini-dimension دارد**: tier و home airport و club و lifetime mileage در زمان پرواز ثبت می‌شوند، بدون نوع ۲ روی صدها میلیون مسافر (pp. 314–315).
 - **ترکیب dimension استثناست**: purchased/flown class فقط ۱۶ ترکیب دارد و upgrade descriptor مشترک می‌سازد؛ فرودگاه‌ها بزرگ‌تر و بهتر جدا می‌مانند (pp. 318–321).
-- **یادآوری:** **Route label داده است**: نام directional و nondirectional و distance و نوع route در city-pair dimension، برچسب ناسازگار application را حذف می‌کند (pp. 320–321).
+- **برچسب route داده است**: نام directional و nondirectional و distance و نوع route در city-pair dimension، برچسب ناسازگار application را حذف می‌کند (pp. 320–321).
 - **زمان محلی و استاندارد هر دو لازم‌اند**: offset ثابت به‌تنهایی برای مکان و تاریخ و daylight saving کافی نیست (pp. 323–324).
 
 ## فهرست بخش‌ها
@@ -47,45 +47,50 @@ lang: fa
 
 ## یادداشت‌ها
 
-در این بخش، Voyage حرکت شخص یا شیء بین مبدأ و مقصد با توقف میانی است و علاوه‌ی airline برای cargo و rental و logistics و حتی مسیر تماس شبکه کاربرد دارد. فروش بلیت unearned revenue است و revenue زمانی earned می‌شود که مسافر پرواز کند؛ بنابراین reservation و ticket و flight activity فرایندهای جدا دارند (pp. 311–312).
+هر voyage حرکت شخص یا شیء بین مبدأ و مقصد با توقف میانی است و علاوه‌ی airline برای cargo و rental و logistics و حتی مسیر تماس شبکه کاربرد دارد. فروش بلیت unearned revenue است و revenue زمانی earned می‌شود که مسافر پرواز کند؛ بنابراین reservation و ticket و flight activity فرایندهای جدا دارند (pp. 311–312).
 
 ### مطالعه‌ی موردی هواپیمایی و ماتریس bus
 
-در این بخش، Matrix شامل reservation و issued ticket و unearned revenue و flight activity و frequent flyer credit و customer care و maintenance و crew scheduling است. ستون degenerate transaction ID نیز در matrix دیده می‌شود. پروژه‌ی اول فقط پروازهای واقعاً انجام‌شده‌ی frequent flyer را هدف می‌گیرد و رزرو یا بلیت بدون boarding را به مرحله‌ی بعد می‌سپارد (p. 312).
+ماتریس bus شرکت هواپیمایی این فرایندها را دارد: رزرو، صدور بلیت، درآمد محقق‌نشده، پرواز انجام‌شده، امتیاز frequent flyer، خدمات مشتری، نگهداری هواپیما و برنامه‌ی خدمه. یک ستون هم شماره‌ی تراکنش degenerate هر فرایند را نشان می‌دهد. پروژه‌ی اول فقط پروازهایی را می‌گیرد که مسافران frequent flyer واقعاً انجام داده‌اند؛ رزرو و بلیتی که به سوار شدن نرسیده برای مرحله‌ی بعد می‌ماند (p. 312).
 
 #### چند grain برای fact
 
-در این بخش، Leg یک takeoff و landing بدون توقف است و capacity و schedule و delay و duration دارد. Segment یک flight number با یک aircraft است و می‌تواند چند leg داشته باشد؛ coupon بلیت و revenue و mileage credit در segment معنا می‌گیرند. Trip تقاضای واقعی مسافر از مبدأ به مقصد است و itinerary کل ticket یا confirmation (pp. 312–313).
+چهار سطح را باید از هم جدا کنید (pp. 312–313):
 
-مثال کتاب مسیر San Francisco به Minneapolis با توقف Denver را توضیح می‌دهد: بدون تغییر flight number یک segment و دو leg، و با تغییر aircraft دو segment و یک trip است. Grain آغازین segment انتخاب می‌شود؛ تخصیص revenue به leg بر اساس mileage ممکن است، ولی leg operational بهتر است fact جدا و بعداً ساخته شود (p. 313).
+- **سطح leg:** یک برخاستن و یک نشستن بدون توقف؛ ظرفیت، برنامه، تأخیر و مدت پرواز در این سطح معنا دارند.
+- **سطح segment:** یک شماره‌ی پرواز با یک هواپیما که می‌تواند چند leg داشته باشد؛ coupon بلیت، درآمد و امتیاز مسافت به این سطح تعلق دارند.
+- **سطح trip:** سفری که مسافر واقعاً می‌خواسته، از مبدأ تا مقصد.
+- **سطح itinerary:** کل بلیت یا شماره‌ی تأیید رزرو.
+
+مثال کتاب سفر San Francisco به Minneapolis با توقف در Denver است. اگر شماره‌ی پرواز عوض نشود، یک segment و دو leg دارید؛ اگر هواپیما عوض شود، دو segment و یک trip. کتاب از segment شروع می‌کند. می‌شود درآمد را بر اساس مسافت میان legها تقسیم کرد، ولی بهتر است داده‌ی عملیاتی leg بعداً در fact جدای خودش ساخته شود (p. 313).
 
 ![Fact فعالیت پرواز در grain segment با نقش‌های تاریخ و ساعت و فرودگاه و مسافر و هواپیما و درآمد](../figures/12-02.png)
 
 *Figure 12-2 (p. 314): هر ردیف یک boarding pass در segment است و confirmation و ticket و segment sequence و flight number degenerate‌اند.*
 
-در این بخش، Passenger dimension بسیار بزرگ است. Frequent flyer tier و home airport و club membership و lifetime mileage tier در mini-dimension نوع ۴ ترکیب می‌شوند تا در هر پرواز profile دقیق ثبت شود و تحلیل متداول به passenger غول‌پیکر وصل نشود. Aircraft و fare basis و booking channel نیز مستقل‌اند و channel کل بلیت به segment به ارث می‌رسد (pp. 314–315).
+جدول مسافر بسیار بزرگ است. سطح frequent flyer، فرودگاه خانگی، عضویت باشگاه و رده‌ی مسافت کل در یک mini-dimension نوع ۴ جمع می‌شوند. به این ترتیب وضعیت دقیق مسافر در هر پرواز ثبت می‌شود و تحلیل‌های رایج لازم نیست به جدول غول‌پیکر مسافر وصل شوند. هواپیما، fare basis و کانال رزرو هم dimension مستقل‌اند و کانال کل بلیت به همه‌ی segmentهای آن می‌رسد (pp. 314–315).
 
-در این بخش، Metricها base fare و facility charge و airport/government tax و baggage و upgrade و transaction fee و miles flown و miles earned‌اند. این فهرست در grain segment است و delay یا fuel leg نباید ناگهان به آن اضافه شود (p. 315).
+اندازه‌های fact این‌ها هستند: کرایه‌ی پایه، هزینه‌ی تسهیلات، مالیات فرودگاه و دولت، هزینه‌ی بار و upgrade و تراکنش، مسافت پرواز و امتیاز مسافت. همه در سطح segment معنا دارند؛ تأخیر یا سوخت که به leg تعلق دارد نباید به این فهرست اضافه شود (p. 315).
 
 #### اتصال segmentها به trip
 
 مرتب‌سازی segmentها به‌تنهایی مبدأ و مقصد واقعی را مشخص نمی‌کند، مخصوصاً وقتی itinerary به فرودگاه آغاز بازگردد. Extract با قاعده‌ی رسمی stopover بیشتر از چهار ساعت trip origin و destination را تعیین و دو نقش airport دیگر روی همان ردیف segment قرار می‌دهد (pp. 315–316).
 
-در این بخش، Fare basis و class در trip کلی یک مقدار ندارند؛ گزارش trip باید به segment constraint توجه کند. اگر مصرف trip مکرر و performance یا usability مشکل باشد، aggregate trip با total fare و tax و segment count ساخته می‌شود. اگر trip معمولی سه segment دارد، مزیت احتمالاً فقط حدود سه برابر است و ممکن است نگهداری aggregate را توجیه نکند (p. 316).
+در سطح کل trip، fare basis و class یک مقدار ندارند؛ گزارشی که این دو را فیلتر می‌کند باید به سطح segment توجه کند. اگر کاربران زیاد با trip کار می‌کنند و سرعت یا سادگی مشکل شده، یک aggregate در سطح trip با جمع کرایه و مالیات و تعداد segment بسازید. ولی اگر هر trip معمولاً سه segment دارد، سود این جدول هم حدود سه برابر است و شاید ارزش نگهداری نداشته باشد (p. 316).
 
 #### بررسی Factهای مرتبط
 
-در این بخش، Leg fact برای actual/blocked duration و departure/arrival delay و fuel ساخته می‌شود. Reservation و issued ticket نیز fact مستقل‌اند. Revenue/availability snapshot می‌تواند ۹۰ روز پیش از departure، unearned revenue و seat availability هر class را در milestoneهایی مانند ۶۰ روز قبل ثبت کند (p. 316).
+یک fact جدا در سطح leg برای مدت واقعی و برنامه‌ریزی‌شده‌ی پرواز، تأخیر حرکت و رسیدن، و سوخت ساخته می‌شود. رزرو و صدور بلیت هم fact مستقل دارند. یک snapshot درآمد و ظرفیت هم می‌تواند از ۹۰ روز پیش از حرکت شروع کند و در milestoneهایی مثل ۶۰ روز مانده، درآمد محقق‌نشده و صندلی خالی هر class را ثبت کند (p. 316).
 
 ### تعمیم به صنایع دیگر
 
 #### حمل بار
 
-در این بخش، Grain مثال container روی bill-of-lading در leg مشخص است. Voyage و leg مبدأ و مقصد جدا دارند و mode و container و commodity و هفت نقش business entity به fact وصل می‌شوند. Harmonized commodity code نقش master conformed dimension دارد و bill-of-lading degenerate است؛ fee و tariff و mile در leg معنا می‌گیرند (pp. 317–318).
+سطح grain در مثال container یک ردیف برای هر container روی هر bill-of-lading در هر leg است. کل سفر و هر leg مبدأ و مقصد خودشان را دارند. نوع حمل، container، کالا و هفت نقش از طرف‌های تجاری هم به fact وصل می‌شوند. کد Harmonized برای کالا یک conformed dimension مرجع است و شماره‌ی bill-of-lading به‌شکل degenerate می‌ماند؛ هزینه و تعرفه و مسافت در سطح leg معنا دارند (pp. 317–318).
 
 #### خدمات سفر
 
-در این بخش، Hotel stay در grain کل اقامت و car rental در grain کل episode می‌توانند با customer و date مشترک به flight وصل شوند. Reservation و arrival و departure نقش جدا‌اند. زنجیره‌ی هتل خودش جزئیات property و service و charge بیشتری از travel intermediary می‌شناسد و به schema غنی‌تری نیاز دارد (pp. 317–318).
+اقامت هتل در سطح کل اقامت و اجاره‌ی خودرو در سطح کل دوره‌ی اجاره ثبت می‌شود و هر دو با مشتری و تاریخ مشترک به پرواز وصل می‌شوند. تاریخ رزرو و ورود و خروج نقش‌های جدای date هستند. خود زنجیره‌ی هتل جزئیات بیشتری از ملک و خدمات و هزینه‌ها می‌داند تا یک واسطه‌ی سفر، پس schema غنی‌تری لازم دارد (pp. 317–318).
 
 ### ترکیب dimensionهای همبسته
 
@@ -97,11 +102,11 @@ lang: fa
 
 *Figure 12-6 (p. 319): چهار purchased در چهار flown شانزده ترکیب می‌سازد و upgrade یا downgrade روی ترکیب تعریف می‌شود.*
 
-با سه dimension جدا، BI باید همه‌ی مسیرهای upgrade را تشخیص دهد. Dimension ترکیبی شبیه junk، purchased-flown group و class change را یک‌بار تعریف می‌کند. Inventory یا ticket purchase همچنان از conformed class چهارردیفی استفاده می‌کند، چون class flown برای همه‌ی فرایندها معنا ندارد (pp. 319–320).
+اگر سه dimension جدا بماند، ابزار BI باید خودش همه‌ی مسیرهای upgrade را تشخیص دهد. یک dimension ترکیبی، شبیه junk، ترکیب class خریده‌شده و پروازشده و نوع تغییر را یک بار تعریف می‌کند. فرایندهایی مثل موجودی صندلی یا خرید بلیت همچنان از dimension چهارردیفی class استفاده می‌کنند، چون class پروازشده برای آن‌ها معنا ندارد (pp. 319–320).
 
 #### مبدأ و مقصد
 
-در این بخش، Airport roleها معمولاً جدا می‌مانند، ولی distance و domestic/transatlantic و نام nondirectional به ترکیب وابسته‌اند. City-pair route dimension به‌عنوان FK سوم علاوه بر origin و destination این descriptorها را نگه می‌دارد؛ جایگزین، ترکیب همه‌ی airport attributeهاست که جدول بسیار پهن و بالقوه بزرگ می‌سازد (pp. 320–321).
+نقش‌های فرودگاه معمولاً جدا می‌مانند، ولی distance و domestic/transatlantic و نام nondirectional به ترکیب وابسته‌اند. City-pair route dimension به‌عنوان FK سوم علاوه بر origin و destination این descriptorها را نگه می‌دارد؛ جایگزین، ترکیب همه‌ی airport attributeهاست که جدول بسیار پهن و بالقوه بزرگ می‌سازد (pp. 320–321).
 
 ![نمونه route با نام جهت‌دار و بدون جهت و مسافت و band و نوع داخلی یا بین‌المللی](../figures/12-07.png)
 
@@ -111,11 +116,11 @@ lang: fa
 
 #### تقویم کشورمحور به‌صورت outrigger
 
-در این بخش، Primary date dimension ویژگی generic و مجموعه‌های calendar لازم را دارد. Supplement با date key و country code، نام holiday و season و civil/religious indicator کشور را نگه می‌دارد. Join به date یا fact ممکن است و رابط باید کشور را انتخاب کند تا یک دید منسجم بسازد؛ تعطیلات محلی متفاوت درون کشور پیچیدگی بیشتری دارند (pp. 321–323).
+جدول اصلی date ویژگی generic و مجموعه‌های calendar لازم را دارد. Supplement با date key و country code، نام holiday و season و civil/religious indicator کشور را نگه می‌دارد. Join به date یا fact ممکن است و رابط باید کشور را انتخاب کند تا یک دید منسجم بسازد؛ تعطیلات محلی متفاوت درون کشور پیچیدگی بیشتری دارند (pp. 321–323).
 
 #### تاریخ و زمان در چند time zone
 
-در این بخش، UTC یا GMT ترتیب هم‌زمانی رویدادهای سراسری را و local time زمینه‌ی ساعت روز و shift را می‌دهد. Time zoneها فقط ۲۴ افست ساعت کامل نیستند و نیم‌ساعت و ربع‌ساعت و daylight saving دارند. Offset به مکان و تاریخ وابسته است و یک عدد در fact یا airport کافی نیست (p. 323).
+زمان UTC ترتیب هم‌زمانی رویدادهای سراسری را و local time زمینه‌ی ساعت روز و shift را می‌دهد. Time zoneها فقط ۲۴ افست ساعت کامل نیستند و نیم‌ساعت و ربع‌ساعت و daylight saving دارند. Offset به مکان و تاریخ وابسته است و یک عدد در fact یا airport کافی نیست (p. 323).
 
 ![چهار کلید تاریخ و ساعت محلی و استاندارد در fact فعالیت پرواز](../figures/12-09.png)
 
@@ -123,7 +128,7 @@ lang: fa
 
 ### مرور localization
 
-در این بخش، Localization علاوه‌ی time zone و calendar، currency و زبان و متن prompt و label ابزار BI را دربر می‌گیرد. ترجمه ممکن است رشته طولانی‌تر و چیدمان تازه بخواهد و Arabic راست‌به‌چپ است. سامانه‌ی بین‌المللی باید دامنه‌ی انتخاب‌شده‌ی این نیازها را از ابتدا طراحی کند (p. 324).
+محلی کردن گزارش علاوه‌ی time zone و calendar، currency و زبان و متن prompt و label ابزار BI را دربر می‌گیرد. ترجمه ممکن است رشته طولانی‌تر و چیدمان تازه بخواهد و Arabic راست‌به‌چپ است. سامانه‌ی بین‌المللی باید دامنه‌ی انتخاب‌شده‌ی این نیازها را از ابتدا طراحی کند (p. 324).
 
 ## بده‌بستان‌ها در یک نگاه
 
@@ -161,9 +166,9 @@ lang: fa
    *Answer:* Leg یک takeoff و landing بدون توقف است؛ segment یک flight number با یک aircraft و ممکن است چند leg داشته باشد. Delay عملیاتی در leg و passenger revenue در segment معنا دارد (pp. 312–313).
 
 2. **چرا trip origin و destination در ETL تعیین می‌شوند؟**
-   - [ ] چون airport dimension حذف می‌شود
-   - [x] چون قاعده‌ی stopover و توالی itinerary یک‌بار و سازگار اعمال می‌شود و BI مجبور به استنباط مکرر نیست
-   - [ ] چون grain به itinerary تغییر می‌کند
+   - [ ] چون با این کار grain از segment به کل itinerary می‌رسد
+   - [x] چون قاعده‌ی stopover یک بار و برای همه یکسان اعمال می‌شود
+   - [ ] چون ابزار BI اجازه ندارد به ترتیب segmentها دست بزند
 
    *Answer:* دو نقش airport روی grain segment اضافه می‌شوند و قاعده‌ی کتاب stopover بیش از چهار ساعت است (pp. 315–316).
 
@@ -182,3 +187,7 @@ lang: fa
 6. **چرا aggregate trip همیشه ساخته نمی‌شود؟**
 
    *Answer:* برخی dimensionها در trip معنا ندارند و اگر trip فقط چند segment دارد، بهبود performance محدود است؛ ساخت آن به مشکل واقعی usability یا performance مشروط است (p. 316).
+
+7. **تحلیلگری از جدول segment گزارش «پرمسافرترین مقصد» را ساخته و یک شهر ترانزیتی اول شده است، در حالی که کمتر کسی مقصدش آن‌جاست. چه چیزی کم است؟**
+
+   *Answer:* مقصد trip. مسافر در آن شهر فقط هواپیما عوض کرده است. ETL باید با قاعده‌ی stopover بیشتر از چهار ساعت مبدأ و مقصد سفر را بسازد و کنار هر segment بگذارد (pp. 315–316).

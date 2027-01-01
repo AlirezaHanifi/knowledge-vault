@@ -17,13 +17,13 @@ lang: fa
 
 ## نکته‌های کلیدی
 
-- **یادآوری:** **Patient مهم‌ترین dimension مشترک است**: یکپارچگی identifier و privacy، شرط اتصال encounter و charge و outcome و utilization است (pp. 339–342).
-- **یادآوری:** **Claim line یک snapshot انباشته دارد**: هشت نقش date مسیر billing و payment و zero balance را نشان می‌دهند و همان ردیف update می‌شود (pp. 342–345).
-- **یادآوری:** **Transaction مکمل ضروری است**: چند payment برای یک line یا یک payment برای چند claim در سناریوی استاندارد snapshot نمی‌گنجد (p. 343).
-- **یادآوری:** **Diagnosis نقش ثابت ندارد**: تعداد باز و غیرقابل‌پیش‌بینی diagnosis با group key و bridge مدل می‌شود، نه چند FK با جایگاه مبهم (pp. 345–347).
-- **یادآوری:** **Bridge سلامت معمولاً impact report می‌دهد**: وزن واقعی برای سهم هر diagnosis در cost و treatment دشوار است و overcount باید آشکار باشد (pp. 346–347).
-- **یادآوری:** **Measurement type برای sparsity است**: یک ردیف برای هر observation، نوع و واحد را در dimension می‌گذارد و null را حذف می‌کند؛ با density زیاد به ستون ثابت برمی‌گردیم (pp. 349–350).
-- **یادآوری:** **Late arriving data باید بومی پشتیبانی شود**: procedure هفته‌ها دیر و profile با effective date گذشته، کلید و تاریخ را دشوار می‌کند (pp. 351–352).
+- **بیمار مهم‌ترین dimension مشترک است**: یکپارچگی identifier و privacy، شرط اتصال encounter و charge و outcome و utilization است (pp. 339–342).
+- **سطر claim یک snapshot انباشته دارد**: هشت نقش date مسیر billing و payment و zero balance را نشان می‌دهند و همان ردیف update می‌شود (pp. 342–345).
+- **جدول transaction مکمل ضروری است**: چند payment برای یک line یا یک payment برای چند claim در سناریوی استاندارد snapshot نمی‌گنجد (p. 343).
+- **جایگاه diagnosis نقش ثابت ندارد**: تعداد باز و غیرقابل‌پیش‌بینی diagnosis با group key و bridge مدل می‌شود، نه چند FK با جایگاه مبهم (pp. 345–347).
+- **جدول bridge در سلامت معمولاً impact report می‌دهد**: وزن واقعی برای سهم هر diagnosis در cost و treatment دشوار است و overcount باید آشکار باشد (pp. 346–347).
+- **نوع measurement برای sparsity است**: یک ردیف برای هر observation، نوع و واحد را در dimension می‌گذارد و null را حذف می‌کند؛ با density زیاد به ستون ثابت برمی‌گردیم (pp. 349–350).
+- **پشتیبانی از late arriving data باید بومی باشد**: procedure هفته‌ها دیر و profile با effective date گذشته، کلید و تاریخ را دشوار می‌کند (pp. 351–352).
 
 ## فهرست بخش‌ها
 
@@ -44,7 +44,7 @@ lang: fa
 
 ## یادداشت‌ها
 
-هدف سلامت هم‌زمان بهبود patient outcome و operational efficiency است. Claim ساختارمند تصویر بالینی کامل نیست؛ EMR شامل lab و prescription و note و order و outcome نیز هست. ادغام این دو برای ارزیابی کیفیت، cost و risk لازم است (pp. 339–341).
+سلامت دو هدف هم‌زمان دارد: نتیجه‌ی بهتر برای بیمار و کار کم‌هزینه‌تر. داده‌ی claim ساختارمند است، ولی تصویر کامل درمان را نشان نمی‌دهد؛ پرونده‌ی الکترونیک یا EMR نتیجه‌ی آزمایش، نسخه، یادداشت، دستور پزشک و نتیجه‌ی درمان را هم دارد. برای سنجش کیفیت و هزینه و ریسک باید این دو را کنار هم گذاشت (pp. 339–341).
 
 ### مطالعه‌ی موردی سلامت و ماتریس bus
 
@@ -52,19 +52,19 @@ lang: fa
 
 *Figure 14-1 (p. 340): encounter و procedure و lab و charge و claim و bed utilization با dimension مشترک کنار هم قرار می‌گیرند.*
 
-در این بخش، Patient و physician و payer و procedure و diagnosis و facility و equipment و medication و lab test باید conform شوند. Patient matching به‌سبب identifier ناسازگار دشوار است و HIPAA حریم خصوصی و security سخت‌گیرانه می‌خواهد. Diagnosis و procedure با استانداردهایی مانند ICD و HCPCS/CPT و CDT ساختار قابل‌اتکاتری دارند (pp. 341–342).
+موجودیت‌های مشترک باید conform شوند: بیمار، پزشک، پرداخت‌کننده، خدمت درمانی، تشخیص، مرکز درمان، تجهیزات، دارو و آزمایش. یکی کردن بیمار سخت است، چون شناسه‌ها در سیستم‌ها یکی نیستند و HIPAA هم حریم خصوصی و امنیت سخت‌گیرانه می‌خواهد. تشخیص و خدمت درمانی وضع بهتری دارند، چون استانداردهایی مثل ICD و HCPCS/CPT و CDT ساختارشان را روشن کرده‌اند (pp. 341–342).
 
 ### بررسی Billing و payment ادعا
 
-در این بخش، Transaction grain تمام charge و payment را حفظ می‌کند و periodic snapshot برای فرایند بلندمدت مناسب است. Claim کوتاه‌عمر با accumulating snapshot در grain یک ردیف برای هر claim line مدل می‌شود؛ از ایجاد تا وضعیت فعلی روی همان ردیف جمع می‌شود (pp. 342–343).
+جدول transaction تمام charge و payment را حفظ می‌کند و periodic snapshot برای فرایند بلندمدت مناسب است. Claim کوتاه‌عمر با accumulating snapshot در grain یک ردیف برای هر claim line مدل می‌شود؛ از ایجاد تا وضعیت فعلی روی همان ردیف جمع می‌شود (pp. 342–343).
 
-در این بخش، Milestoneها treatment و billing به primary/secondary/responsible party، آخرین payment هر payer و zero balance‌اند. Billed و paid هر منبع و total paid و collections و write-off و unpaid balance و length of stay و lagها measure‌اند. تاریخ هنوز نامعتبر به ردیف To Be Determined در date dimension اشاره می‌کند، نه null (pp. 343–344).
+این snapshot از روز درمان شروع می‌شود و به صورت‌حساب برای بیمه‌ی اول، بیمه‌ی دوم و خود بیمار، آخرین پرداخت هر کدام، و صفر شدن مانده می‌رسد. اندازه‌هایش مبلغ صورت‌حساب و پرداخت هر منبع، جمع پرداخت، مبلغ سپرده به وصول، مبلغ بخشیده، مانده، مدت بستری و فاصله‌ی مرحله‌ها هستند. تاریخی که هنوز نرسیده null نیست؛ به ردیف To Be Determined در date اشاره می‌کند (pp. 343–344).
 
-در این بخش، Update مخرب روی ردیف، DBA را با storage و performance درگیر می‌کند. Treatment date ثابت است و partition بر آن در طول update پایدارتر می‌ماند. Paymentهای چندگانه و تخصیص یک payment به چند claim به transaction schema جدا نیاز دارد (pp. 343–345).
+به‌روز کردن مخرب یک ردیف، یعنی بازنویسی آن، کار DBA را سخت می‌کند، چون هم جای ذخیره به هم می‌ریزد و هم سرعت افت می‌کند. تاریخ درمان عوض نمی‌شود، پس partition بر اساس آن در طول به‌روزرسانی‌ها ثابت می‌ماند. اگر یک سطر چند پرداخت دارد یا یک پرداخت میان چند claim پخش می‌شود، به یک schema جدا برای تراکنش‌ها نیاز دارید (pp. 343–345).
 
 #### نقش‌های date dimension
 
-هشت FK نباید هم‌زمان به یک alias date وصل شوند؛ هشت view با نام ستون متمایز روی یک جدول فیزیکی ساخته می‌شود. Payer primary/secondary و physician admitting/attending/referring/consulting نیز role playing دارند (p. 345).
+هشت FK تاریخ را نباید هم‌زمان به یک alias از date وصل کنید. روی همان یک جدول فیزیکی هشت view با نام ستون متفاوت بسازید. پرداخت‌کننده‌ی اول و دوم، و پزشک پذیرش، معالج، ارجاع‌دهنده و مشاور هم همین‌طور چند نقش از یک dimension هستند (p. 345).
 
 #### بررسی Diagnosis چندمقداری
 
@@ -74,9 +74,9 @@ lang: fa
 
 *Figure 14-3 (p. 346): هر diagnosis عضو گروه یک ردیف bridge دارد و grain claim line تغییر نمی‌کند.*
 
-وزن‌دهی واقعی سهم diagnosisها در bill معمولاً ممکن نیست. Impact report کل مبلغ را به هر diagnosis مرتبط نسبت می‌دهد و overcount را می‌پذیرد؛ وزن مصنوعی بهتر نیست. اگر ابزار PK/FK سخت‌گیر باشد، diagnosis group dimension خالی از descriptor میان fact و bridge قرار می‌گیرد (pp. 346–347).
+معمولاً نمی‌شود گفت هر تشخیص چه سهمی از صورت‌حساب دارد. گزارش impact کل مبلغ را به هر تشخیص مرتبط نسبت می‌دهد و می‌پذیرد که جمعش بیش از واقعیت می‌شود؛ وزن ساختگی بهتر از این نیست. اگر ابزار شما رابطه‌ی PK و FK را سخت می‌گیرد، یک dimension گروه تشخیص که هیچ توضیحی ندارد میان fact و bridge بگذارید (pp. 346–347).
 
-گروه‌های تکرارشونده باید در ETL lookup و reuse شوند، نه یک group تازه برای هر encounter. اگر diagnosis group در طول بستری تغییر کند، begin/end روی bridge تاریخ رابطه را نگه می‌دارد (p. 347).
+گروه‌های تشخیصی که تکرار می‌شوند باید در ETL پیدا و دوباره استفاده شوند؛ برای هر مراجعه یک گروه تازه نسازید. اگر گروه تشخیص در طول بستری عوض می‌شود، تاریخ شروع و پایان روی bridge این تغییر را نگه می‌دارد (p. 347).
 
 #### سوپرتایپ و ساب‌تایپ charge
 
@@ -84,11 +84,11 @@ lang: fa
 
 *Figure 14-5 (p. 348): schema مشترک claim با descriptor اختصاصی hospital stay تخصصی می‌شود.*
 
-در این بخش، Admitting diagnosis برای همه‌ی treatmentهای یک stay یکسان و discharge diagnosis تا ترخیص ناشناخته است. تیم جراحی پیچیده می‌تواند primary responsible physician و group bridge برای بقیه‌ی staff داشته باشد. Charge مشترک در supertype و جزئیات inpatient/outpatient در subtype باقی می‌ماند (pp. 347–348).
+تشخیص زمان پذیرش برای همه‌ی درمان‌های یک بستری یکی است، ولی تشخیص نهایی تا روز ترخیص معلوم نمی‌شود. برای یک جراحی با تیم بزرگ، پزشک مسئول اصلی را مستقیم در fact بگذارید و بقیه‌ی تیم را با یک group bridge وصل کنید. مبلغ‌های مشترک در supertype می‌مانند و جزئیات خاص بستری و سرپایی در subtype خودشان (pp. 347–348).
 
 ### Electronic medical record
 
-در این بخش، EMR عدد و note و تصویر با variability و volume بالا تولید می‌کند. همه‌ی آن‌ها یک نوع fact نیستند و presentation باید بر اساس sparsity و نوع مصرف انتخاب شود (pp. 348–349).
+پرونده‌ی EMR عدد و note و تصویر با variability و volume بالا تولید می‌کند. همه‌ی آن‌ها یک نوع fact نیستند و presentation باید بر اساس sparsity و نوع مصرف انتخاب شود (pp. 348–349).
 
 #### بررسی Measurement type برای fact sparse
 
@@ -96,25 +96,29 @@ lang: fa
 
 *Figure 14-6 (p. 349): grain یک ردیف برای هر measurement در هر event است و نوع اندازه‌گیری معنای amount عمومی را مشخص می‌کند.*
 
-در این بخش، Measurement تازه با ردیف dimension و بدون تغییر schema اضافه می‌شود و فقط observation موجود ردیف دارد. ده نتیجه‌ی یک test به ده ردیف تبدیل می‌شود؛ در lab بسیار sparse قابل‌قبول و در fact متراکم حجم اضافی است (pp. 349–350).
+نوع تازه‌ی measurement با ردیف dimension و بدون تغییر schema اضافه می‌شود و فقط observation موجود ردیف دارد. ده نتیجه‌ی یک test به ده ردیف تبدیل می‌شود؛ در lab بسیار sparse قابل‌قبول و در fact متراکم حجم اضافی است (pp. 349–350).
 
 جمع یا محاسبه‌ی دو observation یک event به واکشی دو ردیف نیاز دارد و SQL داخل ردیف ساده‌تر است. واحد و additivity باید جلوی ترکیب amount ناسازگار را بگیرد؛ cube برای محاسبه‌ی بین measurement type منعطف‌تر است (p. 350).
 
 #### بررسی Comment متن آزاد
 
-در این بخش، Clinical note ابتدا در صورت امکان به ویژگی قابل‌تحلیل parse می‌شود، ولی متن کامل حفظ می‌شود. Text آزاد degenerate نیست و در fact قرار نمی‌گیرد. Comment تکرارشونده به comments dimension و comment تقریباً یکتا به transaction event dimension می‌رود؛ drill به متن پس از فیلتر بسیار انتخابی انجام می‌شود (p. 350).
+یادداشت بالینی ابتدا در صورت امکان به ویژگی قابل‌تحلیل parse می‌شود، ولی متن کامل حفظ می‌شود. Text آزاد degenerate نیست و در fact قرار نمی‌گیرد. Comment تکرارشونده به comments dimension و comment تقریباً یکتا به transaction event dimension می‌رود؛ drill به متن پس از فیلتر بسیار انتخابی انجام می‌شود (p. 350).
 
 #### تصویر
 
-در این بخش، Filename مانند JPEG دسترسی ابزارهای ایجاد و مشاهده و ویرایش را آسان می‌کند، ولی file store باید با fact هماهنگ بماند. BLOB در database تصویر را در همان مرز نگهداری می‌کند، با هزینه‌ی ذخیره و دسترسی متفاوت. انتخاب باید به چرخه‌ی عمر و مصرف تصویر بستگی داشته باشد (pp. 350–351).
+نام فایل مانند JPEG دسترسی ابزارهای ایجاد و مشاهده و ویرایش را آسان می‌کند، ولی file store باید با fact هماهنگ بماند. BLOB در database تصویر را در همان مرز نگهداری می‌کند، با هزینه‌ی ذخیره و دسترسی متفاوت. انتخاب باید به چرخه‌ی عمر و مصرف تصویر بستگی داشته باشد (pp. 350–351).
 
 ### بررسی Utilization موجودی facility و equipment
 
-در این بخش، Bed می‌تواند snapshot در midnight یا shift start با patient و physician و nurse داشته باشد. Transaction جدا هر fill/vacate را ثبت می‌کند و operating room وضعیت pre/post-operation و downtime و duration دارد. اگر تغییر کم‌فرکانس باشد، timespan fact با effective/expiration وضعیت طولانی bed را بدون snapshot متراکم نشان می‌دهد (p. 351).
+برای تخت بیمارستان سه نوع fact ممکن است (p. 351):
+
+- **گرفتن snapshot:** وضعیت هر تخت در نیمه‌شب یا آغاز شیفت، با بیمار و پزشک و پرستار.
+- **ثبت transaction:** هر پر شدن و خالی شدن یک ردیف است؛ برای اتاق عمل، زمان پیش و پس از جراحی، زمان بیکاری و مدت هم معنا دارد.
+- **ثبت timespan:** اگر وضعیت کم عوض می‌شود، یک ردیف با تاریخ شروع و پایان کافی است و snapshot پرحجم لازم نیست.
 
 ### تغییر retroactive
 
-در این بخش، Procedure چند هفته دیر و patient profile با effective چند ماه قبل، late arriving fact و dimension می‌سازد. هرچه delay بیشتر، کلید contemporary و reconciliation دشوارتر است. در healthcare این حالت ممکن است مسیر غالب باشد و باید در طراحی ETL اصلی حساب شود؛ فصل ۱۹ تکنیک‌ها را ادامه می‌دهد (pp. 351–352).
+یک procedure چند هفته دیر و patient profile با effective چند ماه قبل، late arriving fact و dimension می‌سازد. هرچه delay بیشتر، کلید contemporary و reconciliation دشوارتر است. در healthcare این حالت ممکن است مسیر غالب باشد و باید در طراحی ETL اصلی حساب شود؛ فصل ۱۹ تکنیک‌ها را ادامه می‌دهد (pp. 351–352).
 
 ## بده‌بستان‌ها در یک نگاه
 
@@ -147,14 +151,14 @@ lang: fa
 
 *پرسش‌ها و پاسخ‌ها مال vault است و از روی یادداشت‌های بالا نوشته شده؛ پاسخ‌ها به صفحه‌های کتاب ارجاع می‌دهند.*
 
-1. پرسش: **Grain claim accumulating snapshot چیست؟**
+1. **سطح grain در claim accumulating snapshot چیست؟**
 
    *Answer:* یک ردیف برای هر line روی medical claim، از ایجاد تا وضعیت فعلی، با تاریخ و مبلغ و lag انباشته روی همان ردیف (p. 343).
 
 2. **چرا هشت تاریخ claim به یک alias date وصل نمی‌شوند؟**
-   - [ ] چون هشت جدول فیزیکی date لازم است
-   - [x] چون هر FK نقش مستقل دارد و view با نام متمایز معنای آن را روشن می‌کند
-   - [ ] چون فقط treatment date واقعی است
+   - [ ] چون هر نقش تقویم مالی جدا و جدول فیزیکی جدا می‌خواهد
+   - [x] چون هر FK نقش خودش را دارد و نام ستون‌ها باید جدا باشد
+   - [ ] چون فقط treatment date تاریخ واقعی claim است و بقیه مشتق‌اند
 
    *Answer:* هشت view روی یک date فیزیکی، semantic independence و نام قابل‌فهم در BI می‌سازند (p. 345).
 
@@ -162,14 +166,18 @@ lang: fa
 
    *Answer:* تعداد diagnosis باز است و نقش ثابت ندارد؛ slot ثابت محدود و کوئری فیلتر را بین ستون‌ها پیچیده می‌کند، اما bridge همه‌ی عضوها را در grain ثابت نگه می‌دارد (pp. 345–346).
 
-4. پرسش: **Measurement type چه زمانی مناسب است؟**
+4. **جدول measurement type چه زمانی مناسب است؟**
 
    *Answer:* برای measurement بسیار sparse و ناهمگن با unit در dimension؛ با متراکم‌شدن measureها، ستون ثابت به‌سبب حجم و محاسبه‌ی بین ردیفی بهتر است (pp. 349–350).
 
-5. پرسش: **Comment بالینی چگونه ذخیره می‌شود؟**
+5. **یادداشت بالینی چگونه ذخیره می‌شود؟**
 
    *Answer:* در comments dimension برای cardinality پایین یا transaction event dimension برای متن تقریباً یکتا؛ متن آزاد داخل fact و تحت نام degenerate قرار نمی‌گیرد (p. 350).
 
 6. **چرا late arriving data در سلامت طراحی اصلی می‌خواهد؟**
 
    *Answer:* رویداد و backdated profile ممکن است هفته‌ها یا ماه‌ها دیر برسد و الگوی رایج باشد؛ کلید معتبر زمان رویداد و reconciliation باید در ETL پشتیبانی شود (pp. 351–352).
+
+7. **هر claim تا ده تشخیص می‌تواند داشته باشد و طراح ده ستون `diagnosis_1` تا `diagnosis_10` گذاشته است. تحلیلگر «همه‌ی claimهای دیابت» را می‌خواهد. مشکل و جایگزین؟**
+
+   *Answer:* باید در ده ستون جست‌وجو کند و جایگاه هر ستون معنایی ندارد. یک group key و bridge بگذارید (pp. 345–347). هزینه بر حسب تشخیص با این bridge معمولاً بیش‌شماری دارد و باید در گزارش گفته شود (pp. 346–347).

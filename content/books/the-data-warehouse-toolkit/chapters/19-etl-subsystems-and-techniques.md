@@ -17,12 +17,12 @@ lang: fa
 
 ## نکته‌های کلیدی
 
-- **یادآوری:** **Requirement پیش از ساختار ETL می‌آید**: business و compliance و quality و security و integration و latency و archive و BI interface و skill و license هر یک می‌توانند show-stopper باشند (pp. 444–449).
-- **یادآوری:** **Extract فقط خواندن source نیست**: profiling برای go/no go، CDC برای همه‌ی insert و edit و delete و extract برای انتقال قابل‌تکرار و امن لازم است (pp. 450–455).
-- **یادآوری:** **Quality screen تشخیص و اقدام دارد**: column و structure و business rule خطا را می‌یابند و halt یا suspend یا tag را انتخاب می‌کنند؛ error event schema همه را ثبت می‌کند (pp. 456–460).
-- **یادآوری:** **Delivery قراردادهای مدل را اجرا می‌کند**: SCD و surrogate key و hierarchy و bridge و late arriving data و aggregate و OLAP و propagation زیرسیستم مستقل دارند (pp. 463–482).
-- **یادآوری:** **Dimension پیش از fact به‌روز می‌شود**: natural key ورودی با key معتبر در زمان رویداد جایگزین می‌شود تا referential integrity حفظ شود (pp. 475–477).
-- **یادآوری:** **Production ETL باید قابل‌اتکا و قابل‌بازیابی باشد**: scheduler و backup و restart و version control و monitoring و security و compliance و metadata شرط reliability و availability و manageability‌اند (pp. 483–496).
+- **نیازها پیش از ساختار ETL می‌آیند**: business و compliance و quality و security و integration و latency و archive و BI interface و skill و license هر یک می‌توانند show-stopper باشند (pp. 444–449).
+- **مرحله‌ی extract فقط خواندن source نیست**: profiling برای go/no go، CDC برای همه‌ی insert و edit و delete و extract برای انتقال قابل‌تکرار و امن لازم است (pp. 450–455).
+- **هر quality screen هم تشخیص دارد و هم اقدام**: column و structure و business rule خطا را می‌یابند و halt یا suspend یا tag را انتخاب می‌کنند؛ error event schema همه را ثبت می‌کند (pp. 456–460).
+- **مرحله‌ی delivery قراردادهای مدل را اجرا می‌کند**: SCD و surrogate key و hierarchy و bridge و late arriving data و aggregate و OLAP و propagation زیرسیستم مستقل دارند (pp. 463–482).
+- **جدول dimension پیش از fact به‌روز می‌شود**: natural key ورودی با key معتبر در زمان رویداد جایگزین می‌شود تا referential integrity حفظ شود (pp. 475–477).
+- **سیستم ETL در production باید قابل‌اتکا و قابل‌بازیابی باشد**: scheduler و backup و restart و version control و monitoring و security و compliance و metadata شرط reliability و availability و manageability‌اند (pp. 483–496).
 
 ## فهرست بخش‌ها
 
@@ -83,7 +83,7 @@ lang: fa
 
 ## یادداشت‌ها
 
-در این بخش، ETL سهم نامتناسبی از زمان DW/BI را می‌گیرد، چون requirement و source و budget و window و skill هم‌زمان فشار می‌آورند. پاسخ «بستگی دارد» نباید به spaghetti از table و script و trigger و schedule تبدیل شود. ۳۴ subsystem فهرست مشترک برای طراحی ساختاریافته‌اند، نه دستور خرید ۳۴ محصول (pp. 443–444).
+مرحله‌ی ETL سهم نامتناسبی از زمان DW/BI را می‌گیرد، چون requirement و source و budget و window و skill هم‌زمان فشار می‌آورند. پاسخ «بستگی دارد» نباید به spaghetti از table و script و trigger و schedule تبدیل شود. ۳۴ subsystem فهرست مشترک برای طراحی ساختاریافته‌اند، نه دستور خرید ۳۴ محصول (pp. 443–444).
 
 ### جمع‌آوری requirementها
 
@@ -91,43 +91,43 @@ lang: fa
 
 #### نیاز business
 
-در این بخش، KPI هدف و drill-down و drill-across لازم برای فهم چرایی تغییر فهرست می‌شود. Business need منبع و transformation را هدایت می‌کند؛ ETL بدون این فهرست فقط داده جابه‌جا می‌کند (p. 444).
+متریک هدف و drill-down و drill-across لازم برای فهم چرایی تغییر فهرست می‌شود. Business need منبع و transformation را هدایت می‌کند؛ ETL بدون این فهرست فقط داده جابه‌جا می‌کند (p. 444).
 
 #### Compliance
 
-داده و report مشمول محدودیت و input و transformation لازم برای chain of custody مشخص می‌شود. Copy آنلاین و آفلاین، archive و usable lifetime و اثبات صحت و کامل‌بودن و عدم دست‌کاری با legal یا compliance officer و BI team تعیین می‌شود (p. 445).
+مشخص کنید کدام داده و گزارش مشمول مقررات است و برای chain of custody چه ورودی و تبدیلی را باید نگه دارید. نسخه‌ی آنلاین و آفلاین، مدت نگهداری، و راه اثبات این‌که داده درست و کامل است و دست‌کاری نشده را با واحد حقوقی یا مسئول compliance و تیم BI تعیین کنید (p. 445).
 
 #### کیفیت داده
 
-در این بخش، Element با کیفیت غیرقابل‌قبول و توافق اصلاح در source فهرست می‌شود. یافته‌ی profiling که باید مداوم monitor و flag شود نیز مشخص می‌گردد؛ کیفیت به‌سبب توزیع source و نیاز integration و compliance مسئله‌ی مدیریتی است (p. 445).
+داده‌ی با کیفیت غیرقابل‌قبول و توافق اصلاح در source فهرست می‌شود. یافته‌ی profiling که باید مداوم monitor و flag شود نیز مشخص می‌گردد؛ کیفیت به‌سبب توزیع source و نیاز integration و compliance مسئله‌ی مدیریتی است (p. 445).
 
 #### Security
 
-در این بخش، Warehouse انتشار گسترده و security نیاز need-to-know دارد. داده‌ی حساس و privacy با مدیریت ارشد و security manager روشن می‌شود. Backup media همان‌قدر مهم است که online password؛ برداشتن media می‌تواند همان نفوذ را کامل کند (p. 446).
+این‌جا دو هدف روبه‌روی هم‌اند: warehouse می‌خواهد داده را به همه برساند و امنیت می‌خواهد هر کس فقط به اندازه‌ی نیازش ببیند. با مدیریت ارشد و مسئول امنیت روشن کنید کدام داده حساس یا خصوصی است. رسانه‌ی backup به اندازه‌ی رمز عبور آنلاین مهم است؛ برداشتن آن خودش یک نفوذ کامل است (p. 446).
 
 #### یکپارچه‌سازی داده
 
-در این بخش، Conformed dimension attribute و domain مشترک برای drill across و conformed fact تعریف مشترک KPI برای difference و ratio می‌سازد. Bus matrix اولویت integration و تعهد executive و ETL owner هر process را نشان می‌دهد؛ MDM نیز لزوماً همه‌ی operational system را پوشش نمی‌دهد (pp. 446–447).
+یک conformed dimension ویژگی و مقدار مشترک برای drill across می‌دهد، و conformed fact تعریف مشترک KPI تا تفاضل و نسبت‌ها معنا داشته باشند. ماتریس bus نشان می‌دهد یکپارچگی از کجا شروع شود، مدیران به چه چیزی متعهد شده‌اند و مسئول ETL هر فرایند کیست. MDM هم لزوماً همه‌ی سیستم‌های operational را نمی‌پوشاند (pp. 446–447).
 
 #### Data latency
 
-در این بخش، Latency سرعت رسیدن source به user است و architecture را تعیین می‌کند. Batch با الگوریتم و parallelism سریع‌تر می‌شود، ولی نیاز بسیار فوری تغییر پارادایم به microbatch یا streaming است و تقریباً همه‌ی pipeline را بازپیاده‌سازی می‌کند. Demand روزانه تا آنی و trade-off کیفیت باید صریح باشد (p. 447).
+مقدار latency سرعت رسیدن source به user است و architecture را تعیین می‌کند. Batch با الگوریتم و parallelism سریع‌تر می‌شود، ولی نیاز بسیار فوری تغییر پارادایم به microbatch یا streaming است و تقریباً همه‌ی pipeline را بازپیاده‌سازی می‌کند. Demand روزانه تا آنی و trade-off کیفیت باید صریح باشد (p. 447).
 
 #### بررسی Archive و lineage
 
-کتاب staging پس از extract و clean/conform و deliver را پیشنهاد می‌کند. Staged data مگر با تصمیم آگاهانه archive می‌شود، چون بازیابی از media معمولاً ساده‌تر از بازسازی extract و algorithm قدیمی است. Origin و processing step و retention و constraint همراه archive ثبت می‌شود (pp. 447–448).
+کتاب می‌گوید پس از هر مرحله داده را در staging بنویسید: پس از extract، پس از پاک‌سازی و conform، و پس از تحویل. این داده را هم archive کنید، مگر آگاهانه تصمیم بگیرید لازم نیست؛ برگرداندن از رسانه معمولاً ساده‌تر از اجرای دوباره‌ی extract و منطق قدیمی است. کنار هر archive مبدأ، گام‌های پردازش، مدت نگهداری و محدودیت‌ها را بنویسید (pp. 447–448).
 
 #### بررسی Interface تحویل BI
 
-در این بخش، ETL و modeler مسئول content و structure ساده و سریع برای BI هستند؛ تحویل normalized physical model و ترک کار خطاست. Fact و dimension exposed و cube و structure خاص و index و aggregate توافق‌شده فهرست می‌شود (p. 448).
+تیم ETL و مدل‌ساز با هم مسئول‌اند که محتوا و ساختار برای BI ساده و سریع باشد. تحویل دادن یک مدل فیزیکی normalized و رفتن، خطاست. فهرست کنید چه fact و dimensionی در دسترس است و سر کدام cube، ساختار خاص، index و aggregate توافق شده است (p. 448).
 
 #### مهارت موجود
 
-طراحی به OS و ETL tool و script و language و SQL و DBMS و OLAP skill واقعی تیم وابسته است. Hand code در برابر package علاوه بر license، تبعات بلندمدت پشتیبانی دارد و نباید بر توانایی نامأنوس تیم سوار شود (pp. 448–449).
+طراحی به مهارتی که تیم واقعاً دارد وابسته است: سیستم‌عامل، ابزار ETL، زبان اسکریپت، SQL، DBMS و OLAP. انتخاب میان کد دستی و ابزار آماده فقط بحث license نیست؛ پشتیبانی بلندمدت هم دارد. معماری را روی مهارتی که تیم نمی‌شناسد نسازید (pp. 448–449).
 
 #### Legacy license
 
-در این بخش، License موجود ممکن است مزیت محیطی یا محدودیت غلط باشد. باید روشن شود استفاده exclusive الزام است یا توصیه؛ چالش آن با مدیریت نیازمند مورد مستند و پذیرش تصمیم نهایی است (p. 449).
+داشتن license موجود ممکن است مزیت محیطی یا محدودیت غلط باشد. باید روشن شود استفاده exclusive الزام است یا توصیه؛ چالش آن با مدیریت نیازمند مورد مستند و پذیرش تصمیم نهایی است (p. 449).
 
 ### سی و چهار زیرسیستم ETL
 
@@ -139,11 +139,11 @@ lang: fa
 
 #### زیرسیستم ۱: data profiling
 
-در این بخش، Profiling محتوا و consistency و structure را با تحلیل واقعی توصیف می‌کند. نقش strategic آن go/no go زودهنگام source و نقش tactical آن کشف مشکل پیش از design و تعیین ماشین‌آلات cleaning است. Source مناسب production ممکن است field غیرضروری برای عملیات را ناقص نگه دارد؛ profiling زودهنگام انتظار sponsor و schedule را واقعی می‌کند (pp. 450–451).
+کار profiling با کوئری واقعی نشان می‌دهد داده چه محتوا و ساختاری دارد و چقدر یکدست است. دو فایده دارد: زود می‌گوید این منبع اصلاً به درد می‌خورد یا نه، و پیش از طراحی نشان می‌دهد چه پاک‌سازی‌ای لازم است. منبعی که برای کار روزانه خوب است شاید فیلدهایی را که خودش لازم ندارد ناقص نگه دارد. هرچه زودتر این را بفهمید، انتظار sponsor و برنامه‌ی زمانی واقعی‌تر می‌شود (pp. 450–451).
 
 #### زیرسیستم ۲: change data capture
 
-در این بخش، CDC فقط تغییر از load قبلی را جدا می‌کند و باید insertion و edit و deletion و مسیر nonstandard و reason code و metadata را پوشش دهد. انجام آن پیش از bulk transfer ترجیح دارد (pp. 451–452).
+سازوکار CDC فقط چیزهایی را جدا می‌کند که از load قبل عوض شده‌اند. باید درج، ویرایش و حذف را بگیرد، تغییرهایی را که از راه غیرمعمول آمده‌اند هم ببیند، و دلیل تغییر و metadata آن را نگه دارد. بهتر است این کار پیش از انتقال حجیم داده انجام شود (pp. 451–452).
 
 | روش | سود | محدودیت کتاب |
 |---|---|---|
@@ -155,9 +155,12 @@ lang: fa
 
 #### زیرسیستم ۳: extract system
 
-در این بخش، Source می‌تواند mainframe و relational و file و XML و web log و ERP باشد و تبدیل encoding و record type و زبان خاص بخواهد. File و stream دو روش اصلی‌اند. File restart و rerun بدون فشار source و compression/encryption و count verification را آسان‌تر می‌کند؛ stream جریان یکپارچه‌تر است (pp. 453–454).
+منبع می‌تواند mainframe، دیتابیس relational، فایل، XML، web log یا ERP باشد و تبدیل encoding و نوع رکورد و زبان خاص بخواهد. دو روش اصلی هست (pp. 453–454):
 
-در این بخش، XML self-describing است، ولی برای انتقال بزرگ و مکرر payload ممکن است کمتر از ۱۰٪ فایل باشد. Compression پیش از encryption انجام می‌شود چون فایل encrypted خوب فشرده نمی‌شود. داده‌ی بزرگ نیمه‌ساخت‌یافته می‌تواند با MapReduce/Hadoop به fact قابل‌load تبدیل شود، نه blob بی‌تفسیر (pp. 454–455).
+- **انتقال با فایل:** اجرای دوباره را بدون فشار به منبع ممکن می‌کند و فشرده‌سازی و رمزنگاری و شمردن ردیف‌ها آسان‌تر است.
+- **انتقال با stream:** جریان یکپارچه‌تری دارد.
+
+قالب XML self-describing است، ولی برای انتقال بزرگ و مکرر payload ممکن است کمتر از ۱۰٪ فایل باشد. Compression پیش از encryption انجام می‌شود چون فایل encrypted خوب فشرده نمی‌شود. داده‌ی بزرگ نیمه‌ساخت‌یافته می‌تواند با MapReduce/Hadoop به fact قابل‌load تبدیل شود، نه blob بی‌تفسیر (pp. 454–455).
 
 ### بررسی Cleaning و conforming داده
 
@@ -165,13 +168,13 @@ lang: fa
 
 #### بهبود فرهنگ و فرایند کیفیت داده
 
-در این بخش، Constraint فرم ورودی به‌تنهایی ممکن است کاربر را به ساختن مقدار ظاهراً معتبر وادارد. کتاب مسئله‌ی کوچک کیفیت را نشانه‌ی process شکسته می‌داند: باید commitment مدیریتی، reengineering، بهبود data entry و integration، آگاهی سرتاسری، همکاری و سنجش مستمر کنار هم باشند (pp. 455–456).
+محدودیت فرم ورودی به‌تنهایی ممکن است کاربر را به ساختن مقدار ظاهراً معتبر وادارد. کتاب مسئله‌ی کوچک کیفیت را نشانه‌ی process شکسته می‌داند: باید commitment مدیریتی، reengineering، بهبود data entry و integration، آگاهی سرتاسری، همکاری و سنجش مستمر کنار هم باشند (pp. 455–456).
 
 #### زیرسیستم ۴: data cleansing
 
-در این بخش، Cleansing باید تصحیح و حفظ تصویر واقعی source را متوازن و diagnosis زودهنگام و requirement بهبود source و معیار کیفیت در زمان و confidence روی خروجی بسازد. Profiling نقطه‌ی شروع حداقلی است (pp. 456–457).
+پاک‌سازی باید تصحیح و حفظ تصویر واقعی source را متوازن و diagnosis زودهنگام و requirement بهبود source و معیار کیفیت در زمان و confidence روی خروجی بسازد. Profiling نقطه‌ی شروع حداقلی است (pp. 456–457).
 
-در این بخش، Quality screen مانند filter تشخیصی است. Column screen null و range و format، structure screen hierarchy و PK/FK و address و business rule screen قاعده‌ی زمانی یا aggregate threshold را آزمایش می‌کند. در failure، error event ثبت و halt یا suspension یا tag انتخاب می‌شود. Tag و عبور داده در بسیاری موارد بهتر است؛ suspension ردیف را نامعلوم و database ناقص نگه می‌دارد (pp. 457–458).
+هر quality screen مثل یک فیلتر تشخیصی است. سه نوع دارد: column screen که null و بازه و قالب را می‌آزماید، structure screen که سلسله‌مراتب و رابطه‌ی PK و FK و نشانی را می‌سنجد، و business rule screen که قاعده‌ی زمانی یا آستانه‌ی جمع را بررسی می‌کند. هر شکست یک error event می‌سازد و بعد سه راه دارید: کار را نگه دارید، ردیف را کنار بگذارید، یا آن را برچسب بزنید و عبور دهید. راه سوم بیشتر وقت‌ها بهتر است، چون ردیف کنارگذاشته‌شده سرنوشتش معلوم نیست و دیتابیس ناقص می‌ماند (pp. 457–458).
 
 #### زیرسیستم ۵: error event schema
 
@@ -179,23 +182,23 @@ lang: fa
 
 *Figure 19-1 (p. 459): grain fact اصلی هر خطای ایجادشده توسط quality screen است و detail هر field مشارکت‌کننده را نگه می‌دارد.*
 
-در این بخش، Date و batch و screen و timestamp و severity در fact اصلی‌اند. Screen criterion و module و exception action را توصیف می‌کند. Detail با error event key چند field و record و condition را به یک خطای پیچیده وصل می‌کند؛ هر screen مسئول populate در لحظه‌ی خطا است (pp. 458–460).
+جدول اصلی خطا کلید تاریخ و batch و screen را همراه timestamp و شدت خطا دارد. خود screen توصیف می‌کند چه معیاری آزموده شده، در کدام بخش، و هنگام خطا چه کار می‌شود. جدول جزئیات با کلید همان رویداد، چند فیلد و رکورد و شرط را به یک خطای پیچیده وصل می‌کند. هر screen خودش باید همان لحظه‌ی خطا این جدول‌ها را پر کند (pp. 458–460).
 
 #### زیرسیستم ۶: audit dimension assembler
 
-در این بخش، Audit dimension metadata لحظه‌ی ساخت fact را به داده تبدیل می‌کند: quality rating و flag و ETL version و allocation version. Run کاملاً سالم یک ردیف audit برای همه‌ی factهای همان batch و خطای گروهی دیگر ردیف متمایز می‌سازد (p. 460).
+جدول audit شرایط ساخت هر ردیف fact را به داده تبدیل می‌کند: نمره‌ی کیفیت، flagها، نسخه‌ی ETL و نسخه‌ی قاعده‌ی تخصیص. اگر اجرا بی‌خطا باشد، همه‌ی ردیف‌های آن batch به یک ردیف audit وصل می‌شوند. اگر گروهی از ردیف‌ها خطا داشته باشند، ردیف audit جدا می‌گیرند (p. 460).
 
 #### زیرسیستم ۷: deduplication
 
-در این بخش، Match ممکن است با key قطعی یا شباهت fuzzy نام و address باشد. Survivorship با business rule بهترین column از sourceهای matched را در یک conformed row نگه می‌دارد. Back reference یا natural key هر source مشارکت‌کننده باید باقی بماند تا ردیف یکپارچه قابل‌ردیابی باشد (pp. 460–461).
+تطبیق رکوردها گاهی با یک کلید قطعی ممکن است و گاهی با شباهت تقریبی نام و نشانی. بعد قاعده‌ی survivorship از میان منبع‌های تطبیق‌خورده بهترین مقدار هر ستون را برمی‌دارد و یک ردیف conformed می‌سازد. کلید طبیعی همه‌ی منبع‌ها را نگه دارید تا بتوانید رد این ردیف را بگیرید (pp. 460–461).
 
 #### زیرسیستم ۸: conforming
 
-در این بخش، Conforming domain و content ستون‌های dimension مشابه را هم‌راستا و ساختار را استاندارد و deduplicated می‌کند. حتی یک attribute مشترک با نام و محتوای یکسان، مانند Customer Category، شروع integration و drill across است و می‌توان به‌تدریج city و state و country را افزود (pp. 461–463).
+مرحله‌ی conforming، مقدار و محتوای ستون‌های مشابه را یکی می‌کند، ساختار را استاندارد می‌کند و تکراری‌ها را برمی‌دارد. لازم نیست همه‌چیز یک‌جا یکی شود: حتی یک ویژگی مشترک با نام و محتوای یکسان، مثل Customer Category، drill across را ممکن می‌کند و بعد می‌توانید شهر و استان و کشور را اضافه کنید (pp. 461–463).
 
 ### بررسی Delivery و آماده‌سازی برای presentation
 
-در این بخش، Delivery خروجی clean و conformed را به dimension و fact نهایی تبدیل می‌کند. Dimension کوچک‌تر اما entry point تمام measurement است؛ surrogate assignment و decode و flatten در این ناحیه انجام می‌شود (p. 463).
+مرحله‌ی delivery، داده‌ی پاک و conformed را به dimension و fact نهایی تبدیل می‌کند. dimension کوچک‌تر است، ولی کاربر از همان‌جا به همه‌ی اندازه‌ها می‌رسد. دادن surrogate، تبدیل کد به متن و تخت کردن سلسله‌مراتب در همین مرحله انجام می‌شود (p. 463).
 
 #### زیرسیستم ۹: SCD manager
 
@@ -203,29 +206,39 @@ lang: fa
 
 *Figure 19-4 (p. 464): مقایسه‌ی CRC و cross reference، insert و ignore و update و surrogate key map را هدایت می‌کند.*
 
-در این بخش، Type 1 مقدار را overwrite و برای correction در تمام نسخه‌های type 2 همان entity اعمال می‌کند؛ staging و aggregate متأثر نیز باید به‌روز شوند. Type 2 ردیف با surrogate تازه و start/end و current flag می‌سازد و map جاری را به‌روز می‌کند. Type 3 مقدار قبلی را در attribute تازه و مقدار جدید را در ستون اصلی می‌گذارد و مانند type 1 aggregate متأثر را باطل می‌کند (pp. 464–467).
+نوع ۱ مقدار را overwrite و برای correction در تمام نسخه‌های type 2 همان entity اعمال می‌کند؛ staging و aggregate متأثر نیز باید به‌روز شوند. Type 2 ردیف با surrogate تازه و start/end و current flag می‌سازد و map جاری را به‌روز می‌کند. Type 3 مقدار قبلی را در attribute تازه و مقدار جدید را در ستون اصلی می‌گذارد و مانند type 1 aggregate متأثر را باطل می‌کند (pp. 464–467).
 
-در این بخش، Type 4 mini-dimension مستقل با key در fact دارد. Type 5 علاوه بر آن، type 1 outrigger به mini-dimension جاری در base dimension می‌گذارد. Type 6 در ردیف type 2، attribute جاری type 1 را در کنار مقدار تاریخی نگه می‌دارد. Type 7 در fact علاوه بر surrogate key تاریخی، durable key ثابت دارد تا join به current row نمای type 1 بدهد (pp. 467–469).
+چهار نوع بعدی این‌طور فرق دارند (pp. 467–469):
+
+- **نوع ۴:** یک mini-dimension مستقل که کلیدش در fact است.
+- **نوع ۵:** همان نوع ۴، به‌علاوه‌ی یک outrigger نوع ۱ در dimension پایه که به mini-dimension جاری اشاره می‌کند.
+- **نوع ۶:** ردیف نوع ۲ که مقدار جاری را هم به‌شکل نوع ۱ کنار مقدار تاریخی دارد.
+- **نوع ۷:** علاوه بر surrogate تاریخی، کلید durable هم در fact هست؛ وصل کردن آن به ردیف جاری نمای نوع ۱ را می‌دهد.
 
 #### زیرسیستم ۱۰: surrogate key generator
 
-در این بخش، Generator برای هر dimension key بی‌معنا و مستقل از database instance و مناسب distributed client می‌سازد. Sequence مستقیم یا ETL generator از trigger پرکاربرد بهتر است؛ الحاق operational key و timestamp مقیاس‌پذیر و مطمئن نیست (pp. 469–470).
+سازنده‌ی surrogate برای هر dimension کلیدی می‌سازد که معنا ندارد، به یک نمونه‌ی دیتابیس وابسته نیست و با چند کلاینت هم‌زمان کار می‌کند. گرفتن شماره از sequence یا از خود ابزار ETL بهتر از trigger دیتابیس است که می‌تواند گلوگاه سرعت شود. چسباندن کلید operational به timestamp نه مقیاس می‌گیرد و نه قابل‌اعتماد است (pp. 469–470).
 
 #### زیرسیستم ۱۱: hierarchy manager
 
-چند hierarchy می‌توانند به‌صورت attribute در dimension flat کنار هم باشند، مشروط بر single-valued بودن در grain key. Fixed depth با ستون و ragged عمیق با bridge سازمان مدیریت می‌شود. Normalized staging برای maintenance مجاز است، ولی presentation snowflake توصیه نمی‌شود (p. 470).
+چند سلسله‌مراتب می‌توانند کنار هم ستون‌های یک dimension تخت باشند، به شرطی که هرکدام در سطح grain فقط یک مقدار داشته باشند. سلسله‌مراتب با عمق ثابت در ستون می‌نشیند و سلسله‌مراتب ragged عمیق، مثل سازمان، در bridge. نگه داشتن نسخه‌ی normalized در staging برای راحتی نگهداری اشکالی ندارد، ولی snowflake در presentation توصیه نمی‌شود (p. 470).
 
 #### زیرسیستم ۱۲: special dimensions manager
 
-در این بخش، Date/time بدون source متعارف و با calendar مالی یا فرهنگی، junk با ترکیب از پیش یا on-the-fly، mini-dimension از input dimension و shrunken conformed dimension از base ساخته می‌شوند. Shrunken key مستقل می‌خواهد تا بازنشسته‌شدن key نمونه‌ی base مشکل نسازد (pp. 470–472).
+چند dimension خاص منبع معمولی ندارند (pp. 470–472):
 
-در این بخش، Small static lookup را ETL می‌سازد. User-maintained dimension باید مالک business و interface maintenance داشته باشد؛ label یکتا مانند Not Yet Assigned 157 از تجمع ردیف‌های تخصیص‌نیافته در report جلوگیری و مسیر اصلاح را روشن می‌کند (pp. 472–473).
+- **جدول تاریخ:** با تقویم مالی یا فرهنگی ساخته می‌شود.
+- **جدول junk:** همه‌ی ترکیب‌ها را از پیش می‌سازید یا هر ترکیب را وقتی دیده شد اضافه می‌کنید.
+- **جدول mini-dimension:** از دل dimension ورودی بیرون می‌آید.
+- **جدول shrunken conformed:** از dimension پایه ساخته می‌شود، ولی کلید مستقل می‌خواهد تا بازنشسته شدن کلید یک ردیف پایه مشکل نسازد.
+
+جدول‌های lookup کوچک و ثابت را خود ETL می‌سازد. dimensionی که کاربر نگه می‌دارد باید در کسب‌وکار مالک داشته باشد و یک رابط برای ویرایش. به هر ردیف تخصیص‌نیافته یک برچسب یکتا بدهید، مثل Not Yet Assigned 157؛ آن‌وقت این ردیف‌ها در گزارش روی هم جمع نمی‌شوند و معلوم است کدام را باید اصلاح کرد (pp. 472–473).
 
 #### زیرسیستم ۱۳: fact table builder
 
-در این بخش، Transaction loader رویداد لحظه‌ای و measure همان لحظه را با bulk insert و partition و audit/restart key می‌سازد. Periodic snapshot مقدار period منظم را load می‌کند و hot rolling snapshot ماه جاری را با balance روز قبل به‌روز می‌کند، اگر قاعده‌ی period-end در دسترس باشد (pp. 473–474).
+کار loader نوع transaction این است که هر رویداد و اندازه‌ی همان لحظه را با bulk insert، partition و کلید audit یا restart بنویسد. loader نوع periodic مقدار هر دوره‌ی منظم را می‌نویسد. نوع hot rolling آن ماه جاری را هر روز با مانده‌ی روز قبل به‌روز می‌کند، اگر قاعده‌ی پایان دوره را داشته باشید (pp. 473–474).
 
-در این بخش، Accumulating snapshot وضعیت جاری process با آغاز و پایان مشخص را با date milestone و update مکرر می‌سازد. Transaction جزئیات و periodic تاریخ مقطعی را مکمل آن می‌کند؛ loop و deviation زیاد استفاده از accumulating را دشوار می‌سازد (p. 475).
+جدول accumulating snapshot وضعیت فعلی فرایندی را نشان می‌دهد که آغاز و پایان روشنی دارد؛ با رسیدن هر milestone ردیفش به‌روز می‌شود. fact نوع transaction جزئیات و نوع periodic وضعیت‌های گذشته را کنارش می‌گذارد. اگر فرایند زیاد دور می‌زند یا از مسیر بیرون می‌رود، این نوع جدول مناسب نیست (p. 475).
 
 #### زیرسیستم ۱۴: surrogate key pipeline
 
@@ -233,35 +246,39 @@ lang: fa
 
 *Figure 19-11 (p. 476): referential integrity failure و key collision قبل و هنگام load به فرایند مسئول بازگردانده می‌شوند.*
 
-در این بخش، Dimension پیش از fact به‌روز می‌شود و natural key با key درست در historical context جایگزین می‌شود. برای history یا late fact، transaction date باید میان effective start/end ردیف dimension باشد، نه اینکه key جاری همه‌ی گذشته را ببلعد. Failure بدون match نباید sale را در inner join بی‌صدا حذف کند (pp. 475–477).
+هر dimension پیش از fact به‌روز می‌شود، و بعد natural key با surrogate درست همان زمان عوض می‌شود. برای داده‌ی تاریخی یا fact دیررسیده، تاریخ تراکنش باید میان شروع و پایان اثر ردیف dimension باشد؛ وگرنه همه‌ی گذشته به نسخه‌ی جاری می‌چسبد. اگر ردیفی پیدا نشد، نگذارید inner join آن فروش را بی‌صدا حذف کند (pp. 475–477).
 
 #### زیرسیستم ۱۵: multivalued dimension bridge builder
 
-در این بخش، ETL مجموعه‌ی مشاهده‌شده را به group منحصربه‌فرد یا group قابل‌بازاستفاده تبدیل می‌کند؛ انتخاب ساده و universal نیست. اگر member دارای type 2 باشد bridge نیز time-varying می‌شود. Weighting factor در صورت مبنای منطقی allocation می‌سازد وگرنه نباید ساختگی باشد (pp. 477–478).
+مرحله‌ی ETL، مجموعه‌ی مشاهده‌شده را به group منحصربه‌فرد یا group قابل‌بازاستفاده تبدیل می‌کند؛ انتخاب ساده و universal نیست. اگر member دارای type 2 باشد bridge نیز time-varying می‌شود. Weighting factor در صورت مبنای منطقی allocation می‌سازد وگرنه نباید ساختگی باشد (pp. 477–478).
 
 #### زیرسیستم ۱۶: late arriving data handler
 
-در این بخش، Late fact نیاز به key تاریخی و احتمالاً اصلاح balance بعدی و اطلاع compliance دارد. Late dimension نوع ۲ ممکن است effective date و foreign key ردیف‌های بعدی را اصلاح کند. برای customer معتبرِ هنوز نرسیده، ردیف dimension با surrogate تازه و attribute موقت ساخته و بعداً type 1 کامل می‌شود تا fact key تغییر نکند؛ دوره‌ی provisional کوتاه اجتناب‌ناپذیر است (pp. 478–479).
+داده‌ی late سه حالت دارد (pp. 478–479):
+
+- **رسیدن دیر fact:** کلید همان زمان لازم است؛ شاید مانده‌های بعدی را هم باید اصلاح کنید و به مسئول compliance خبر دهید.
+- **رسیدن دیر تغییر نوع ۲:** شاید باید تاریخ اثر و کلید ردیف‌های بعدی را اصلاح کنید.
+- **مشتری معتبری که هنوز نرسیده:** یک ردیف dimension با surrogate تازه و ویژگی‌های موقت بسازید و بعد با نوع ۱ کاملش کنید تا کلید fact عوض نشود. یک دوره‌ی کوتاه که داده موقت است، اجتناب‌ناپذیر است.
 
 #### زیرسیستم ۱۷: dimension manager
 
-در این بخش، Dimension manager منبع واحد conformed dimension و label توافق‌شده و key و type 1/2/3 و version و انتشار هم‌زمان به fact provider است. Version number در همه‌ی ردیف‌ها کمک می‌کند drill across از release یکسان استفاده کند، به‌ویژه در محیط توزیع‌شده (pp. 479–480).
+مدیر dimension تنها منبع conformed dimension است. برچسب‌های توافق‌شده، کلیدها، نوع‌های ۱ و ۲ و ۳، شماره‌ی نسخه و انتشار هم‌زمان برای همه‌ی تأمین‌کننده‌های fact با اوست. شماره‌ی نسخه روی همه‌ی ردیف‌ها کمک می‌کند drill across از یک release استفاده کند، به‌ویژه وقتی محیط توزیع‌شده است (pp. 479–480).
 
 #### زیرسیستم ۱۸: fact provider
 
-در این بخش، Fact provider dimension منتشرشده را دریافت، fact را با key صحیح load و correction و late change را اعمال می‌کند. Aggregate باطل را حذف و بازمحاسبه و base/aggregate را QA و سپس online می‌کند. User باید از update و dimension version و postdated record و تغییر historical aggregate مطلع شود (pp. 480–481).
+تأمین‌کننده‌ی fact، dimension منتشرشده را می‌گیرد، fact را با کلید درست load می‌کند و اصلاح‌ها و تغییرهای دیررسیده را اعمال می‌کند. aggregate نامعتبر را برمی‌دارد و دوباره می‌سازد، داده‌ی پایه و aggregate را می‌آزماید و بعد آن‌ها را آنلاین می‌کند. کاربر باید بداند چه چیزی به‌روز شده، نسخه‌ی dimension چیست، کدام رکورد دیر رسیده و کدام جمع تاریخی عوض شده است (pp. 480–481).
 
 #### زیرسیستم ۱۹: aggregate builder
 
-در این بخش، Aggregate structure برای performance است و باید با atomic base سازگار بماند. Update incremental سریع‌تر است، ولی تغییر مهم dimension rebuild می‌خواهد؛ aggregate ناسازگار offline می‌شود. Log کوئری کند و حتی کوئری رهاشده به‌سبب کندی، ورودی طراحی است (p. 481).
+ساختارهای aggregate برای سرعت‌اند و باید همیشه با داده‌ی اتمی پایه بخوانند. به‌روزرسانی افزایشی سریع‌تر است، ولی اگر dimension تغییر مهمی کند باید aggregate را از نو بسازید؛ تا وقتی با پایه نمی‌خواند، آفلاینش کنید. برای طراحی، log کوئری‌های کند را ببینید؛ حتی کوئری‌هایی که کاربر از کندی رهایشان کرده است (p. 481).
 
 #### زیرسیستم ۲۰: OLAP cube builder
 
-در این بخش، OLAP توسعه‌ی relational star است، نه رقیب آن؛ relational dimensional schema منبع ترجیحی cube است. Hierarchy پیش از load سالم می‌شود. Type 2 member تازه می‌سازد و با OLAP سازگار است، ولی type 1 بازنویسی تاریخ ممکن است reprocess یا corruption یا drop cube ایجاد کند (pp. 481–482).
+ابزار OLAP ادامه‌ی star در دیتابیس relational است، نه رقیب آن؛ بهترین منبع cube همان schema dimensional است. سلسله‌مراتب باید پیش از load سالم باشد. نوع ۲ یک عضو تازه می‌سازد و مشکلی ندارد، ولی نوع ۱ که تاریخ را بازنویسی می‌کند ممکن است cube را به پردازش دوباره، خرابی یا ساختن از نو بکشاند (pp. 481–482).
 
 #### زیرسیستم ۲۱: data propagation manager
 
-در این بخش، Propagation از presentation به partner و regulator و packaged analytic application و data mining tool داده می‌برد. این نیز ETL است، با تفاوت که target format قابل‌مذاکره نیست و باید دقیقاً طبق specification بیرونی ساخته شود (p. 482).
+رساندن داده از presentation به شریک، نهاد ناظر، نرم‌افزار تحلیلی آماده یا ابزار data mining هم ETL است. یک فرق دارد: قالب مقصد دست شما نیست و خروجی باید دقیقاً با مشخصات طرف مقابل بخواند (p. 482).
 
 ### مدیریت محیط ETL
 
@@ -269,67 +286,67 @@ lang: fa
 
 #### زیرسیستم ۲۲: job scheduler
 
-در این بخش، Scheduler metadata-driven علاوه بر زمان، dependency و file/table readiness و real-time trigger و progress را کنترل می‌کند. Job definition و time/event schedule و metadata capture و database logging و notification لازم است؛ failure customer dimension باید sales وابسته را متوقف کند (pp. 483–485).
+زمان‌بند metadata-driven فقط به ساعت نگاه نمی‌کند: وابستگی‌ها، آماده بودن فایل و جدول، رویداد real-time و پیشرفت کار را هم می‌سنجد. به تعریف job، زمان‌بندی با ساعت یا رویداد، ثبت metadata، log در دیتابیس و اعلان نیاز دارید. اگر ساختن dimension مشتری شکست بخورد، fact فروش که به آن وابسته است باید متوقف شود (pp. 483–485).
 
 #### زیرسیستم ۲۳: backup system
 
-در این بخش، Backup فیزیکی و staging لازم برای restart و archive قابل‌بازیابی باید در window بگنجد و administration و automated operation داشته باشد. Redundancy حذف اشتباه human error را پوشش نمی‌دهد. Archive تعادل هزینه و نیاز history/compliance است و باید در آینده خوانا و مستقل از application منسوخ بماند (pp. 485–486).
+نسخه‌ی backup، staging لازم برای شروع دوباره و archive قابل‌بازیابی باید در زمان مجاز جا شوند، مسئول داشته باشند و خودکار اجرا شوند. افزونگی سخت‌افزار جلوی حذف اشتباه به دست آدم را نمی‌گیرد. archive میان هزینه و نیاز به تاریخ و compliance تعادل می‌خواهد و باید سال‌ها بعد، بدون نرم‌افزار منسوخ، خوانا بماند (pp. 485–486).
 
 #### زیرسیستم ۲۴: recovery و restart
 
-در این بخش، Failure شبکه و database و disk و memory و quality و upgrade غافلگیرکننده پیش‌بینی می‌شود. Commit کوچک و checkpoint و stage و load timestamp یا fact surrogate key امکان resume یا backout می‌دهد. گاهی restart از ابتدا امن‌تر از نجات نیمه‌کاره است و modular process بلای recovery را کوچک می‌کند (pp. 486–488).
+خرابی شبکه، دیتابیس، دیسک، حافظه، کیفیت داده و حتی upgrade غافلگیرکننده را از پیش ببینید. commitهای کوچک، checkpoint، staging، و زمان load یا surrogate روی fact کمک می‌کنند کار را ادامه دهید یا به عقب برگردانید. گاهی شروع از اول امن‌تر از نجات یک load نیمه‌کاره است؛ و هرچه فرایند تکه‌تکه‌تر باشد، بازیابی کم‌دردسرتر است (pp. 486–488).
 
 #### زیرسیستم ۲۵: version control
 
-در این بخش، Version control snapshot کامل logic و metadata و check-in/out و difference و master release number دارد. برای compliance باید context نرم‌افزاری همراه data archive قابل‌بازیابی باشد تا transform قدیمی دوباره قابل‌اجرا شود (p. 488).
+کنترل نسخه از همه‌ی منطق و metadata یک snapshot کامل نگه می‌دارد، با برداشتن و برگرداندن فایل، نمایش تفاوت و یک شماره‌ی release اصلی. برای compliance، خود نرم‌افزار آن زمان هم باید همراه archive قابل‌بازیابی باشد تا بتوانید تبدیل قدیمی را دوباره اجرا کنید (p. 488).
 
 #### زیرسیستم ۲۶: version migration
 
-در این بخش، Migration نسخه‌ی کامل را از development به test و production با rollback و connection متمرکز می‌برد. Test باید مشابه production و schema و index و aggregate و backup و restore و BI deployment قابل‌اسکریپت و آزموده باشد؛ تغییر مستقیم production چرخه را می‌شکند (p. 488).
+انتقال یعنی بردن یک نسخه‌ی کامل از development به test و بعد به production، با امکان rollback و اتصال‌هایی که یک‌جا تعریف شده‌اند. محیط test باید شبیه production باشد و ساختن schema و index و aggregate، backup و restore و راه‌اندازی BI همه با اسکریپت انجام و آزموده شود. تغییر مستقیم در production این زنجیره را می‌شکند (p. 488).
 
 #### زیرسیستم ۲۷: workflow monitor
 
-در این بخش، Monitor وضعیت pending و running و completed و suspended و record count و error و action و trend را از scheduler می‌گیرد و زمان غیرعادی کم یا زیاد را alert می‌کند. CPU و memory و disk و buffer و database و server نیز برای یافتن bottleneck ثبت می‌شود (p. 489).
+ابزار monitoring از زمان‌بند می‌گیرد کدام کار در انتظار، در حال اجرا، تمام‌شده یا متوقف است، چند ردیف و چه خطایی داشته و روندش چه بوده است. زمان اجرای غیرعادی، چه کوتاه و چه بلند، باید هشدار بدهد. CPU، حافظه، دیسک، buffer، دیتابیس و سرور را هم ثبت کنید تا گلوگاه پیدا شود (p. 489).
 
-فهرست bottleneck از index ضعیف و optimizer و RAM و sort و transformation و I/O تا write/read غیرضروری و rebuild aggregate و CDC دیرهنگام و نبود parallelism و logging و network ادامه دارد. Monitoring باید محل گلوگاه را نشان دهد، نه فقط پیام کندی (pp. 489–490).
+فهرست گلوگاه‌های کتاب بلند است: index بد، انتخاب بد optimizer، کمبود RAM، مرتب‌سازی، تبدیل کند، I/O، خواندن و نوشتن اضافه، ساختن aggregate از نو، CDC دیرهنگام، نبود اجرای موازی، logging و شبکه. مانیتورینگ باید بگوید گلوگاه کجاست، نه فقط این‌که کار کند است (pp. 489–490).
 
 #### زیرسیستم ۲۸: sorting system
 
-در این بخش، Sort برای aggregation و join فایل و diagnosis quality است. ETL tool و DBMS و dedicated sort utility گزینه‌اند؛ dedicated sort می‌تواند چند خروجی و break row aggregate بسازد. انتخاب بر اساس کارآمدترین resource در infrastructure واقعی است (p. 490).
+مرتب‌سازی برای aggregation، join فایل‌ها و پیدا کردن مشکل کیفیت لازم می‌شود. ابزار ETL، DBMS یا یک برنامه‌ی جدای مرتب‌سازی می‌تواند انجامش دهد؛ این آخری می‌تواند هم‌زمان چند خروجی و جمع‌های سطحی هم بسازد. آن را انتخاب کنید که در زیرساخت واقعی شما کارآمدتر است (p. 490).
 
 #### زیرسیستم ۲۹: lineage و dependency analyzer
 
-در این بخش، Lineage از field نهایی به source و transformation upstream و dependency از source به table و report downstream می‌رود. نخستی برای اثبات پردازش و compliance و دومی برای impact analysis تغییر source استفاده می‌شود (pp. 490–491).
+دو مفهوم را از هم جدا کنید. lineage از فیلد نهایی به عقب می‌رود و نشان می‌دهد از کدام منبع و تبدیل آمده است؛ برای اثبات پردازش و compliance. dependency از منبع به جلو می‌رود و جدول‌ها و گزارش‌های وابسته را نشان می‌دهد؛ برای این‌که ببینید تغییر منبع به چه چیزی می‌خورد (pp. 490–491).
 
 #### زیرسیستم ۳۰: problem escalation
 
-در این بخش، Execution باید hands-off و notification خودکار باشد. Support از help desk به system administrator/DBA و ETL manager و developer می‌رسد. هر notification با نوع و status و resolution در database ثبت می‌شود تا مسئله فقط پیام گذرا نباشد (pp. 491–492).
+اجرا باید بدون دخالت آدم و با اعلان خودکار باشد. پشتیبانی از help desk شروع می‌شود، به مدیر سیستم یا DBA و بعد به مدیر و توسعه‌دهنده‌ی ETL می‌رسد. هر اعلان را با نوع، وضعیت و راه‌حلش در دیتابیس ثبت کنید تا فقط یک پیام گذرا نباشد (pp. 491–492).
 
 #### زیرسیستم ۳۱: parallelizing و pipelining
 
-در این بخش، Parallelism برای تحویل در processing window از چند processor یا grid استفاده می‌کند و ترجیحاً خودکار است. Extract با partition منطقی و transformation موازی انجام می‌شود؛ flow دستی با افزودن processor باید بازطراحی نشود و source نباید process متضاد بسازد (p. 492).
+اجرای موازی برای تحویل در processing window از چند processor یا grid استفاده می‌کند و ترجیحاً خودکار است. Extract با partition منطقی و transformation موازی انجام می‌شود؛ flow دستی با افزودن processor باید بازطراحی نشود و source نباید process متضاد بسازد (p. 492).
 
 #### زیرسیستم ۳۲: security system
 
-در این بخش، Role-based access روی data و metadata و سابقه‌ی دسترسی و اثبات تغییر module لازم است. Transfer حتی پشت firewall secure و production admin کنترل‌شده و backup media محافظت‌شده است؛ تیم ETL نیز بخشی از threat model است (pp. 492–493).
+دسترسی به داده و metadata باید role-based باشد و سابقه‌ی دسترسی و تغییر هر ماژول ثبت شود. انتقال داده حتی پشت firewall باید امن باشد، دسترسی مدیر production کنترل شود و رسانه‌ی backup محافظت شود. خود تیم ETL هم بخشی از threat model است (pp. 492–493).
 
 #### زیرسیستم ۳۳: compliance manager
 
-در این بخش، Chain of custody محتوا و وضعیت داده در هر زمان و دسترسی مجاز را حفظ می‌کند. در محدودیت شدید، type 1 و type 3 overwrite ممنوع و همه‌ی change به insert با begin/end تبدیل می‌شود. این الگو نباید بدون دستور روشن compliance officer بر همه‌ی داده تحمیل شود (pp. 493–495).
+زنجیره‌ی نگه‌داری داده، محتوا و وضعیت داده در هر زمان و دسترسی مجاز را حفظ می‌کند. در محدودیت شدید، type 1 و type 3 overwrite ممنوع و همه‌ی change به insert با begin/end تبدیل می‌شود. این الگو نباید بدون دستور روشن compliance officer بر همه‌ی داده تحمیل شود (pp. 493–495).
 
 ![Fact تراکنش سازگار با compliance با نسخه‌ی زمانی و منبع و علت تغییر](../figures/19-12.png)
 
 *Figure 19-12 (p. 494): نسخه‌ی تازه با همان fact surrogate key و begin/end version، تاریخ overwrite را حفظ می‌کند.*
 
-در این بخش، Lineage و dependency و version control و backup/restore و security و audit dimension با هم compliance می‌سازند. Hash جدا نگه‌داشته‌شده نزد trusted third party می‌تواند authenticity archive را آزمایش کند و جدول background می‌تواند از BI operational جدا بماند (pp. 494–495).
+سازوکار compliance یک چیز جدا نیست؛ از کنار هم آمدن lineage، dependency، کنترل نسخه، backup و restore، امنیت و جدول audit ساخته می‌شود. اگر hash داده نزد یک طرف سوم مورد اعتماد بماند، می‌توانید اصالت archive را بیازمایید. جدول‌های پس‌زمینه‌ی این کار می‌توانند از BI روزمره جدا باشند (pp. 494–495).
 
 #### زیرسیستم ۳۴: metadata repository manager
 
-در این بخش، Process و technical و business metadata باید با تعادل میان هیچ و افراط جمع و مدیریت شود. زمان capture در development و مالک metadata manager مشخص لازم است؛ metadata حاصل کار سی و سه زیرسیستم دیگر را قابل‌استفاده نگه می‌دارد (pp. 495–496).
+هر سه نوع metadata، یعنی process و technical و business، باید با تعادل میان هیچ و افراط جمع و مدیریت شود. زمان capture در development و مالک metadata manager مشخص لازم است؛ metadata حاصل کار سی و سه زیرسیستم دیگر را قابل‌استفاده نگه می‌دارد (pp. 495–496).
 
 ### جمع‌بندی
 
-در این بخش، ETL معماری گسترده‌ای از extract و quality و conformity و delivery و operation است، نه صرفاً سه مرحله. فهم کل requirement و سپس قرار دادن architecture مؤثر، مقدمه‌ی فرایند ساخت فصل ۲۰ است (p. 496).
+سیستم ETL معماری گسترده‌ای از extract و quality و conformity و delivery و operation است، نه صرفاً سه مرحله. فهم کل requirement و سپس قرار دادن architecture مؤثر، مقدمه‌ی فرایند ساخت فصل ۲۰ است (p. 496).
 
 ## بده‌بستان‌ها در یک نگاه
 
@@ -368,13 +385,13 @@ lang: fa
    *Answer:* Extracting زیرسیستم ۱ تا ۳، cleaning/conforming چهار تا ۸، delivering نه تا ۲۱ و managing بیست‌ودو تا ۳۴ (pp. 449–450).
 
 2. **چرا timed extract صرفاً بر اساس دیروز برای restart مطمئن نیست؟**
-   - [ ] چون همیشه کند است
-   - [x] چون restart تکرار و skip اجرا می‌تواند داده را حذف یا دو بار load کند
-   - [ ] چون فقط XML می‌خواند
+   - [ ] چون ساعت سرور منبع معمولاً با ساعت ETL یکی نیست
+   - [x] چون با اجرای نشده یا تکراری، داده جا می‌افتد یا دو بار می‌آید
+   - [ ] چون خواندن یک روز کامل از منبع هر شب کندتر از CDC است
 
    *Answer:* انتخاب زمانی بدون checkpoint وضعیت اجرا را نمی‌داند و duplicate یا missed data می‌سازد (p. 452).
 
-3. پرسش: **Grain اصلی error event fact و detail fact چیست؟**
+3. **سطح grain در error event fact و detail fact چیست؟**
 
    *Answer:* یک ردیف برای هر error ایجادشده توسط screen و در detail یک ردیف برای هر field مشارکت‌کننده در record مشخص؛ یک error پیچیده چند detail دارد (pp. 458–460).
 
@@ -382,10 +399,14 @@ lang: fa
 
    *Answer:* Key باید با transaction date و effective start/end ردیف dimension تاریخی مطابقت داشته باشد تا context زمان واقعی رویداد حفظ شود (pp. 476–477).
 
-5. پرسش: **Late dimension با customer معتبر نرسیده چگونه بدون تغییر fact key حل می‌شود؟**
+5. **وقتی ردیف dimension مشتری دیر می‌رسد، چگونه بدون تغییر fact key حل می‌شود؟**
 
    *Answer:* Surrogate تازه و ردیف dimension با attribute موقت ساخته و بعداً همان ردیف با type 1 کامل می‌شود؛ fact از ابتدا به همین key وصل است (p. 479).
 
-6. پرسش: **Lineage و dependency چه جهت متفاوتی دارند؟**
+6. **دو مفهوم lineage و dependency چه جهت متفاوتی دارند؟**
 
    *Answer:* Lineage از خروجی به source و transform upstream و dependency از source به خروجی و impact downstream می‌رود (pp. 490–491).
+
+7. **بعضی شب‌ها فروش مشتری تازه با کلید «ناشناس» ثبت می‌شود، چون job فروش زودتر از job مشتری تمام می‌شود. ترتیب درست و دلیلش؟**
+
+   *Answer:* اول dimension و بعد fact، تا کلید طبیعی هر فروش با ردیف معتبر همان زمان عوض شود (pp. 475–477). برای مشتری‌ای که واقعاً دیر می‌رسد هم مسیر late arriving جدا بگذارید (pp. 463–482).

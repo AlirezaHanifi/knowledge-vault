@@ -18,12 +18,12 @@ lang: fa
 ## نکته‌های کلیدی
 
 - **طرح از ترکیب نیاز و واقعیت source ساخته می‌شود**: requirement بدون profiling داده‌ی غیرقابل‌تأمین و source بدون business حذف نیاز مهم را نتیجه می‌دهد (p. 300).
-- **یادآوری:** **Grain اولین پرسش بازبینی است**: پاسخ ناسازگار تیم به معنای یک ردیف، هر تصمیم بعدی را بی‌پایه می‌کند (pp. 300–301).
-- **یادآوری:** **Factها grain یکسان دارند**: YTD و aggregate مخلوط با رویداد، double count می‌سازد و text قابل‌فیلتر به dimension می‌رود (p. 301).
-- **یادآوری:** **Dimension سلسله‌مراتب را denormalize می‌کند**: snowflake و rollup row با level و centipede، فهم و اجرا را خراب می‌کنند (pp. 301–302).
-- **یادآوری:** **Bill number degenerate است**: شماره‌ی operational در fact و bill date در date dimension می‌آید، نه در dimension هم‌تعداد fact (pp. 303 و 307).
-- **یادآوری:** **Decode داده است، نه منطق پراکنده BI**: surrogate key و description مشترک و conformed dimension بین فرایندها لازم‌اند (pp. 303–304).
-- **یادآوری:** **Remodel تصمیم هزینه–فایده است**: بازسازی تاریخ type 2 و recast کلید fact و تغییر BI می‌تواند گران‌تر از نگه‌داشتن موقت طرح ناقص باشد (p. 309).
+- **پرسش اول بازبینی grain است**: پاسخ ناسازگار تیم به معنای یک ردیف، هر تصمیم بعدی را بی‌پایه می‌کند (pp. 300–301).
+- **همه‌ی factهای یک جدول grain یکسان دارند**: YTD و aggregate مخلوط با رویداد، double count می‌سازد و text قابل‌فیلتر به dimension می‌رود (p. 301).
+- **سلسله‌مراتب در dimension تخت می‌شود**: snowflake و rollup row با level و centipede، فهم و اجرا را خراب می‌کنند (pp. 301–302).
+- **شماره‌ی قبض degenerate است**: شماره‌ی operational در fact و bill date در date dimension می‌آید، نه در dimension هم‌تعداد fact (pp. 303 و 307).
+- **معنای کدها داده است، نه منطق پراکنده در BI**: surrogate key و description مشترک و conformed dimension بین فرایندها لازم‌اند (pp. 303–304).
+- **تصمیم remodel هزینه–فایده است**: بازسازی تاریخ type 2 و recast کلید fact و تغییر BI می‌تواند گران‌تر از نگه‌داشتن موقت طرح ناقص باشد (p. 309).
 
 ## فهرست بخش‌ها
 
@@ -53,7 +53,7 @@ lang: fa
 
 ### مطالعه‌ی موردی مخابرات و ماتریس bus
 
-در این بخش، Matrix شامل purchasing و inventory و activation و sales و promotion و call detail و billing و support و repair است. Billing برای ارزش کوتاه‌مدت و feasibility بهتر از call/message detail انتخاب شده است. هر service line در هر ماه usage و charge خودش را دارد، هر مشتری می‌تواند چند line داشته باشد و rate plan و sales organization برای هر line روی bill مشخص است (pp. 297–299).
+ماتریس bus شرکت مخابراتی خرید، موجودی، فعال‌سازی، فروش، promotion، جزئیات تماس، صورت‌حساب، پشتیبانی و تعمیر را در بر می‌گیرد. صورت‌حساب به‌عنوان فرایند اول انتخاب شده، چون هم زودتر ارزش می‌دهد و هم از جزئیات تماس و پیام شدنی‌تر است. هر خط تلفن در هر ماه مصرف و مبلغ خودش را دارد، یک مشتری می‌تواند چند خط داشته باشد، و طرح تعرفه و سازمان فروش برای هر خط روی صورت‌حساب معلوم است (pp. 297–299).
 
 ![طرح اولیه‌ی billing با bill dimension و service line پنهان و snowflake کانال و کد متنی و YTD](../figures/11-02.png)
 
@@ -63,27 +63,27 @@ lang: fa
 
 #### توازن نیاز کسب‌وکار و واقعیت source
 
-در این بخش، Requirement و profiling باید هم‌زمان انجام شوند. مدل صرفاً requirementمحور ستون غیرقابل‌استخراج و مدل صرفاً sourceمحور تحلیل ناقص می‌سازد. هدف نه کپی source و نه فهرست خواسته‌ها، بلکه مدل شدنی و مفید است (p. 300).
+جمع کردن نیاز و profiling باید هم‌زمان انجام شوند. مدل صرفاً requirementمحور ستون غیرقابل‌استخراج و مدل صرفاً sourceمحور تحلیل ناقص می‌سازد. هدف نه کپی source و نه فهرست خواسته‌ها، بلکه مدل شدنی و مفید است (p. 300).
 
 #### تمرکز بر فرایند کسب‌وکار
 
-در این بخش، Fact اتمی باید رویداد فرایند اصلی را توصیف کند، نه قالب یک گزارش امروزی. Aggregate و accumulating snapshot و consolidated و subset برای security مکمل‌اند و پس از پایه‌ی process-centric ساخته می‌شوند؛ مدل گزارش‌محور با تغییر کوچک پرسش شکننده می‌شود (p. 300).
+جدول fact اتمی باید رویداد فرایند اصلی را توصیف کند، نه قالب یک گزارش امروزی. Aggregate و accumulating snapshot و consolidated و subset برای security مکمل‌اند و پس از پایه‌ی process-centric ساخته می‌شوند؛ مدل گزارش‌محور با تغییر کوچک پرسش شکننده می‌شود (p. 300).
 
 #### Granularity
 
-در این بخش، Grain باید دقیق و توافق‌شده باشد. اتمی‌ترین سطح در فرایند انتخاب‌شده انعطاف filter و rollup را می‌دهد، حتی اگر کاربر معمولاً خلاصه می‌بیند. معنای اتمی نسبت به همان process سنجیده می‌شود، نه اتمی‌ترین داده‌ی کل سازمان (pp. 300–301).
+سطح grain باید دقیق و توافق‌شده باشد. اتمی‌ترین سطح در فرایند انتخاب‌شده انعطاف filter و rollup را می‌دهد، حتی اگر کاربر معمولاً خلاصه می‌بیند. معنای اتمی نسبت به همان process سنجیده می‌شود، نه اتمی‌ترین داده‌ی کل سازمان (pp. 300–301).
 
 #### بررسی Grain واحد برای factها
 
-در این بخش، YTD یا total از grain دیگر روی ردیف اتمی perfectly additive نیست و با چند تاریخ double count می‌شود. Text و flag رمزگذاری‌شده هم در fact فضا و مصرف را خراب می‌کند؛ surrogate key به dimension با description و rollup جایگزین می‌شود (p. 301).
+جمع از ابتدای سال، یا هر جمعی از grain دیگر، روی ردیف اتمی واقعاً additive نیست و اگر چند تاریخ را با هم بگیرید double count می‌شود. متن و flag رمزدار هم در fact هم جا می‌گیرد و هم خواندن را سخت می‌کند؛ به‌جای آن‌ها یک surrogate key بگذارید که به dimensionی با توضیح و rollup اشاره کند (p. 301).
 
 #### بررسی Grain و سلسله‌مراتب dimension
 
-هر dimension در هر fact یک مقدار و هر attribute در ردیف dimension یک مقدار دارد. Many-to-one داخل dimension denormalize می‌شود. Normalization برای integrity در ETL مجاز است، ولی در presentation فهم و performance را کم می‌کند (p. 301).
+هر ردیف fact برای هر dimension یک مقدار دارد، و هر ردیف dimension برای هر ویژگی یک مقدار. رابطه‌های many-to-one داخل خود dimension تخت می‌شوند. normalize کردن در ETL برای حفظ درستی داده مجاز است، ولی در presentation هم فهم را سخت‌تر می‌کند و هم کوئری را کندتر (p. 301).
 
-در این بخش، FK جدا برای brand و category در fact به centipede می‌انجامد و حدود بیش از ۲۰ FK باید بازبینی ترکیب dimension را تحریک کند. Snowflake صرفاً برای صرفه‌جویی دیسک معمولاً توجیه ندارد. Outrigger استثناست، نه قاعده (pp. 301–302).
+کلید جدا برای brand و category در fact به centipede می‌انجامد و حدود بیش از ۲۰ FK باید بازبینی ترکیب dimension را تحریک کند. Snowflake صرفاً برای صرفه‌جویی دیسک معمولاً توجیه ندارد. Outrigger استثناست، نه قاعده (pp. 301–302).
 
-ردیف product و brand در یک dimension با level attribute نیز توصیه نمی‌شود؛ فراموش‌کردن فیلتر level در هر dimension، rollup و atomic را با هم جمع و overcount می‌سازد (p. 302).
+گذاشتن ردیف محصول و ردیف brand در یک dimension با یک ستون level هم توصیه نمی‌شود. کافی است یک بار فیلتر level را فراموش کنید تا جمع کل و ردیف اتمی با هم جمع شوند و عدد بیش از واقعیت شود (p. 302).
 
 #### Date dimension
 
@@ -91,19 +91,19 @@ lang: fa
 
 #### Degenerate dimension
 
-در این بخش، Order و invoice و bill number معمولاً degenerate‌اند و date و customer به FK مستقیم fact می‌روند. Dimension با تعداد ردیف نزدیک fact هشدار degenerate پنهان است (p. 303).
+شماره‌ی سفارش و فاکتور و قبض معمولاً degenerate است و تاریخ و مشتری FK مستقیم fact می‌شوند. اگر یک dimension تقریباً به اندازه‌ی fact ردیف دارد، احتمالاً یک شماره‌ی degenerate در آن پنهان شده است (p. 303).
 
 #### Surrogate key
 
-در این بخش، Surrogate key برای PK همه‌ی dimensionها توصیه می‌شود و date باثبات استثناست. Operational identifier به‌عنوان natural key باقی می‌ماند و مسئولیت نگاشت تاریخ و ادغام را به source نمی‌سپارد (p. 303).
+کلید surrogate برای همه‌ی dimensionها توصیه می‌شود؛ تنها استثنا date است که ثابت می‌ماند. شناسه‌ی operational به‌عنوان natural key نگه داشته می‌شود، ولی نگه داشتن تاریخ و یکی کردن منبع‌ها کار warehouse است و نباید به سیستم منبع سپرده شود (p. 303).
 
 #### بررسی Decode و description در dimension
 
-در این بخش، Identifier با نام خوانا و decode همراه می‌شود. کاربر معمولاً کد را حفظ نمی‌کند و semantic layer تنها محل decode نباید باشد؛ decode در database بین چند BI tool مشترک است و تغییر آن data-driven می‌شود. اگر source توصیف ندارد، data steward باید نگهداری مستمر را بپذیرد (pp. 303–304).
+هر کد با نام خوانا و decode همراه می‌شود. کاربر معمولاً کد را حفظ نمی‌کند و semantic layer تنها محل decode نباید باشد؛ decode در database بین چند BI tool مشترک است و تغییر آن data-driven می‌شود. اگر source توصیف ندارد، data steward باید نگهداری مستمر را بپذیرد (pp. 303–304).
 
 #### تعهد به conformity
 
-در این بخش، Conformed dimension صرف‌نظر از معماری DW، شرط یکپارچگی و consistency است. بدون تعهد مشترک، مدل‌های process-centric نیز stovepipe ناسازگار تولید می‌کنند. MDM عملیاتی می‌تواند ساخت و انتشار dimension مشترک را آسان کند (p. 304).
+داشتن conformed dimension صرف‌نظر از معماری DW، شرط یکپارچگی و consistency است. بدون تعهد مشترک، مدل‌های process-centric نیز stovepipe ناسازگار تولید می‌کنند. MDM عملیاتی می‌تواند ساخت و انتشار dimension مشترک را آسان کند (p. 304).
 
 ### راهنمای بازبینی طراحی
 
@@ -115,11 +115,11 @@ lang: fa
 
 ### بحث تمرین طرح پیش‌نویس
 
-در این بخش، Grain واقعی یک ردیف برای هر service line روی هر bill است، چون minutes و messages و data و charge برای هر line متفاوت است. Service line key از bill dimension به fact منتقل می‌شود. Bill dimension حتی پس از این اصلاح تقریباً هم‌تعداد fact می‌ماند؛ bill number degenerate و bill date نقش date dimension می‌شود (p. 307).
+سطح واقعی grain یک ردیف برای هر خط تلفن روی هر صورت‌حساب است، چون دقیقه و پیام و داده و مبلغ برای هر خط فرق دارد. پس کلید خط از dimension صورت‌حساب به fact می‌آید. حتی با این اصلاح، dimension صورت‌حساب تقریباً به اندازه‌ی fact ردیف دارد؛ برای همین شماره‌ی صورت‌حساب degenerate می‌شود و تاریخ آن یک نقش date (p. 307).
 
-در این بخش، Sales channel در sales organization denormalize و FK اضافی حذف می‌شود. Rate plan type code و description به rollup rate plan dimension منتقل می‌شوند. Customer و sales organization و rate plan با وجود many-to-one به line جدا می‌مانند تا service line dimension میلیون‌ردیفی بیشتر باد نکند (p. 307).
+کانال فروش داخل dimension سازمان فروش تخت می‌شود و FK اضافی‌اش حذف می‌شود. کد نوع طرح تعرفه و توضیحش هم به خود dimension طرح تعرفه می‌روند. مشتری، سازمان فروش و طرح تعرفه با هر خط رابطه‌ی many-to-one دارند، ولی جدا می‌مانند تا dimension خط که خودش میلیون‌ها ردیف دارد بزرگ‌تر نشود (p. 307).
 
-در این بخش، Surrogate key یکسان‌سازی، operational code با description همراه و YTD حذف می‌شود. YTD با constraint روی year در date یا توان BI محاسبه می‌شود (p. 308).
+سه اصلاح دیگر هم انجام می‌شود: همه‌ی dimensionها کلید surrogate یکسان می‌گیرند، کنار هر کد operational توضیحش می‌آید، و جمع از ابتدای سال از fact حذف می‌شود. این جمع را با شرط سال روی date یا با امکان خود ابزار BI حساب کنید (p. 308).
 
 ![طرح اصلاح‌شده با grain خط سرویس و bill degenerate و تاریخ صریح و surrogate key و channel تخت](../figures/11-03.png)
 
@@ -129,11 +129,11 @@ lang: fa
 
 افزودن attribute نوع ۱ بدون backfill نسبتاً ساده است، ولی Not Available تاریخی می‌تواند تحلیل را محدود کند. Type 2 تاریخ‌دار به ردیف dimension تاریخی و recast ردیف fact برای کلید درست در زمان رویداد نیاز دارد و کار بسیار بیشتری است (p. 309).
 
-در این بخش، Conformed dimension تازه نیز حداقل reprocess کل fact برای نگاشت کلید می‌خواهد. View می‌تواند بخشی از ضربه‌ی BI را جذب کند، ولی همیشه کافی نیست. اصلاح، decommission و بازسازی یا حتی نگه‌داشتن موقت ساختار ناقص سه نتیجه‌ی ممکن cost/benefit‌اند. Migration source یا BI catalyst مناسبی برای remodel است (p. 309).
+هر conformed dimension تازه نیز حداقل reprocess کل fact برای نگاشت کلید می‌خواهد. View می‌تواند بخشی از ضربه‌ی BI را جذب کند، ولی همیشه کافی نیست. اصلاح، decommission و بازسازی یا حتی نگه‌داشتن موقت ساختار ناقص سه نتیجه‌ی ممکن cost/benefit‌اند. Migration source یا BI catalyst مناسبی برای remodel است (p. 309).
 
 ### بررسی Dimension موقعیت جغرافیایی
 
-استانداردسازی street و city و postal و latitude/longitude در back room ارزشمند و geo-coding برای نقشه مفید است. اما یک master location dimension که به line و equipment و network و real estate و customer وصل شود لزوماً presentation خوبی نیست (p. 310).
+یکدست کردن خیابان و شهر و کد پستی و مختصات در back room ارزش دارد و geo-coding برای نقشه مفید است. ولی یک dimension مکان سراسری که به خط، تجهیزات، شبکه، ملک و مشتری وصل شود، لزوماً presentation خوبی نمی‌سازد (p. 310).
 
 موقعیت معمولاً attribute داخل dimension معنادار خودش است؛ overlap آدرس بین موجودیت‌ها کم است و جدول انتزاعی مشترک join و حجم اضافه می‌کند. Abstraction در ETL قابل‌قبول‌تر از BI presentation است (p. 310).
 
@@ -173,9 +173,9 @@ lang: fa
    *Answer:* Grain یک ردیف fact چیست؛ بدون توافق دقیق، انتخاب measure و dimension و کلید و additivity مبنا ندارد (pp. 300–301).
 
 2. **چرا YTD از fact اصلاح‌شده حذف شد؟**
-   - [ ] چون مبلغ سرویس دیگر لازم نیست
-   - [x] چون grain متفاوت و خطای double count دارد و از date یا BI محاسبه می‌شود
-   - [ ] چون باید به bill dimension برود
+   - [ ] چون هر ماه باید همه‌ی ردیف‌های سال به‌روز شوند
+   - [x] چون grain آن با ردیف فرق دارد و دو بار شمرده می‌شود
+   - [ ] چون جای درستش bill dimension کنار شماره‌ی قبض است
 
    *Answer:* فیلتر year روی date یا قابلیت BI مقدار to-date را بدون ستون خطرناک اتمی می‌سازد (pp. 301 و 308).
 
@@ -194,3 +194,7 @@ lang: fa
 6. **چه زمانی نگه‌داشتن موقت ساختار ناقص می‌تواند منطقی باشد؟**
 
    *Answer:* وقتی هزینه‌ی remodel و recast و تغییر BI نسبت به فایده توجیه ندارد؛ migration source یا تغییر BI می‌تواند زمان مناسب‌تری برای اصلاح فراهم کند (p. 309).
+
+7. **در بازبینی طرحی از سه نفر می‌پرسید «یک ردیف این fact یعنی چه؟» و سه جواب می‌شنوید: قبض، سطر قبض، مشترک در ماه. بقیه‌ی جلسه را چطور پیش می‌برید؟**
+
+   *Answer:* تا توافق روی grain جلو نروید؛ همه‌ی تصمیم‌های بعدی به آن تکیه دارند (pp. 300–301). اگر دو grain واقعاً لازم است، دو fact می‌شود و نه ستونی اضافه در همین یکی.
