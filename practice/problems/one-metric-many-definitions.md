@@ -2,6 +2,7 @@
 title: "یک متریک با چند تعریف"
 lang: fa
 order: 5
+symptoms: "two dashboards different numbers؛ metric does not match؛ daily active does not add up؛ دو داشبورد دو عدد؛ جمع روزها با ماه نمی‌خواند؛ تعریف مشتری فعال"
 description: "دو داشبورد «مشتری فعال» را دو عدد متفاوت نشان می‌دهند. چطور تعریف را بنویسیم، کی یک تعریف کافی است و کی باید دو متریک داشت."
 ---
 
@@ -27,26 +28,26 @@ description: "دو داشبورد «مشتری فعال» را دو عدد مت�
 
 | راه | کی مناسب است | خطر | منبع |
 |---|---|---|---|
-| یک تعریف مشترک با مالک روشن | هر دو تیم یک تصمیم را می‌گیرند | تعریف میانه‌ای که به درد هیچ‌کدام نمی‌خورد | [ELHP ۵](../../content/books/engineering-leadership-the-hard-parts/chapters/05-setting-direction.md) |
+| یک تعریف مشترک با مالک روشن | هر دو تیم یک تصمیم را می‌گیرند | تعریف میانه‌ای که به درد هیچ‌کدام نمی‌خورد | [ELHP ۵](../../content/books/engineering-leadership-the-hard-parts/chapters/05-setting-direction.md#ساختن-همراستایی) |
 | دو متریک با دو نام | دو تصمیم متفاوت | نام‌های شبیه دوباره قاطی می‌شوند | [Levchuk ۹](../../content/articles/paul-levchuk-medium-posts/chapters/09-two-types-of-feature-retention.md) |
-| ویژگی‌های مشترک، factهای جدا | چند فرایند با مشتری و تاریخ یکسان | کار بین‌تیمی پیش از اولین گزارش | [Kimball ۴](../../content/books/the-data-warehouse-toolkit/chapters/04-inventory.md) |
-| متریک محافظ در کنار هدف | عدد به هدف تبدیل شده | کسی محافظ را نگاه نکند | [ELHP ۱۰](../../content/books/engineering-leadership-the-hard-parts/chapters/10-metrics-that-matter-for-engineering-teams.md) |
+| ویژگی‌های مشترک، factهای جدا | چند فرایند با مشتری و تاریخ یکسان | کار بین‌تیمی پیش از اولین گزارش | [Kimball ۴](../../content/books/the-data-warehouse-toolkit/chapters/04-inventory.md#بررسی-dimensionهای-conformed) |
+| متریک محافظ در کنار هدف | عدد به هدف تبدیل شده | کسی محافظ را نگاه نکند | [ELHP ۱۰](../../content/books/engineering-leadership-the-hard-parts/chapters/10-metrics-that-matter-for-engineering-teams.md#آدمها-و-متریکها) |
 
 ## کتاب‌ها کجا اختلاف دارند
 
 ### درخت متریک: نقشه یا ابزار تشخیص؟
 
-صفحه‌ی [نئوبانک‌ها](../../content/reports/neobanks/README.md) همه‌ی متریک‌ها را در یک درخت می‌چیند. نوشته‌های Levchuk می‌گویند چنین درختی علت را پیدا نمی‌کند، چون با عوض شدن ترتیب شکستن، مقصر هم عوض می‌شود، و در لایه‌ی semantic جایی ندارد ([Levchuk ۶۲](../../content/articles/paul-levchuk-medium-posts/chapters/62-stop-decomposing-metric-tree.md)).
+صفحه‌ی [نئوبانک‌ها](../../content/reports/neobanks/README.md) همه‌ی متریک‌ها را در یک درخت می‌چیند. نوشته‌های Levchuk می‌گویند چنین درختی علت را پیدا نمی‌کند، چون با عوض شدن ترتیب شکستن، مقصر هم عوض می‌شود، و در لایه‌ی semantic جایی ندارد ([Levchuk ۶۲](../../content/articles/paul-levchuk-medium-posts/chapters/62-stop-decomposing-metric-tree.md#چرا-این-برای-بحث-لایهی-semantic-مهم-است)).
 
 **چه چیزی تعیین می‌کند:** کاری که از درخت می‌خواهید. برای نشان دادن این‌که هر عدد از چه ساخته شده و کدام تعریف به کدام وصل است، درخت خوب است. برای این‌که «چرا درآمد افت کرد؟»، هر بُعد را مستقل بسنجید.
 
 ### نسبت یا مقدار خام؟
 
-کتاب Lean Analytics نسبت را ترجیح می‌دهد، چون قابل مقایسه است ([Lean Analytics ۲](../../content/books/lean-analytics/chapters/02-how-to-keep-score.md)). کتاب Kimball یادآوری می‌کند که نسبت را نمی‌شود جمع کرد، پس باید صورت و مخرج را نگه داشت ([Kimball ۳](../../content/books/the-data-warehouse-toolkit/chapters/03-retail-sales.md)). این دو کنار هم می‌نشینند: اجزای جمع‌پذیر در Gold و نسبت فقط هنگام نمایش.
+کتاب Lean Analytics نسبت را ترجیح می‌دهد، چون قابل مقایسه است ([Lean Analytics ۲](../../content/books/lean-analytics/chapters/02-how-to-keep-score.md#ویژگیهای-metric-خوب)). کتاب Kimball یادآوری می‌کند که نسبت را نمی‌شود جمع کرد، پس باید صورت و مخرج را نگه داشت ([Kimball ۳](../../content/books/the-data-warehouse-toolkit/chapters/03-retail-sales.md#گام-چهار-شناسایی-factها)). این دو کنار هم می‌نشینند: اجزای جمع‌پذیر در Gold و نسبت فقط هنگام نمایش.
 
 ### تعریف ثابت یا تعریفی که یاد می‌گیرد؟
 
-کتاب Lean Analytics اجازه می‌دهد آستانه و متریک با رسیدن شواهد عوض شود، ولی نه برای رد شدن مصنوعی از هدف ([Lean Analytics ۲](../../content/books/lean-analytics/chapters/02-how-to-keep-score.md)). گزارش مالی برعکس، ثبات می‌خواهد. راه عملی این است که تعریف نسخه داشته باشد: نسخه‌ی تازه کنار قبلی بیاید، یک دوره هر دو محاسبه شوند و بعد قدیمی کنار برود.
+کتاب Lean Analytics اجازه می‌دهد آستانه و متریک با رسیدن شواهد عوض شود، ولی نه برای رد شدن مصنوعی از هدف ([Lean Analytics ۲](../../content/books/lean-analytics/chapters/02-how-to-keep-score.md#هدفهای-متحرک-و-highscore-house)). گزارش مالی برعکس، ثبات می‌خواهد. راه عملی این است که تعریف نسخه داشته باشد: نسخه‌ی تازه کنار قبلی بیاید، یک دوره هر دو محاسبه شوند و بعد قدیمی کنار برود.
 
 ## یک قرارداد پرشده
 
@@ -63,7 +64,7 @@ description: "دو داشبورد «مشتری فعال» را دو عدد مت�
 | جمع‌پذیری | روی زمان جمع نمی‌شود؛ ماه جدا شمرده می‌شود |
 | وضعیت | موقتی تا روز سوم ماه بعد |
 | مالک | تیم محصول؛ تغییر با merge request و تأیید مالی |
-| سنجش | اختلاف با شمارش مستقیم از Silver صفر باشد |
+| سنجش | یک test در dbt: اختلاف با شمارش مستقیم از Silver صفر باشد |
 
 شش نئوبانک برای همین یک کلمه شش تعریف دارند و فرقشان در همین بندهاست: پنجره از یک هفته تا یک سال، و مبنا از تراکنش تا درآمد. جدولش در [صفحه‌ی نئوبانک‌ها](../../content/reports/neobanks/README.md) است.
 
@@ -91,7 +92,7 @@ FROM (
 ## چک آخر
 
 - **نام** پنجره و مبنا را نشان بدهد؛ مثلاً «فعال ماهانه‌ی تراکنشی».
-- **تعریف** یک جا نوشته شده باشد و همه‌ی داشبوردها از همان جدول Gold بخوانند.
+- **تعریف** یک جا نوشته شده باشد: یک مدل dbt در Gold با توضیح و test کنارش، که همه‌ی داشبوردها از آن بخوانند.
 - **تغییر تعریف** در نمودار علامت بخورد تا جهش عدد با رشد واقعی اشتباه نشود.
 
 ## خودتان را بسنجید

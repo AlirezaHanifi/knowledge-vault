@@ -2,6 +2,7 @@
 title: "ردیفی که در منبع حذف شده"
 lang: fa
 order: 3
+symptoms: "warehouse has more rows than source؛ deleted rows still counted؛ hard delete not synced؛ ردیف حذف‌شده هنوز شمرده می‌شود؛ تعداد ردیف از منبع بیشتر است"
 description: "منبع ردیف را پاک کرده و warehouse هنوز آن را می‌شمارد. چطور حذف را ببینیم، چطور ثبتش کنیم و کی باید واقعاً پاکش کنیم."
 ---
 
@@ -27,26 +28,26 @@ description: "منبع ردیف را پاک کرده و warehouse هنوز آن 
 
 | راه | چه می‌بیند | چه لازم دارد | منبع |
 |---|---|---|---|
-| حذف نرم در منبع | حذف‌هایی که از مسیر اپلیکیشن انجام شده | همکاری صاحب منبع | [DEDP ۲](../../content/books/data-engineering-design-patterns/chapters/02-data-ingestion-design-patterns.md) |
-| خواندن commit log | همه‌ی حذف‌ها، به ترتیب | دسترسی به log و نگه‌داری یک ابزار CDC | [DDIA ۶](../../content/books/designing-data-intensive-applications/chapters/06-replication.md)، [DDIA ۱۲](../../content/books/designing-data-intensive-applications/chapters/12-stream-processing.md) |
-| مقایسه‌ی دوره‌ای کلیدها | آنچه میان دو مقایسه ناپدید شده | خواندن همه‌ی کلیدها از منبع | [Kimball ۱۹](../../content/books/the-data-warehouse-toolkit/chapters/19-etl-subsystems-and-techniques.md) |
-| بارگذاری کامل | وضع امروز، بدون زمان حذف | جدول کوچک | [DEDP ۲](../../content/books/data-engineering-design-patterns/chapters/02-data-ingestion-design-patterns.md) |
+| حذف نرم در منبع | حذف‌هایی که از مسیر اپلیکیشن انجام شده | همکاری صاحب منبع | [DEDP ۲](../../content/books/data-engineering-design-patterns/chapters/02-data-ingestion-design-patterns.md#پیامدها-pp-1314) |
+| خواندن commit log | همه‌ی حذف‌ها، به ترتیب | دسترسی به log و نگه‌داری یک ابزار CDC | [DDIA ۶](../../content/books/designing-data-intensive-applications/chapters/06-replication.md#پیادهسازی-replication-log-pp-206208)، [DDIA ۱۲](../../content/books/designing-data-intensive-applications/chapters/12-stream-processing.md#مفهوم-change-data-capture-pp-503508) |
+| مقایسه‌ی دوره‌ای کلیدها | آنچه میان دو مقایسه ناپدید شده | خواندن همه‌ی کلیدها از منبع | [Kimball ۱۹](../../content/books/the-data-warehouse-toolkit/chapters/19-etl-subsystems-and-techniques.md#زیرسیستم-۲-change-data-capture) |
+| بارگذاری کامل | وضع امروز، بدون زمان حذف | جدول کوچک | [DEDP ۲](../../content/books/data-engineering-design-patterns/chapters/02-data-ingestion-design-patterns.md#الگو-full-loader-pp-811) |
 
 ## کتاب‌ها کجا اختلاف دارند
 
 ### وقتی می‌گوییم CDC
 
-در Kimball هر راهی برای پیدا کردن تغییر CDC است، حتی ستون زمان ([Kimball ۱۹](../../content/books/the-data-warehouse-toolkit/chapters/19-etl-subsystems-and-techniques.md)). در DDIA منظور stream همه‌ی نوشتن‌هاست که حذف را هم دارد ([DDIA ۱۲](../../content/books/designing-data-intensive-applications/chapters/12-stream-processing.md)). در جلسه نپرسید «CDC دارید؟»؛ بپرسید «حذف یک ردیف چه رکوردی می‌سازد؟».
+در Kimball هر راهی برای پیدا کردن تغییر CDC است، حتی ستون زمان ([Kimball ۱۹](../../content/books/the-data-warehouse-toolkit/chapters/19-etl-subsystems-and-techniques.md#زیرسیستم-۲-change-data-capture)). در DDIA منظور stream همه‌ی نوشتن‌هاست که حذف را هم دارد ([DDIA ۱۲](../../content/books/designing-data-intensive-applications/chapters/12-stream-processing.md#مفهوم-change-data-capture-pp-503508)). در جلسه نپرسید «CDC دارید؟»؛ بپرسید «حذف یک ردیف چه رکوردی می‌سازد؟».
 
 ### حذف را نگه داریم یا پاک کنیم؟
 
-کتاب DDIA حذف را هم یک رویداد می‌بیند که به تاریخچه اضافه می‌شود. در DEDP یک الگوی دیگر هم هست که هدفش برعکس است: داده‌ی شخصی باید واقعاً از همه‌ی لایه‌ها برود ([DEDP ۷](../../content/books/data-engineering-design-patterns/chapters/07-data-security-design-patterns.md)). این دو با هم تعارض دارند، چون Bronze برای نگه داشتن تاریخ خام ساخته شده است.
+کتاب DDIA حذف را هم یک رویداد می‌بیند که به تاریخچه اضافه می‌شود. در DEDP یک الگوی دیگر هم هست که هدفش برعکس است: داده‌ی شخصی باید واقعاً از همه‌ی لایه‌ها برود ([DEDP ۷](../../content/books/data-engineering-design-patterns/chapters/07-data-security-design-patterns.md#حذف-داده)). این دو با هم تعارض دارند، چون Bronze برای نگه داشتن تاریخ خام ساخته شده است.
 
 **چه چیزی تعیین می‌کند:** معنای حذف. لغو و اصلاح به شکل یک رویداد ثبت می‌شوند و ردیف می‌ماند. درخواست حذف داده‌ی شخصی باید Bronze، staging، backup و مدل‌های آموزش‌دیده را هم پوشش بدهد. جدا نگه داشتن ستون‌های شخصی همین کار را کوچک می‌کند.
 
 ### چه کسی باید حل کند؟
 
-راه ارزان معمولاً دست تیم منبع است: یک ستون. راه مستقل دست خودتان است: CDC یا مقایسه‌ی کلیدها. کتاب ELHP یادآوری می‌کند که تیم‌ها محلی بهینه می‌کنند ([ELHP ۵](../../content/books/engineering-leadership-the-hard-parts/chapters/05-setting-direction.md))، پس هزینه‌ی نبودن آن ستون را به زبان تیم منبع نشان بدهید؛ مثلاً مبلغی که ماه گذشته اشتباه گزارش شد.
+راه ارزان معمولاً دست تیم منبع است: یک ستون. راه مستقل دست خودتان است: CDC یا مقایسه‌ی کلیدها. کتاب ELHP یادآوری می‌کند که تیم‌ها محلی بهینه می‌کنند ([ELHP ۵](../../content/books/engineering-leadership-the-hard-parts/chapters/05-setting-direction.md#ساختن-همراستایی))، پس هزینه‌ی نبودن آن ستون را به زبان تیم منبع نشان بدهید؛ مثلاً مبلغی که ماه گذشته اشتباه گزارش شد.
 
 ## در پلتفرم مرجع
 
@@ -55,7 +56,7 @@ description: "منبع ردیف را پاک کرده و warehouse هنوز آن 
 ```sql
 INSERT INTO silver.payment_deletions (payment_id, detected_at)
 SELECT payment_id, now()
-FROM silver.payments
+FROM silver.payments_view
 WHERE payment_id NOT IN (SELECT payment_id FROM staging.source_payment_keys)
   AND payment_id NOT IN (SELECT payment_id FROM silver.payment_deletions)
   AND created_at < toStartOfDay(now());
@@ -67,7 +68,7 @@ WHERE payment_id NOT IN (SELECT payment_id FROM staging.source_payment_keys)
 
 ## چک آخر
 
-تعداد ردیف و مجموع مبلغ را به تفکیک ماه ساخت، در منبع و Silver مقایسه کنید. برابر بودن تعداد به‌تنهایی کافی نیست: یک حذف ندیده و یک ردیف تکراری همدیگر را می‌پوشانند.
+تعداد ردیف و مجموع مبلغ را به تفکیک ماه ساخت، در منبع و Silver مقایسه کنید. سنجشی که بعد از هر load فقط همان بازه را می‌شمارد حذف‌های قدیمی را نمی‌بیند؛ این یکی باید کل بازه را بشمارد. برابر بودن تعداد به‌تنهایی کافی نیست: یک حذف ندیده و یک ردیف تکراری همدیگر را می‌پوشانند.
 
 ## خودتان را بسنجید
 
