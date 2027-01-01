@@ -27,3 +27,4 @@ The vault's first rule is never to fabricate book content. Fluent paraphrase is 
 
 - Every claim in the list was found on the cited pages, or was fixed.
 - Keyword search can't catch a wrong *interpretation*: reread each paragraph next to its source pages for anything that changes meaning.
+- In a Persian note, every technical term was compared with the source's own word. Past conversions swapped near-synonyms that look alike in Persian: replication/duplication, synchrony/concurrency, encoding/encryption, merge/consolidation, transient/transitive, and lost or doubled negations. Never fix a term by replacing it everywhere: read each sentence.
